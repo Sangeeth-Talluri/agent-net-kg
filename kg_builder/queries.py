@@ -126,6 +126,17 @@ def mtu_mismatch(store: GraphStore, service_id: str) -> list[dict]:
     )
 
 
+def get_node(store: GraphStore, node_id: str) -> dict | None:
+    """One node by id, with status and labels. None if absent."""
+    rows = store.run(
+        "MATCH (n {id: $id}) "
+        "RETURN n.id AS id, n.status AS status, labels(n) AS labels",
+        {"id": node_id},
+        columns=["id", "status", "labels"],
+    )
+    return rows[0] if rows else None
+
+
 def stale_nodes(store: GraphStore, days: int = 7, now: datetime | None = None) -> list[dict]:
     """Nodes whose ``lastSeen`` is older than ``days`` — decommissioned
     devices, dead discovery feeds, or links that no longer exist.

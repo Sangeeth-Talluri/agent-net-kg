@@ -36,6 +36,10 @@ class Config:
     dnac_host: str = ""
     dnac_username: str = ""
     dnac_password: str = ""
+    # DNA Center often uses a self-signed certificate. Verification is
+    # on by default; set DNAC_VERIFY_TLS=false only for a DNAC instance
+    # you control, and only until it has a proper certificate.
+    dnac_verify_tls: bool = True
     aws_region: str = "us-east-1"
     azure_subscription_id: str = ""
     equinix_client_id: str = ""
@@ -46,6 +50,14 @@ class Config:
     netbox_url: str = ""
     netbox_token: str = ""
     netbox_site: str = ""
+    suzieq_url: str = ""
+    suzieq_api_key: str = ""
+    infrahub_url: str = ""
+    infrahub_api_token: str = ""
+    infrahub_branch: str = "main"
+    topology_file: str = ""
+    batfish_host: str = "localhost"
+    batfish_network: str = "agent-net-kg"
     snmp_community: str = "public"
     snmp_hosts: list[str] = field(default_factory=list)
     bgp_file: str = ""
@@ -77,6 +89,8 @@ class Config:
             dnac_host=os.environ.get("DNAC_HOST", ""),
             dnac_username=os.environ.get("DNAC_USERNAME", ""),
             dnac_password=os.environ.get("DNAC_PASSWORD", ""),
+            dnac_verify_tls=os.environ.get(
+                "DNAC_VERIFY_TLS", "true").lower() in ("1", "true", "yes"),
             aws_region=os.environ.get("AWS_REGION", "us-east-1"),
             azure_subscription_id=os.environ.get("AZURE_SUBSCRIPTION_ID", ""),
             equinix_client_id=os.environ.get("EQUINIX_CLIENT_ID", ""),
@@ -87,6 +101,15 @@ class Config:
             netbox_url=os.environ.get("NETBOX_URL", ""),
             netbox_token=os.environ.get("NETBOX_TOKEN", ""),
             netbox_site=os.environ.get("NETBOX_SITE", ""),
+            suzieq_url=os.environ.get("SUZIEQ_URL", ""),
+            suzieq_api_key=os.environ.get("SUZIEQ_API_KEY", ""),
+            infrahub_url=os.environ.get("INFRAHUB_URL", ""),
+            infrahub_api_token=os.environ.get("INFRAHUB_API_TOKEN", ""),
+            infrahub_branch=os.environ.get("INFRAHUB_BRANCH", "main"),
+            topology_file=os.environ.get("KG_TOPOLOGY_FILE", ""),
+            batfish_host=os.environ.get("BATFISH_HOST", "localhost"),
+            batfish_network=os.environ.get("BATFISH_NETWORK",
+                                           "agent-net-kg"),
             snmp_community=os.environ.get("SNMP_COMMUNITY", "public"),
             snmp_hosts=[
                 h.strip()

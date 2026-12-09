@@ -13,9 +13,9 @@
     dct:license <https://opensource.org/licenses/MIT> ;
     dct:created "2026-12-09"^^xsd:date ;
     dct:modified "2026-12-09"^^xsd:date ;
-    dct:version "0.2.0" ;
-    owl:versionIRI <https://example.org/ontology/network/2026-12-09> ;
-    owl:versionInfo "0.2.0" .
+    dct:version "0.3.0" ;
+    owl:versionIRI <https://example.org/ontology/network/0.3.0> ;
+    owl:versionInfo "0.3.0" .
 
 # =====================================================================
 # 1. ORGANIZATION & PLACES
@@ -503,6 +503,11 @@ net:name a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:comment "Human-readable name. Used for organizations, business units, services, carriers, and anything else that needs a display name distinct from its hostname or id." .
 
+net:description a owl:DatatypeProperty ;
+    rdfs:label "description" ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Human-readable description, for incidents, changes, evidence, root causes, and remediation actions — the text an agent shows a human when it explains what it found." .
+
 net:hostname a owl:DatatypeProperty ;
     rdfs:domain net:NetworkDevice ;
     rdfs:range xsd:string .
@@ -533,10 +538,15 @@ net:mtu a owl:DatatypeProperty ;
     rdfs:range xsd:integer ;
     rdfs:comment "MTU is a classic troubleshooting attribute: mismatches cause silent drops." .
 
+net:speedMbps a owl:DatatypeProperty ;
+    rdfs:domain net:Interface ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "Interface speed in Mbps, as reported by the device (Suzieq, SNMP). A 1000 Mbps interface on a 10 Gbps link is a capacity clue." .
+
 net:status a owl:DatatypeProperty ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( net:NetworkDevice net:Link net:BGPPeer ) ] ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( net:NetworkDevice net:Link net:BGPPeer net:Interface ) ] ;
     rdfs:range xsd:string ;
-    rdfs:comment "Operational status: up / down / degraded / flapping." .
+    rdfs:comment "Operational status: up / down / degraded / flapping. Interfaces carry it too — an interface's oper state is the first thing a troubleshooting agent checks." .
 
 net:vendorName a owl:DatatypeProperty ;
     rdfs:domain net:NetworkDevice ;

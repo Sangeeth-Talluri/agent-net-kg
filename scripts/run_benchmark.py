@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Scored benchmark: the 10 troubleshooting queries against ground
-truth, on the Acme and campus datasets.
+truth, on the Acme, campus, and data-center datasets.
 
 Each task is a query with a known-correct answer on a known dataset.
 Score is exact-set match (1 point) plus an F1 column for near-misses,
@@ -73,9 +73,27 @@ TASKS = [
     },
     {
         "name": "spof",
-        "dataset": "demo+campus",
+        "dataset": "demo+campus+datacenter",
         "run": lambda s: {r["site"] for r in q.single_points_of_failure(s)},
-        "want": {"site:NorthCampus"},
+        "want": {"site:NorthCampus", "site:Branch201"},
+    },
+    {
+        "name": "blast_radius_datacenter",
+        "dataset": "datacenter",
+        "run": lambda s: set(q.blast_radius(s, "link:mpls-dc")["things"]),
+        "want": {"app:inventory-db", "app:order-api", "device:fw-dc",
+                 "device:leaf-01", "device:leaf-02", "device:rtr-dc",
+                 "device:rtr-west", "device:spine-01", "device:spine-02",
+                 "device:sw-west", "server:api-01", "server:db-01",
+                 "svc:OrderService"},
+    },
+    {
+        "name": "bridge_path_datacenter",
+        "dataset": "datacenter",
+        "run": lambda s: {r["element"] for r in
+                          q.bridge_path(s, "dep:dep-order-inventory")},
+        "want": {"device:leaf-02", "device:spine-01", "device:rtr-dc",
+                 "link:mpls-dc"},
     },
     {
         "name": "what_changed",
@@ -131,7 +149,8 @@ TASKS = [
 def main() -> int:
     stores = {
         "demo": _load("demo"),
-        "demo+campus": _load("demo", "campus"),
+        "datacenter": _load("datacenter"),
+        "demo+campus+datacenter": _load("demo", "campus", "datacenter"),
     }
     print("| task | dataset | exact | F1 |")
     print("|---|---|---|---|")

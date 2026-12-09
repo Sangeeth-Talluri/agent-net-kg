@@ -1,0 +1,33 @@
+# How `stick svc` drives this service. ${VAR:-default} is expanded from
+# the environment, using the same variables and defaults as compose.yaml.
+
+name: agent-net-kg
+
+description: agent-net-kg knowledge graph (demo + canary topology) with its MCP server
+
+compose: compose.yaml
+
+project: ${STICK_NAME:-stick}-agent-net-kg
+
+# The MCP server speaks stdio, not HTTP: there is no URL to probe, so
+# this service has no health block. The framework starts the server
+# from the image the compose file builds; see README.md for the
+# upstreaming note (the server must be published on PyPI, or the
+# framework needs a local-server path, before this section can run
+# upstream as-is).
+
+mcp:
+  server: agent-net-kg
+  version: 0.3.0
+  env:
+    KG_BACKEND: memory
+    KG_CONNECTORS: demo,file
+    KG_TOPOLOGY_FILE: /canary/topology.json
+  allow:
+    - blast_radius
+    - bridge_path
+    - bgp_flaps
+    - spof
+    - what_changed
+    - troubleshoot
+    - verify_failover

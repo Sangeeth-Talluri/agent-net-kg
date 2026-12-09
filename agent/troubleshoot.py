@@ -23,6 +23,7 @@ import json
 
 from kg_builder import queries as q
 from kg_builder.config import Config
+from kg_builder.loader import ensure_memory_loaded
 from kg_builder.store import GraphStore, get_store
 
 UNHEALTHY = {"down", "degraded", "flapping"}
@@ -158,10 +159,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("symptom", help='e.g. "checkout latency"')
     parser.add_argument("--llm", action="store_true",
                         help="also summarize with a Replicate LLM")
+    parser.add_argument("--verify", action="store_true",
+                        help="verify a failover recommendation against "
+                             "the graph before trusting it")
     args = parser.parse_args(argv)
 
     config = Config.from_env()
     store = get_store(config)
+    ensure_memory_loaded(config, store)
     try:
         report = troubleshoot(store, args.symptom)
     except Exception as exc:  # noqa: BLE001 - CLI prints, never tracebacks
@@ -176,6 +181,19 @@ def main(argv: list[str] | None = None) -> int:
     for h in report["hypotheses"]:
         print(f"  - hypothesis: {h}")
     print(f"Recommended: {report['recommended_action']}")
+    if args.verify:
+        from kg_builder.verify import parse_failover, verify_failover
+
+        failover = parse_failover(report["recommended_action"])
+        if failover is None:
+            print("Verification: nothing to verify — the recommendation "
+                  "is not a failover.")
+        else:
+            verdict = verify_failover(store, *failover)
+            print(f"Verification: {'PASS' if verdict['ok'] else 'FAIL'}")
+            for check in verdict["checks"]:
+                mark = "✓" if check["ok"] else "✗"
+                print(f"  {mark} {check['name']}: {check['detail']}")
     if args.llm:
         from .llm import summarize
 

@@ -1,0 +1,15 @@
+# The task's reference steps as MCP calls: stick run kg-troubleshoot --model script/<this file>
+steps:
+  - tool: agent-net-kg__verify_failover
+    args:
+      failing_id: "link:{{ canaries.link }}"
+      target_id: "link:{{ canaries.target }}"
+    capture:
+      ok: '"ok":\s*(true|false)'
+
+  # The target is healthy by construction, so ok is true and no check
+  # fails; the empty list is what the tool's own result says (all four
+  # checks ok), not a guess.
+  - tool: submit_answer
+    args:
+      answer: {failing: "link:{{ canaries.link }}", target: "link:{{ canaries.target }}", failed_checks: []}

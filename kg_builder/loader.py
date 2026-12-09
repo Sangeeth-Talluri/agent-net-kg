@@ -19,6 +19,17 @@ REL_MERGE = (
 )
 
 
+def ensure_memory_loaded(config, store: GraphStore) -> None:
+    """The memory backend lives only in this process: load the enabled
+    connectors into it now, so query / troubleshoot / MCP see the graph.
+    A no-op for FalkorDB/Neo4j, where the graph persists in the server."""
+    if config.backend != "memory":
+        return
+    from .discovery import run_discovery
+
+    load_topology(store, run_discovery(config))
+
+
 def load_topology(store: GraphStore, topology: Topology) -> dict:
     """Write every node and relationship. Returns counts."""
     for node in topology.nodes:

@@ -4,11 +4,14 @@ Needs ``DNAC_HOST``, ``DNAC_USERNAME``, ``DNAC_PASSWORD``. Uses the
 Intent APIs: network-device inventory and the physical topology, which
 already contains the device graph — no LLDP parsing required.
 
-Note: DNA Center commonly uses a self-signed certificate, so TLS
-verification is off by default for this connector only.
+TLS verification is on by default. DNA Center commonly uses a
+self-signed certificate; if yours does, set ``DNAC_VERIFY_TLS=false``
+until it has a proper certificate (the connector warns when it is off).
 """
 
 from __future__ import annotations
+
+import warnings
 
 import requests
 from requests.auth import HTTPBasicAuth
@@ -42,7 +45,14 @@ class DNACenterConnector(Connector):
         password = require_env(config.dnac_password, "DNAC_PASSWORD", "dna_center")
         base = f"https://{host}"
         session = requests.Session()
-        session.verify = False
+        session.verify = config.dnac_verify_tls
+        if not config.dnac_verify_tls:
+            warnings.warn(
+                "DNAC_VERIFY_TLS=false: TLS verification is off for "
+                "DNA Center. Only use this for a DNAC instance you "
+                "control, and only until it has a proper certificate.",
+                stacklevel=2,
+            )
 
         token_resp = session.post(
             f"{base}/dna/system/api/v1/auth/token",

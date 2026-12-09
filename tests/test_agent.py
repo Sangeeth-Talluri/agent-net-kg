@@ -2,6 +2,10 @@
 canned graph rows. No database, no LLM.
 """
 
+import os
+import subprocess
+import sys
+
 from agent.troubleshoot import troubleshoot
 from tests.conftest import FakeStore
 
@@ -51,3 +55,27 @@ def test_agent_handles_unknown_symptom():
     report = troubleshoot(store, "something nobody named")
     assert report["service"] is None
     assert "No service" in report["hypotheses"][0]
+
+
+def _run_cli(*args):
+    env = dict(os.environ, KG_BACKEND="memory", KG_CONNECTORS="demo")
+    return subprocess.run(  # noqa: PLW1510 - returncode asserted by caller
+        [sys.executable, "-m", "agent.troubleshoot", *args],
+        capture_output=True, text=True, env=env, timeout=60,
+    )
+
+
+def test_cli_memory_backend_loads_in_process():
+    # Regression: the memory backend lives only in this process, so the
+    # CLI must load discovery itself — a separate `load` cannot feed it.
+    proc = _run_cli("checkout latency")
+    assert proc.returncode == 0, proc.stderr
+    assert "Service: svc:checkout" in proc.stdout
+    assert "Fail over from link:dx-ash-10g" in proc.stdout
+
+
+def test_cli_verify_flag():
+    proc = _run_cli("checkout latency", "--verify")
+    assert proc.returncode == 0, proc.stderr
+    assert "Verification: PASS" in proc.stdout
+    assert "target_healthy" in proc.stdout

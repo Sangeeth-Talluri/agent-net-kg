@@ -1,0 +1,11 @@
+# The task's reference steps as MCP calls: stick run kg-spof --model script/<this file>
+steps:
+  - tool: agent-net-kg__spof
+    capture:
+      circuits: '"site":\s*"site:{{ canaries.site }}",\s*"circuits":\s*(\d+)'
+
+  - tool: submit_answer
+    args:
+      # The captured count is a string; json_file_matches compares
+      # numbers vs numeric strings loosely, so "1" matches 1.
+      answer: {site: "site:{{ canaries.site }}", circuits: "{{ captured.circuits }}"}

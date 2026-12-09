@@ -33,7 +33,7 @@ def test_tools_are_listed():
     tools = asyncio.run(_server().list_tools())
     names = {t.name for t in tools}
     assert names == {"blast_radius", "bridge_path", "bgp_flaps", "spof",
-                     "what_changed", "troubleshoot"}
+                     "what_changed", "troubleshoot", "verify_failover"}
 
 
 def test_blast_radius_tool():
@@ -61,3 +61,13 @@ def test_troubleshoot_tool():
     assert out["service"] == "svc:checkout"
     assert any("dx-ash-10g" in h for h in out["hypotheses"])
     assert "er-ash-10g" in out["recommended_action"]
+
+
+def test_verify_failover_tool():
+    out = _call(_server(), "verify_failover",
+                {"failing_id": "link:dx-ash-10g",
+                 "target_id": "link:er-ash-10g"})
+    assert out["ok"]
+    assert {c["name"] for c in out["checks"]} == {
+        "target_exists", "target_healthy", "target_is_link",
+        "target_independent"}

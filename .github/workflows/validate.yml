@@ -20,7 +20,8 @@ jobs:
           python3 -c "
           import rdflib
           for f in ['ontology.ttl', 'sample-instances.ttl',
-                    'sample-instances-campus.ttl']:
+                    'sample-instances-campus.ttl',
+                    'sample-instances-datacenter.ttl']:
               g = rdflib.Graph()
               g.parse(f, format='turtle')
               print(f, 'OK:', len(g), 'triples')
@@ -31,6 +32,8 @@ jobs:
           echo "SHACL: sample-instances.ttl conforms"
           pyshacl -s shapes/agent-net-kg.shacl.ttl -d sample-instances-campus.ttl
           echo "SHACL: sample-instances-campus.ttl conforms"
+          pyshacl -s shapes/agent-net-kg.shacl.ttl -d sample-instances-datacenter.ttl
+          echo "SHACL: sample-instances-datacenter.ttl conforms"
           # The broken fixture must FAIL; if it conforms, the shapes are toothless.
           if pyshacl -s shapes/agent-net-kg.shacl.ttl -d tests/fixtures/broken-instances.ttl; then
             echo "ERROR: broken fixture conformed — shapes are not catching violations"
@@ -85,6 +88,10 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: python -m pytest tests/ -q
       - run: python scripts/run_benchmark.py
+      - name: Audit dependencies for known vulnerabilities
+        run: |
+          pip install --upgrade pip pip-audit
+          pip-audit
 
   docs:
     # Generated files (JSON-LD context, docs site) must stay in sync
@@ -103,3 +110,21 @@ jobs:
           python scripts/extract_sparql.py
           python scripts/gen_sparql_page.py
           git diff --exit-code agent-net-kg.context.jsonld docs/site/index.html docs/site/sparql.html sparql/queries
+
+  linkml:
+    # The LinkML schema is generated from the ontology; the JSON Schema
+    # and JSON-LD context are generated from the schema. None may drift.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[linkml]" pytest
+      - name: Regenerate LinkML artifacts
+        run: |
+          python scripts/gen_linkml_schema.py
+          linkml generate json-schema linkml/schema.yaml > linkml/schema.json
+          linkml generate jsonld-context linkml/schema.yaml > linkml/context.jsonld
+          git diff --exit-code linkml/
+      - run: python -m pytest tests/test_linkml.py -q

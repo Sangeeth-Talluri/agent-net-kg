@@ -12,6 +12,10 @@ one real system and return it as a normalized Topology.
 - bgp: BGP sessions from a JSON file
 - netbox: NetBox source of truth (sites, devices, circuits, prefixes)
 - campus: built-in second dataset, a small campus with a known SPOF
+- suzieq: Suzieq evidence feed (devices, interfaces, BGP state)
+- infrahub: Infrahub graph-native source of truth (GraphQL)
+- file: load a topology from a JSON file (fixtures, canaries)
+- datacenter: built-in third dataset, two DCs with spine-leaf + MPLS
 """
 
 from __future__ import annotations
@@ -20,13 +24,17 @@ from .aws import AWSConnector
 from .azure import AzureConnector
 from .bgp import BGPConnector
 from .campus import CampusConnector
+from .datacenter import DataCenterConnector
 from .demo import DemoConnector
 from .dna_center import DNACenterConnector
 from .equinix import EquinixConnector
+from .file import FileConnector
+from .infrahub import InfrahubConnector
 from .meraki import MerakiConnector
 from .netbox import NetBoxConnector
 from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
+from .suzieq import SuzieqConnector
 
 REGISTRY = {
     "demo": DemoConnector,
@@ -40,4 +48,8 @@ REGISTRY = {
     "bgp": BGPConnector,
     "netbox": NetBoxConnector,
     "campus": CampusConnector,
+    "datacenter": DataCenterConnector,
+    "suzieq": SuzieqConnector,
+    "infrahub": InfrahubConnector,
+    "file": FileConnector,
 }

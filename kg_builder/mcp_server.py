@@ -10,6 +10,9 @@ reading the README:
 - spof: which sites have exactly one WAN circuit?
 - what_changed: which changes are linked to this incident?
 - troubleshoot: the full rule-based agent for a symptom in plain words.
+- verify_failover: check a proposed failover (failing link -> target)
+  against the graph before trusting it — the Batfish-style verification
+  for the graph layer.
 
 Run it (stdio transport — add it to your MCP client config)::
 
@@ -31,8 +34,7 @@ from agent.troubleshoot import troubleshoot as _troubleshoot
 
 from . import queries as q
 from .config import Config
-from .discovery import run_discovery
-from .loader import load_topology
+from .loader import ensure_memory_loaded
 from .store import GraphStore, get_store
 
 
@@ -74,14 +76,23 @@ def create_server(store: GraphStore) -> MCPServer:
         path, check hop health, and recommend a fix with evidence."""
         return _troubleshoot(store, symptom)
 
+    @mcp.tool()
+    def verify_failover(failing_id: str, target_id: str) -> dict:
+        """Verify a proposed failover (failing link -> target link)
+        against the graph: the target must exist, be healthy, be a
+        link, and not depend on the failing node. Returns the checks
+        and an overall ok."""
+        from .verify import verify_failover as _verify
+
+        return _verify(store, failing_id, target_id)
+
     return mcp
 
 
 def main() -> None:
     config = Config.from_env()
     store = get_store(config)
-    if config.backend == "memory":
-        load_topology(store, run_discovery(config))
+    ensure_memory_loaded(config, store)
     server = create_server(store)
     # stderr, not stdout: stdout is the MCP protocol channel.
     print(

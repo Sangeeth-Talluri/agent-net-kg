@@ -1,0 +1,187 @@
+@prefix net: <https://example.org/ontology/network#> .
+@prefix ex:  <https://example.org/instances/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Data-center dataset: a third dataset, deliberately different from
+# Acme (enterprise WAN) and the campus (single site). Two data centers
+# with a spine-leaf fabric, an MPLS backbone between them, and a branch
+# on a single MPLS circuit.
+#
+# Ground truth:
+# - the SPOF queries return Branch201 (exactly 1 MPLS circuit); the two
+#   data centers each have two paths (MPLS + DCI) and are not SPOFs.
+# - blast radius of mpls-dc includes the OrderService: the order API's
+#   database sits behind the inter-DC MPLS link.
+# - bgp_flaps returns the Branch201 MPLS peer.
+# - the bridge query works on dep-order-inventory: the network path
+#   carrying order-api -> inventory-db.
+#
+# The spine-leaf fabric uses the ontology's existing classes (spine =
+# CoreSwitch, leaf = AccessSwitch); there are no spine/leaf subclasses.
+# Validated by the same SHACL shapes, and mirrored by the `datacenter`
+# connector (kg_builder/connectors/datacenter.py).
+
+ex:DCEast a net:DataCenter, net:Site .
+ex:DCWest a net:DataCenter, net:Site .
+ex:Branch201 a net:BranchOffice, net:Site .
+
+ex:mpls-carrier a net:Carrier ;
+    net:name "MPLS Carrier" ;
+    net:providesConnectivityTo ex:DCEast , ex:DCWest , ex:Branch201 .
+
+ex:mpls-dc a net:MPLSLink, net:Link ;
+    net:circuitId "MPLS-DC-10G-01" ;
+    net:bandwidthMbps 10000 ;
+    net:status "degraded" ;
+    net:slaTier "platinum" ;
+    net:discoverySource "NetBox API" ;
+    net:confidence 0.9 ;
+    net:lastSeen "2026-12-09T09:00:00Z"^^xsd:dateTime .
+
+ex:mpls-b201 a net:MPLSLink, net:Link ;
+    net:circuitId "MPLS-B201-1G-01" ;
+    net:bandwidthMbps 1000 ;
+    net:status "up" ;
+    net:slaTier "gold" .
+
+ex:dci-ew a net:PhysicalLink, net:Link ;
+    net:circuitId "DCI-EW-100G-01" ;
+    net:bandwidthMbps 100000 ;
+    net:status "up" .
+
+ex:DCEast net:usesCircuit ex:mpls-dc , ex:dci-ew .
+ex:DCWest net:usesCircuit ex:mpls-dc , ex:dci-ew .
+ex:Branch201 net:usesCircuit ex:mpls-b201 .
+
+ex:rtr-dc a net:EdgeRouter, net:Router, net:NetworkDevice ;
+    net:hostname "rtr-dc" ;
+    net:status "up" ;
+    net:locatedAt ex:DCEast ;
+    net:dependsOn ex:mpls-dc , ex:dci-ew .
+
+ex:spine-01 a net:CoreSwitch, net:Switch, net:NetworkDevice ;
+    net:hostname "spine-01" ;
+    net:status "up" ;
+    net:locatedAt ex:DCEast ;
+    net:dependsOn ex:rtr-dc .
+
+ex:spine-02 a net:CoreSwitch, net:Switch, net:NetworkDevice ;
+    net:hostname "spine-02" ;
+    net:status "up" ;
+    net:locatedAt ex:DCEast ;
+    net:dependsOn ex:rtr-dc .
+
+ex:leaf-01 a net:AccessSwitch, net:Switch, net:NetworkDevice ;
+    net:hostname "leaf-01" ;
+    net:status "up" ;
+    net:locatedAt ex:DCEast ;
+    net:dependsOn ex:spine-01 , ex:spine-02 .
+
+ex:leaf-02 a net:AccessSwitch, net:Switch, net:NetworkDevice ;
+    net:hostname "leaf-02" ;
+    net:status "up" ;
+    net:locatedAt ex:DCEast ;
+    net:dependsOn ex:spine-01 , ex:spine-02 .
+
+ex:fw-dc a net:Firewall, net:NetworkDevice ;
+    net:hostname "fw-dc" ;
+    net:status "up" ;
+    net:locatedAt ex:DCEast ;
+    net:dependsOn ex:rtr-dc .
+
+ex:server-db-01 a net:Server ;
+    net:hostname "server-db-01" ;
+    net:status "up" ;
+    net:locatedAt ex:DCEast ;
+    net:dependsOn ex:leaf-01 .
+
+ex:server-api-01 a net:Server ;
+    net:hostname "server-api-01" ;
+    net:status "up" ;
+    net:locatedAt ex:DCEast ;
+    net:dependsOn ex:leaf-02 .
+
+ex:rtr-west a net:EdgeRouter, net:Router, net:NetworkDevice ;
+    net:hostname "rtr-west" ;
+    net:status "up" ;
+    net:locatedAt ex:DCWest ;
+    net:dependsOn ex:mpls-dc , ex:dci-ew .
+
+ex:sw-west a net:AccessSwitch, net:Switch, net:NetworkDevice ;
+    net:hostname "sw-west" ;
+    net:status "up" ;
+    net:locatedAt ex:DCWest ;
+    net:dependsOn ex:rtr-west .
+
+ex:sdwan-201 a net:SDWANEdge, net:NetworkDevice ;
+    net:hostname "sdwan-201" ;
+    net:status "up" ;
+    net:locatedAt ex:Branch201 ;
+    net:dependsOn ex:mpls-b201 .
+
+ex:sw-201 a net:AccessSwitch, net:Switch, net:NetworkDevice ;
+    net:hostname "sw-201" ;
+    net:status "up" ;
+    net:locatedAt ex:Branch201 ;
+    net:dependsOn ex:sdwan-201 .
+
+ex:bgp-mpls-b201 a net:BGPPeer ;
+    net:status "flapping" .
+
+ex:sdwan-201 net:hasBGPSession ex:bgp-mpls-b201 ;
+    net:advertises ex:prefix-b201 .
+
+ex:prefix-b201 a net:IPPrefix ;
+    net:cidr "10.201.0.0/16" .
+
+ex:order-api a net:APIService, net:BusinessApplication ;
+    net:runsOn ex:server-api-01 ;
+    net:dependsOn ex:server-api-01 .
+
+ex:inventory-db a net:Database, net:BusinessApplication ;
+    net:runsOn ex:server-db-01 ;
+    net:dependsOn ex:server-db-01 .
+
+ex:order-api net:dependsOn ex:inventory-db .
+
+ex:OrderService a net:BusinessService ;
+    net:name "Order Processing" ;
+    net:dependsOn ex:order-api .
+
+ex:dep-order-inventory a net:ServiceDependency ;
+    net:fromService ex:order-api ;
+    net:toService ex:inventory-db ;
+    net:hasNetworkPath ex:path-order-inventory .
+
+ex:path-order-inventory a net:NetworkPath ;
+    net:carriesTrafficFor ex:dep-order-inventory ;
+    net:consistsOf ex:leaf-02 , ex:spine-01 , ex:rtr-dc , ex:mpls-dc .
+
+ex:incident-dc a net:Incident ;
+    net:description "Order processing latency after MPLS maintenance" .
+
+ex:mpls-maint a net:ChangeEvent ;
+    net:description "MPLS firmware upgrade on the inter-DC link" ;
+    net:lastSeen "2026-12-08T14:00:00Z"^^xsd:dateTime .
+
+ex:incident-dc net:causedBy ex:mpls-maint .
+
+ex:session-dc a net:TroubleshootingSession ;
+    net:investigates ex:incident-dc ;
+    net:hasHypothesis ex:hyp-mpls .
+
+ex:hyp-mpls a net:Hypothesis ;
+    net:verificationQuery "MATCH (l:Link) WHERE l.status = 'degraded' RETURN l" ;
+    net:supportedBy ex:ev-mpls ;
+    net:identifiesRootCause ex:root-mpls .
+
+ex:ev-mpls a net:Evidence ;
+    net:description "MPLS link mpls-dc degraded, latency 240ms" .
+
+ex:root-mpls a net:RootCause ;
+    net:description "Degraded MPLS link mpls-dc after maintenance" .
+
+ex:fix-dc a net:RemediationAction ;
+    net:description "Fail over inter-DC traffic to the DCI link" .
+
+ex:incident-dc net:resolvedBy ex:fix-dc .

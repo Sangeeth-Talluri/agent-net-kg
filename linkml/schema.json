@@ -1,0 +1,2684 @@
+{
+    "$defs": {
+        "APIService": {
+            "additionalProperties": false,
+            "description": "A network-reachable API backing a business capability.",
+            "properties": {
+                "exposesEndpoint": {
+                    "items": {
+                        "$ref": "#/$defs/ServiceEndpoint"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "items": {
+                        "$ref": "#/$defs/Server"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "APIService",
+            "type": "object"
+        },
+        "AccessPoint": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "AccessPoint",
+            "type": "object"
+        },
+        "AccessSwitch": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "AccessSwitch",
+            "type": "object"
+        },
+        "Alert": {
+            "additionalProperties": false,
+            "description": "A fired monitoring alert attached to a device, link, or service.",
+            "title": "Alert",
+            "type": "object"
+        },
+        "AvailabilityZone": {
+            "additionalProperties": false,
+            "description": "",
+            "title": "AvailabilityZone",
+            "type": "object"
+        },
+        "BGPPeer": {
+            "additionalProperties": false,
+            "description": "A BGP session between two routers (eBGP to ISP/cloud, iBGP inside).",
+            "properties": {
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "status"
+            ],
+            "title": "BGPPeer",
+            "type": "object"
+        },
+        "BranchOffice": {
+            "additionalProperties": false,
+            "description": "Generic edge site: office, branch, clinic, or retail store.",
+            "properties": {
+                "contains": {
+                    "items": {
+                        "$ref": "#/$defs/NetworkDevice"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "usesCircuit": {
+                    "description": "Site's WAN connectivity via this circuit (for per-site carrier blast radius).",
+                    "items": {
+                        "$ref": "#/$defs/Link"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "BranchOffice",
+            "type": "object"
+        },
+        "BusinessApplication": {
+            "additionalProperties": false,
+            "description": "Software the business runs: POS, WMS, ERP, e-commerce platform.",
+            "properties": {
+                "exposesEndpoint": {
+                    "items": {
+                        "$ref": "#/$defs/ServiceEndpoint"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "items": {
+                        "$ref": "#/$defs/Server"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "BusinessApplication",
+            "type": "object"
+        },
+        "BusinessService": {
+            "additionalProperties": false,
+            "description": "A user-facing service composed of applications and network paths, e.g. 'Checkout' or 'Store POS'.",
+            "properties": {
+                "impactedBy": {
+                    "items": {
+                        "$ref": "#/$defs/Incident"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "serves": {
+                    "description": "A business service serves a site, e.g. Checkout serves Branch 101.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "BusinessService",
+            "type": "object"
+        },
+        "BusinessUnit": {
+            "additionalProperties": false,
+            "description": "e.g. Stores, E-Commerce, Supply Chain, Corporate IT.",
+            "title": "BusinessUnit",
+            "type": "object"
+        },
+        "CDN": {
+            "additionalProperties": false,
+            "description": "",
+            "title": "CDN",
+            "type": "object"
+        },
+        "Campus": {
+            "additionalProperties": false,
+            "description": "Multi-building site with its own distribution/core network.",
+            "properties": {
+                "contains": {
+                    "items": {
+                        "$ref": "#/$defs/NetworkDevice"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "usesCircuit": {
+                    "description": "Site's WAN connectivity via this circuit (for per-site carrier blast radius).",
+                    "items": {
+                        "$ref": "#/$defs/Link"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "Campus",
+            "type": "object"
+        },
+        "Carrier": {
+            "additionalProperties": false,
+            "description": "Internet or MPLS provider (AT&T, Verizon, Lumen, Comcast, Zayo...).",
+            "properties": {
+                "providesConnectivityTo": {
+                    "description": "Carrier provides a circuit to a site.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "Carrier",
+            "type": "object"
+        },
+        "ChangeEvent": {
+            "additionalProperties": false,
+            "description": "A config change, firmware upgrade, circuit order, or cloud change \u2014 the first suspect in most outages.",
+            "title": "ChangeEvent",
+            "type": "object"
+        },
+        "CloudInterconnect": {
+            "additionalProperties": false,
+            "description": "Private connectivity from on-prem/colo into a cloud (Direct Connect, ExpressRoute, Cloud Interconnect, Equinix Fabric).",
+            "properties": {
+                "bandwidthMbps": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "circuitId": {
+                    "description": "Carrier circuit ID \u2014 the key field when calling the ISP about an outage.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "latencyMs": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "slaTier": {
+                    "description": "e.g. gold / silver / best-effort. Drives failover priority.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": "string"
+                },
+                "terminatesAt": {
+                    "description": "A link terminates at two interfaces (use twice per link).",
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "status"
+            ],
+            "title": "CloudInterconnect",
+            "type": "object"
+        },
+        "CloudProvider": {
+            "additionalProperties": false,
+            "description": "AWS, Azure, GCP.",
+            "title": "CloudProvider",
+            "type": "object"
+        },
+        "CloudRegion": {
+            "additionalProperties": false,
+            "description": "e.g. AWS us-east-1, Azure East US.",
+            "title": "CloudRegion",
+            "type": "object"
+        },
+        "CloudRouter": {
+            "additionalProperties": false,
+            "description": "e.g. AWS Transit Gateway attachment router, Azure Virtual Network Gateway, GCP Cloud Router.",
+            "properties": {
+                "advertises": {
+                    "description": "Router advertises this prefix via BGP.",
+                    "items": {
+                        "$ref": "#/$defs/IPPrefix"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "asn": {
+                    "description": "BGP Autonomous System Number.",
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasBGPSession": {
+                    "items": {
+                        "$ref": "#/$defs/BGPPeer"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "peersWith": {
+                    "description": "Backed by a BGPPeer node carrying session state, ASN, and prefix counts.",
+                    "items": {
+                        "$ref": "#/$defs/Router"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "CloudRouter",
+            "type": "object"
+        },
+        "CloudService": {
+            "additionalProperties": false,
+            "description": "Managed service endpoint: e.g. RDS, CloudFront, Azure Front Door, Cloud NAT.",
+            "title": "CloudService",
+            "type": "object"
+        },
+        "ColocationFacility": {
+            "additionalProperties": false,
+            "description": "Third-party colo site, e.g. an Equinix IBX data center.",
+            "properties": {
+                "contains": {
+                    "items": {
+                        "$ref": "#/$defs/NetworkDevice"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "usesCircuit": {
+                    "description": "Site's WAN connectivity via this circuit (for per-site carrier blast radius).",
+                    "items": {
+                        "$ref": "#/$defs/Link"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "ColocationFacility",
+            "type": "object"
+        },
+        "CoreRouter": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "advertises": {
+                    "description": "Router advertises this prefix via BGP.",
+                    "items": {
+                        "$ref": "#/$defs/IPPrefix"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "asn": {
+                    "description": "BGP Autonomous System Number.",
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasBGPSession": {
+                    "items": {
+                        "$ref": "#/$defs/BGPPeer"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "peersWith": {
+                    "description": "Backed by a BGPPeer node carrying session state, ASN, and prefix counts.",
+                    "items": {
+                        "$ref": "#/$defs/Router"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "CoreRouter",
+            "type": "object"
+        },
+        "CoreSwitch": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "CoreSwitch",
+            "type": "object"
+        },
+        "CrossConnect": {
+            "additionalProperties": false,
+            "description": "Physical patch inside a colo facility, e.g. Equinix cross-connect to a cloud on-ramp.",
+            "properties": {
+                "bandwidthMbps": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "circuitId": {
+                    "description": "Carrier circuit ID \u2014 the key field when calling the ISP about an outage.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "latencyMs": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "slaTier": {
+                    "description": "e.g. gold / silver / best-effort. Drives failover priority.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": "string"
+                },
+                "terminatesAt": {
+                    "description": "A link terminates at two interfaces (use twice per link).",
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "status"
+            ],
+            "title": "CrossConnect",
+            "type": "object"
+        },
+        "DNSServer": {
+            "additionalProperties": false,
+            "description": "",
+            "title": "DNSServer",
+            "type": "object"
+        },
+        "DataCenter": {
+            "additionalProperties": false,
+            "description": "Enterprise-owned data center (HQ / primary / DR).",
+            "properties": {
+                "contains": {
+                    "items": {
+                        "$ref": "#/$defs/NetworkDevice"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "usesCircuit": {
+                    "description": "Site's WAN connectivity via this circuit (for per-site carrier blast radius).",
+                    "items": {
+                        "$ref": "#/$defs/Link"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "DataCenter",
+            "type": "object"
+        },
+        "Database": {
+            "additionalProperties": false,
+            "description": "A database backing a service. Kept in the graph because 'the DB is slow' is often really 'the path to the DB is slow'.",
+            "properties": {
+                "exposesEndpoint": {
+                    "items": {
+                        "$ref": "#/$defs/ServiceEndpoint"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "items": {
+                        "$ref": "#/$defs/Server"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "Database",
+            "type": "object"
+        },
+        "DirectConnect": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "bandwidthMbps": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "circuitId": {
+                    "description": "Carrier circuit ID \u2014 the key field when calling the ISP about an outage.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "latencyMs": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "slaTier": {
+                    "description": "e.g. gold / silver / best-effort. Drives failover priority.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": "string"
+                },
+                "terminatesAt": {
+                    "description": "A link terminates at two interfaces (use twice per link).",
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "status"
+            ],
+            "title": "DirectConnect",
+            "type": "object"
+        },
+        "DistributionCenter": {
+            "additionalProperties": false,
+            "description": "Warehouse / fulfillment center running WMS, scanners, automation.",
+            "properties": {
+                "contains": {
+                    "items": {
+                        "$ref": "#/$defs/NetworkDevice"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "usesCircuit": {
+                    "description": "Site's WAN connectivity via this circuit (for per-site carrier blast radius).",
+                    "items": {
+                        "$ref": "#/$defs/Link"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "DistributionCenter",
+            "type": "object"
+        },
+        "ECommercePlatform": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "exposesEndpoint": {
+                    "items": {
+                        "$ref": "#/$defs/ServiceEndpoint"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "items": {
+                        "$ref": "#/$defs/Server"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "ECommercePlatform",
+            "type": "object"
+        },
+        "EdgeRouter": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "advertises": {
+                    "description": "Router advertises this prefix via BGP.",
+                    "items": {
+                        "$ref": "#/$defs/IPPrefix"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "asn": {
+                    "description": "BGP Autonomous System Number.",
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasBGPSession": {
+                    "items": {
+                        "$ref": "#/$defs/BGPPeer"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "peersWith": {
+                    "description": "Backed by a BGPPeer node carrying session state, ASN, and prefix counts.",
+                    "items": {
+                        "$ref": "#/$defs/Router"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "EdgeRouter",
+            "type": "object"
+        },
+        "EquinixFabricLink": {
+            "additionalProperties": false,
+            "description": "Virtual interconnection via Equinix Fabric to clouds, carriers, and partners.",
+            "properties": {
+                "bandwidthMbps": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "circuitId": {
+                    "description": "Carrier circuit ID \u2014 the key field when calling the ISP about an outage.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "latencyMs": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "slaTier": {
+                    "description": "e.g. gold / silver / best-effort. Drives failover priority.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": "string"
+                },
+                "terminatesAt": {
+                    "description": "A link terminates at two interfaces (use twice per link).",
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "status"
+            ],
+            "title": "EquinixFabricLink",
+            "type": "object"
+        },
+        "EquinixIBX": {
+            "additionalProperties": false,
+            "description": "Equinix International Business Exchange: interconnection hub for cloud on-ramps, carriers, and partners.",
+            "properties": {
+                "contains": {
+                    "items": {
+                        "$ref": "#/$defs/NetworkDevice"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "usesCircuit": {
+                    "description": "Site's WAN connectivity via this circuit (for per-site carrier blast radius).",
+                    "items": {
+                        "$ref": "#/$defs/Link"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "EquinixIBX",
+            "type": "object"
+        },
+        "Evidence": {
+            "additionalProperties": false,
+            "description": "A fact supporting or refuting a hypothesis: a metric, alert, flow record, or change event.",
+            "title": "Evidence",
+            "type": "object"
+        },
+        "ExpressRoute": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "bandwidthMbps": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "circuitId": {
+                    "description": "Carrier circuit ID \u2014 the key field when calling the ISP about an outage.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "latencyMs": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "slaTier": {
+                    "description": "e.g. gold / silver / best-effort. Drives failover priority.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": "string"
+                },
+                "terminatesAt": {
+                    "description": "A link terminates at two interfaces (use twice per link).",
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "status"
+            ],
+            "title": "ExpressRoute",
+            "type": "object"
+        },
+        "Firewall": {
+            "additionalProperties": false,
+            "description": "Includes NGFW and cloud firewall appliances.",
+            "properties": {
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "Firewall",
+            "type": "object"
+        },
+        "FirewallPolicy": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "appliesTo": {
+                    "description": "A firewall policy applies to a firewall.",
+                    "items": {
+                        "$ref": "#/$defs/Firewall"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "FirewallPolicy",
+            "type": "object"
+        },
+        "FirewallRule": {
+            "additionalProperties": false,
+            "description": "One allow/deny rule: source zone/address, destination, port, action.",
+            "properties": {
+                "enforcedBy": {
+                    "items": {
+                        "$ref": "#/$defs/FirewallPolicy"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "FirewallRule",
+            "type": "object"
+        },
+        "FlowRecord": {
+            "additionalProperties": false,
+            "description": "NetFlow / sFlow / VPC Flow Log record: who talked to whom, on what port, how much.",
+            "title": "FlowRecord",
+            "type": "object"
+        },
+        "GoogleInterconnect": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "bandwidthMbps": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "circuitId": {
+                    "description": "Carrier circuit ID \u2014 the key field when calling the ISP about an outage.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "latencyMs": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "slaTier": {
+                    "description": "e.g. gold / silver / best-effort. Drives failover priority.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": "string"
+                },
+                "terminatesAt": {
+                    "description": "A link terminates at two interfaces (use twice per link).",
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "status"
+            ],
+            "title": "GoogleInterconnect",
+            "type": "object"
+        },
+        "Hypothesis": {
+            "additionalProperties": false,
+            "description": "An agent's candidate explanation for a symptom (e.g. 'BGP flap on Direct Connect'), linked to supporting evidence and a verification query.",
+            "properties": {
+                "identifiesRootCause": {
+                    "items": {
+                        "$ref": "#/$defs/RootCause"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "refutedBy": {
+                    "items": {
+                        "$ref": "#/$defs/Evidence"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "supportedBy": {
+                    "items": {
+                        "$ref": "#/$defs/Evidence"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "verificationQuery": {
+                    "description": "The query (SPARQL/Cypher) the agent runs to test this hypothesis. A hypothesis without a verification query is a guess.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "verificationQuery"
+            ],
+            "title": "Hypothesis",
+            "type": "object"
+        },
+        "IPAddress": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "assignedTo": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "ipAddressValue": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "title": "IPAddress",
+            "type": "object"
+        },
+        "IPPrefix": {
+            "additionalProperties": false,
+            "description": "A routable CIDR block, advertised via BGP or static routes.",
+            "title": "IPPrefix",
+            "type": "object"
+        },
+        "Incident": {
+            "additionalProperties": false,
+            "description": "A troubleshooting ticket / outage record.",
+            "properties": {
+                "causedBy": {
+                    "description": "Incident linked to a change \u2014 the classic 'what changed?' answer.",
+                    "items": {
+                        "$ref": "#/$defs/ChangeEvent"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "resolvedBy": {
+                    "items": {
+                        "$ref": "#/$defs/RemediationAction"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "Incident",
+            "type": "object"
+        },
+        "Interface": {
+            "additionalProperties": false,
+            "description": "Physical or logical interface on a device (incl. sub-interfaces, SVIs, loopbacks, tunnel interfaces).",
+            "properties": {
+                "connectsTo": {
+                    "description": "Layer-1/2 adjacency between two interfaces. Discovered via LLDP/CDP, cable records, or cloud topology APIs.",
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasIPAddress": {
+                    "items": {
+                        "$ref": "#/$defs/IPAddress"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "mtu": {
+                    "description": "MTU is a classic troubleshooting attribute: mismatches cause silent drops.",
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "speedMbps": {
+                    "description": "Interface speed in Mbps, as reported by the device (Suzieq, SNMP). A 1000 Mbps interface on a 10 Gbps link is a capacity clue.",
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "title": "Interface",
+            "type": "object"
+        },
+        "InternetCircuit": {
+            "additionalProperties": false,
+            "description": "DIA / broadband circuit from an ISP to a site.",
+            "properties": {
+                "bandwidthMbps": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "circuitId": {
+                    "description": "Carrier circuit ID \u2014 the key field when calling the ISP about an outage.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "latencyMs": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "slaTier": {
+                    "description": "e.g. gold / silver / best-effort. Drives failover priority.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": "string"
+                },
+                "terminatesAt": {
+                    "description": "A link terminates at two interfaces (use twice per link).",
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "status"
+            ],
+            "title": "InternetCircuit",
+            "type": "object"
+        },
+        "InventorySystem": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "exposesEndpoint": {
+                    "items": {
+                        "$ref": "#/$defs/ServiceEndpoint"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "items": {
+                        "$ref": "#/$defs/Server"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "InventorySystem",
+            "type": "object"
+        },
+        "Link": {
+            "additionalProperties": false,
+            "description": "A connection between two interfaces. Subclasses distinguish underlay vs overlay.",
+            "properties": {
+                "bandwidthMbps": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "circuitId": {
+                    "description": "Carrier circuit ID \u2014 the key field when calling the ISP about an outage.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "latencyMs": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "slaTier": {
+                    "description": "e.g. gold / silver / best-effort. Drives failover priority.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": "string"
+                },
+                "terminatesAt": {
+                    "description": "A link terminates at two interfaces (use twice per link).",
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "status"
+            ],
+            "title": "Link",
+            "type": "object"
+        },
+        "LoadBalancer": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "LoadBalancer",
+            "type": "object"
+        },
+        "LogicalNetwork": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "inZone": {
+                    "items": {
+                        "$ref": "#/$defs/SecurityZone"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "protectedBy": {
+                    "description": "Traffic into this subnet/VLAN passes through this firewall.",
+                    "items": {
+                        "$ref": "#/$defs/Firewall"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "LogicalNetwork",
+            "type": "object"
+        },
+        "MPLSLink": {
+            "additionalProperties": false,
+            "description": "Private MPLS VPN circuit between sites.",
+            "properties": {
+                "bandwidthMbps": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "circuitId": {
+                    "description": "Carrier circuit ID \u2014 the key field when calling the ISP about an outage.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "latencyMs": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "slaTier": {
+                    "description": "e.g. gold / silver / best-effort. Drives failover priority.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": "string"
+                },
+                "terminatesAt": {
+                    "description": "A link terminates at two interfaces (use twice per link).",
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "status"
+            ],
+            "title": "MPLSLink",
+            "type": "object"
+        },
+        "Metric": {
+            "additionalProperties": false,
+            "description": "Time-series observation: interface utilization, latency, packet loss, BGP flap count.",
+            "title": "Metric",
+            "type": "object"
+        },
+        "NetworkDevice": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "NetworkDevice",
+            "type": "object"
+        },
+        "NetworkPath": {
+            "additionalProperties": false,
+            "description": "The actual sequence of devices and links a service dependency's traffic traverses, derived from routing tables, flow records, and traceroute. A path is a first-class node so agents can attach health, latency, and change history to it.",
+            "properties": {
+                "carriesTrafficFor": {
+                    "items": {
+                        "$ref": "#/$defs/ServiceDependency"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "consistsOf": {
+                    "description": "A network path consists of devices and links, in traversal order.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "required": [
+                "consistsOf"
+            ],
+            "title": "NetworkPath",
+            "type": "object"
+        },
+        "Office": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "contains": {
+                    "items": {
+                        "$ref": "#/$defs/NetworkDevice"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "usesCircuit": {
+                    "description": "Site's WAN connectivity via this circuit (for per-site carrier blast radius).",
+                    "items": {
+                        "$ref": "#/$defs/Link"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "Office",
+            "type": "object"
+        },
+        "OpticalDevice": {
+            "additionalProperties": false,
+            "description": "DWDM / optical transport between data centers.",
+            "properties": {
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "OpticalDevice",
+            "type": "object"
+        },
+        "Organization": {
+            "additionalProperties": false,
+            "description": "The enterprise that owns the network.",
+            "title": "Organization",
+            "type": "object"
+        },
+        "POSSystem": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "exposesEndpoint": {
+                    "items": {
+                        "$ref": "#/$defs/ServiceEndpoint"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "items": {
+                        "$ref": "#/$defs/Server"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "POSSystem",
+            "type": "object"
+        },
+        "PaymentGateway": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "exposesEndpoint": {
+                    "items": {
+                        "$ref": "#/$defs/ServiceEndpoint"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "items": {
+                        "$ref": "#/$defs/Server"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "PaymentGateway",
+            "type": "object"
+        },
+        "PhysicalLink": {
+            "additionalProperties": false,
+            "description": "Fiber / copper / cross-connect between two ports.",
+            "properties": {
+                "bandwidthMbps": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "circuitId": {
+                    "description": "Carrier circuit ID \u2014 the key field when calling the ISP about an outage.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "latencyMs": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "slaTier": {
+                    "description": "e.g. gold / silver / best-effort. Drives failover priority.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": "string"
+                },
+                "terminatesAt": {
+                    "description": "A link terminates at two interfaces (use twice per link).",
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "status"
+            ],
+            "title": "PhysicalLink",
+            "type": "object"
+        },
+        "Region": {
+            "additionalProperties": false,
+            "description": "e.g. US-East, US-Central. Groups sites for blast-radius analysis.",
+            "title": "Region",
+            "type": "object"
+        },
+        "RemediationAction": {
+            "additionalProperties": false,
+            "description": "A fix the agent can propose or execute: fail over a circuit, roll back a change, open a ticket.",
+            "title": "RemediationAction",
+            "type": "object"
+        },
+        "RootCause": {
+            "additionalProperties": false,
+            "description": "The confirmed underlying cause of an incident, linked to the failing element and the fix.",
+            "title": "RootCause",
+            "type": "object"
+        },
+        "Router": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "advertises": {
+                    "description": "Router advertises this prefix via BGP.",
+                    "items": {
+                        "$ref": "#/$defs/IPPrefix"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "asn": {
+                    "description": "BGP Autonomous System Number.",
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasBGPSession": {
+                    "items": {
+                        "$ref": "#/$defs/BGPPeer"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "peersWith": {
+                    "description": "Backed by a BGPPeer node carrying session state, ASN, and prefix counts.",
+                    "items": {
+                        "$ref": "#/$defs/Router"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "Router",
+            "type": "object"
+        },
+        "RoutingDomain": {
+            "additionalProperties": false,
+            "description": "An OSPF area, BGP AS, or SD-WAN overlay domain.",
+            "properties": {
+                "inZone": {
+                    "items": {
+                        "$ref": "#/$defs/SecurityZone"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "protectedBy": {
+                    "description": "Traffic into this subnet/VLAN passes through this firewall.",
+                    "items": {
+                        "$ref": "#/$defs/Firewall"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "RoutingDomain",
+            "type": "object"
+        },
+        "SDWANEdge": {
+            "additionalProperties": false,
+            "description": "Store / DC edge device building overlays across multiple underlays.",
+            "properties": {
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "SDWANEdge",
+            "type": "object"
+        },
+        "SecurityZone": {
+            "additionalProperties": false,
+            "description": "Trust zone: e.g. PCI-CDE, store-LAN, DMZ, cloud-prod, guest.",
+            "title": "SecurityZone",
+            "type": "object"
+        },
+        "Server": {
+            "additionalProperties": false,
+            "description": "Physical or virtual compute host.",
+            "properties": {
+                "hosts": {
+                    "description": "Also: VPC hosts CloudService; device hosts VRF.",
+                    "items": {
+                        "$ref": "#/$defs/BusinessApplication"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "Server",
+            "type": "object"
+        },
+        "ServiceDependency": {
+            "additionalProperties": false,
+            "description": "A directed dependency between two services (checkout calls payment), reified as a node so it can carry its own network path, latency/error budgets, and history.",
+            "properties": {
+                "fromService": {
+                    "$ref": "#/$defs/BusinessApplication"
+                },
+                "hasNetworkPath": {
+                    "$ref": "#/$defs/NetworkPath",
+                    "description": "THE bridge: a service dependency is carried by a network path. This is the edge the agent crosses instead of escalating."
+                },
+                "toService": {
+                    "$ref": "#/$defs/BusinessApplication"
+                }
+            },
+            "required": [
+                "fromService",
+                "hasNetworkPath",
+                "toService"
+            ],
+            "title": "ServiceDependency",
+            "type": "object"
+        },
+        "ServiceEndpoint": {
+            "additionalProperties": false,
+            "description": "A network-reachable endpoint of a service (host:port, URL, queue). The hinge between the service graph and the network graph: an agent starts at the failing service, follows its endpoint, and lands on the network path.",
+            "properties": {
+                "endpointHostedOn": {
+                    "items": {
+                        "$ref": "#/$defs/Server"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "ServiceEndpoint",
+            "type": "object"
+        },
+        "Site": {
+            "additionalProperties": false,
+            "description": "Any physical location with network presence.",
+            "properties": {
+                "contains": {
+                    "items": {
+                        "$ref": "#/$defs/NetworkDevice"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "usesCircuit": {
+                    "description": "Site's WAN connectivity via this circuit (for per-site carrier blast radius).",
+                    "items": {
+                        "$ref": "#/$defs/Link"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "Site",
+            "type": "object"
+        },
+        "Store": {
+            "additionalProperties": false,
+            "description": "Edge site: POS, back-office, Wi-Fi, cameras, SD-WAN edge.",
+            "properties": {
+                "contains": {
+                    "items": {
+                        "$ref": "#/$defs/NetworkDevice"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "storeNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "usesCircuit": {
+                    "description": "Site's WAN connectivity via this circuit (for per-site carrier blast radius).",
+                    "items": {
+                        "$ref": "#/$defs/Link"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "Store",
+            "type": "object"
+        },
+        "Subnet": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "cidr": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "inZone": {
+                    "items": {
+                        "$ref": "#/$defs/SecurityZone"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "protectedBy": {
+                    "description": "Traffic into this subnet/VLAN passes through this firewall.",
+                    "items": {
+                        "$ref": "#/$defs/Firewall"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "Subnet",
+            "type": "object"
+        },
+        "Switch": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "Switch",
+            "type": "object"
+        },
+        "TransitGateway": {
+            "additionalProperties": false,
+            "description": "AWS Transit Gateway, Azure Virtual WAN hub, GCP Network Connectivity Center hub.",
+            "title": "TransitGateway",
+            "type": "object"
+        },
+        "TroubleshootingSession": {
+            "additionalProperties": false,
+            "description": "One agent investigation: symptom, hypotheses tried, evidence gathered, root cause found. Sessions accumulate into organizational memory \u2014 the next agent starts from the last answer.",
+            "properties": {
+                "hasHypothesis": {
+                    "items": {
+                        "$ref": "#/$defs/Hypothesis"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "investigates": {
+                    "description": "A session investigates an incident or a failing service.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "TroubleshootingSession",
+            "type": "object"
+        },
+        "VLAN": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "inZone": {
+                    "items": {
+                        "$ref": "#/$defs/SecurityZone"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "protectedBy": {
+                    "description": "Traffic into this subnet/VLAN passes through this firewall.",
+                    "items": {
+                        "$ref": "#/$defs/Firewall"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "VLAN",
+            "type": "object"
+        },
+        "VPC": {
+            "additionalProperties": false,
+            "description": "AWS VPC, Azure VNet, GCP VPC.",
+            "title": "VPC",
+            "type": "object"
+        },
+        "VPNTunnel": {
+            "additionalProperties": false,
+            "description": "IPsec / SSL overlay tunnel, often over internet circuits.",
+            "properties": {
+                "bandwidthMbps": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "circuitId": {
+                    "description": "Carrier circuit ID \u2014 the key field when calling the ISP about an outage.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "latencyMs": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "slaTier": {
+                    "description": "e.g. gold / silver / best-effort. Drives failover priority.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": "string"
+                },
+                "terminatesAt": {
+                    "description": "A link terminates at two interfaces (use twice per link).",
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "status"
+            ],
+            "title": "VPNTunnel",
+            "type": "object"
+        },
+        "VRF": {
+            "additionalProperties": false,
+            "description": "Virtual routing/forwarding instance; isolates routing tables (e.g. POS vs corporate vs guest).",
+            "properties": {
+                "inZone": {
+                    "items": {
+                        "$ref": "#/$defs/SecurityZone"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "protectedBy": {
+                    "description": "Traffic into this subnet/VLAN passes through this firewall.",
+                    "items": {
+                        "$ref": "#/$defs/Firewall"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "VRF",
+            "type": "object"
+        },
+        "Vendor": {
+            "additionalProperties": false,
+            "description": "Equipment or service vendor (Cisco, Palo Alto, Arista, Equinix, AWS...).",
+            "title": "Vendor",
+            "type": "object"
+        },
+        "WebApplication": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "exposesEndpoint": {
+                    "items": {
+                        "$ref": "#/$defs/ServiceEndpoint"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "items": {
+                        "$ref": "#/$defs/Server"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "title": "WebApplication",
+            "type": "object"
+        },
+        "WirelessController": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "firmwareVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasInterface": {
+                    "items": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "locatedAt": {
+                    "description": "Device -> site where it physically sits. Also used for servers and links' endpoints.",
+                    "items": {
+                        "$ref": "#/$defs/Site"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "serialNumber": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vendorName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "hostname"
+            ],
+            "title": "WirelessController",
+            "type": "object"
+        }
+    },
+    "$id": "https://example.org/ontology/network",
+    "$schema": "https://json-schema.org/draft/2019-09/schema",
+    "additionalProperties": true,
+    "metamodel_version": "1.12.0",
+    "title": "agent-net-kg",
+    "type": "object",
+    "version": "0.3.0"
+}
+

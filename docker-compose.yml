@@ -11,14 +11,19 @@
 #   docker compose --profile neo4j up -d neo4j
 #   pip install -e ".[neo4j]"
 #   KG_BACKEND=neo4j python -m kg_builder.cli load --connectors demo
+#
+# Security: every service binds to localhost only, and the database
+# passwords below are demo defaults. Set NEO4J_PASSWORD and
+# FUSEKI_ADMIN_PASSWORD in the environment for anything shared — see
+# SECURITY.md.
 
 services:
   falkordb:
     image: falkordb/falkordb:latest
     container_name: agent-net-kg-falkordb
     ports:
-      - "6379:6379"
-      - "3000:3000" # FalkorDB browser UI
+      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:3000:3000" # FalkorDB browser UI
     volumes:
       - falkordb-data:/data
     healthcheck:
@@ -32,10 +37,10 @@ services:
     image: neo4j:5-community
     container_name: agent-net-kg-neo4j
     environment:
-      NEO4J_AUTH: neo4j/agent-net-kg
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-agent-net-kg}
     ports:
-      - "7474:7474" # Neo4j browser UI
-      - "7687:7687" # Bolt
+      - "127.0.0.1:7474:7474" # Neo4j browser UI
+      - "127.0.0.1:7687:7687" # Bolt
     volumes:
       - neo4j-data:/data
 
@@ -46,9 +51,9 @@ services:
     image: apache/jena-fuseki:5.2.0
     container_name: agent-net-kg-fuseki
     environment:
-      ADMIN_PASSWORD: agent-net-kg
+      ADMIN_PASSWORD: ${FUSEKI_ADMIN_PASSWORD:-agent-net-kg}
     ports:
-      - "3030:3030"
+      - "127.0.0.1:3030:3030"
     volumes:
       - fuseki-data:/fuseki
 

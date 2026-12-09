@@ -1,0 +1,132 @@
+# YANG / NMOP alignment: where each ontology concept comes from in a
+# YANG-speaking network, and which concepts have no YANG equivalent.
+#
+# YANG describes device configuration and state. The ontology describes
+# the topology and the agent reasoning layer on top of it. The mapping
+# below tells an implementer which YANG path to read for each fact, and
+# — just as importantly — which ontology concepts are above the device
+# layer and therefore have no YANG model at all. That is the point of
+# the ontology, not a gap in it.
+#
+# Modules: IETF standards where they exist (RFC 8343/8344/8345/8349/
+# 8519), OpenConfig where the IETF model is still maturing (BGP, VLAN,
+# interface speed). The IETF NMOP working group is the standards home
+# for operator-driven, YANG-based network management; this ontology is
+# compatible with that approach — it consumes the same models, it does
+# not replace them.
+#
+# Checked by tests/test_yang_mapping.py: every `term` below must exist
+# in ontology.ttl, and every entry must name a module and a path (or
+# say explicitly that there is none).
+
+- term: net:NetworkDevice
+  yang: ietf-interfaces
+  path: /interfaces/interface
+  note: A device is the thing that owns interfaces. Its identity in
+    YANG is the device itself; its role (router, switch, firewall) is
+    a modelling choice, not a YANG leaf.
+
+- term: net:Interface
+  yang: ietf-interfaces
+  path: /interfaces/interface
+  note: The interface is the unit YANG describes best.
+
+- term: net:status
+  yang: ietf-interfaces
+  path: /interfaces/interface/oper-status
+  note: up/down/degraded/flapping maps to oper-status up/down (and
+    testing/dormant for degraded). The ontology's four values are a
+    coarser, troubleshooting-oriented view of the same state.
+
+- term: net:mtu
+  yang: ietf-ip
+  path: /interfaces/interface/ipv4/mtu
+  note: MTU lives in the IP model, not the interfaces model.
+
+- term: net:speedMbps
+  yang: openconfig-interfaces
+  path: /interfaces/interface/ethernet/config/port-speed
+  note: ietf-interfaces has no speed leaf; OpenConfig does.
+
+- term: net:IPPrefix
+  yang: ietf-routing
+  path: /routing/ribs/rib/routes/route
+  note: A prefix in the RIB. The ontology's IPPrefix is the same fact,
+    lifted out of one device's RIB into the topology.
+
+- term: net:BGPPeer
+  yang: openconfig-bgp
+  path: /bgp/neighbors/neighbor
+  note: The IETF BGP model is still maturing; OpenConfig BGP is the
+    deployed standard. Session state maps to
+    /bgp/neighbors/neighbor/state/session-state.
+
+- term: net:asn
+  yang: openconfig-bgp
+  path: /bgp/global/config/as
+  note: The local autonomous system number.
+
+- term: net:VLAN
+  yang: openconfig-vlan
+  path: /vlans/vlan
+  note: VLAN membership is a switch configuration fact.
+
+- term: net:VRF
+  yang: openconfig-network-instance
+  path: /network-instances/network-instance
+  note: A VRF is a network instance.
+
+- term: net:Link
+  yang: ietf-network-topology
+  path: /networks/network/link
+  note: Links are first-class in the IETF topology model (RFC 8345) —
+    the same idea as this ontology's first-class Link nodes.
+
+- term: net:IPAddress
+  yang: ietf-ip
+  path: /interfaces/interface/ipv4/address/ip
+  note: An address assigned to an interface.
+
+- term: net:FirewallRule
+  yang: ietf-access-control-list
+  path: /acls/acl/aces/ace
+  note: A firewall rule is an access-control entry. The ontology's
+    FirewallPolicy maps to an ACL; a rule maps to an ACE.
+
+- term: net:Site
+  yang: null
+  path: null
+  note: No YANG model. A site is an inventory concept (where a device
+    is), not a device configuration fact. It comes from NetBox, CMDB,
+    or Infrahub.
+
+- term: net:Carrier
+  yang: null
+  path: null
+  note: No YANG model. A carrier is a commercial entity, not a device
+    fact. It comes from the circuit inventory.
+
+- term: net:ServiceDependency
+  yang: null
+  path: null
+  note: No YANG model. A service dependency lives in the service
+    graph, not on any device. This is the agent bridge layer — the
+    part YANG cannot see, and the reason the ontology exists.
+
+- term: net:NetworkPath
+  yang: null
+  path: null
+  note: No YANG model. A path is computed across the topology (the
+    devices and links carrying a dependency's traffic). YANG describes
+    the hops; the path is the ontology's own construction.
+
+- term: net:Hypothesis
+  yang: null
+  path: null
+  note: No YANG model. A hypothesis is an agent's reasoning, not a
+    network fact.
+
+- term: net:TroubleshootingSession
+  yang: null
+  path: null
+  note: No YANG model. A session is the agent's working memory.

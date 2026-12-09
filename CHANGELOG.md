@@ -3,6 +3,90 @@
 All notable changes to agent-net-kg are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-12-09
+
+### Added
+
+- Verification of proposed fixes (`kg_builder/verify.py`): the agent
+  can check a failover recommendation against the graph before trusting
+  it (`verify_failover`: target exists, healthy, a link, independent of
+  the failing node), exposed as `kg-troubleshoot --verify`, as the
+  `verify` query type, and as the 7th MCP tool. A Batfish path
+  (`BatfishVerifier`, optional `batfish` extra) proves a proposed config
+  change will not break reachability in the model — Batfish models
+  configs, not live state. Tested with fake sessions; no live Batfish
+  server was available here.
+- Suzieq connector (`suzieq`): observed state from the Suzieq REST API
+  v2 — devices, interfaces, BGP sessions, timestamped — with
+  `SUZIEQ_URL` / `SUZIEQ_API_KEY`. NetBox says what the network should
+  look like; Suzieq says what it does look like now.
+- Infrahub connector (`infrahub`): devices, interfaces and IP addresses
+  from Infrahub's GraphQL API, with `INFRAHUB_URL` /
+  `INFRAHUB_API_TOKEN` / `INFRAHUB_BRANCH`. Uses raw GraphQL (no SDK)
+  for fake-transport testability.
+- Third dataset: a data center (`sample-instances-datacenter.ttl`,
+  connector `datacenter`) — two data centers with a spine-leaf fabric,
+  an MPLS backbone between them, and a branch on a single MPLS circuit
+  (the only SPOF). The benchmark grows to 13 tasks, 13/13 exact.
+- File connector (`file`): load a topology from a JSON file
+  (`KG_TOPOLOGY_FILE`) — fixtures, one-off imports, and the canary
+  topologies the llm-on-a-stick entry plants.
+- IETF NMOP / YANG alignment (`docs/yang-mapping.yaml`,
+  `docs/yang-mapping.md`): every ontology term mapped to its YANG
+  module and path, or marked explicitly as having no YANG equivalent
+  (sites, carriers, and the whole agent bridge layer).
+- LinkML single source of truth (`linkml/`): `schema.yaml` generated
+  from `ontology.ttl` (82 classes, 67 slots), plus generated JSON
+  Schema and JSON-LD context, with a CI job that fails if the generated
+  files drift. The ontology stays the source of truth; LinkML is the
+  derived view that gives JSON Schema and JSON-LD for free.
+- `SECURITY.md`: vulnerability reporting, credential handling, and the
+  known trade-offs (DNA Center TLS, demo database passwords, Batfish
+  modelling configs not live state).
+- MCP Registry entry prepared (`server.json`, validated against the
+  official schema; `docs/mcp-registry.md`): `kg-mcp` as
+  `io.github.Sangeeth-Talluri/agent-net-kg`, pending the PyPI publish.
+  The publish workflow (`.github/workflows/publish-registry.yml`) is
+  manual only, OIDC, no stored secrets.
+- llm-on-a-stick entry (`llm-on-a-stick/`): a new section with 4 tasks
+  (basic/intermediate/advanced/expert, one floor) that grade a model on
+  using `kg-mcp`, with canary values planted per run. The task files
+  validate against the framework's schema; `stick task validate` still
+  needs a lab with Docker.
+- `Dockerfile` for the `kg-mcp` server image (used by the
+  llm-on-a-stick service and by anyone who wants the server in a
+  container).
+- Ontology additions: `net:description` (incidents, changes, evidence,
+  root causes, remediation actions) and `net:speedMbps` (interfaces);
+  `net:status` now also applies to interfaces, with a new
+  `InterfaceShape` in SHACL.
+
+### Changed
+
+- **Breaking:** DNA Center TLS verification is now on by default.
+  Deployments with a self-signed certificate must set
+  `DNAC_VERIFY_TLS=false` (the connector warns while it is off).
+- Docker Compose services now bind `127.0.0.1` only; the Neo4j and
+  Fuseki passwords are demo defaults overridable with `NEO4J_PASSWORD`
+  and `FUSEKI_ADMIN_PASSWORD`.
+- CI runs `pip-audit` (after upgrading pip, so the audit covers the
+  project rather than the runner toolchain).
+- The MCP server gains a 7th tool, `verify_failover`.
+- The ontology is now 547 triples (82 classes, 45 object properties,
+  22 datatype properties); `owl:versionIRI` is now version-based
+  (`…/network/0.3.0`) instead of date-based.
+
+### Fixed
+
+- The memory backend's `troubleshoot` CLI printed "Service: not found":
+  the store is per-process and the CLI never loaded discovery. The
+  loader now loads in-process for `query`, `kg-troubleshoot` and
+  `kg-mcp` (and `load` says so when the backend is memory). The README's
+  memory-backend example is corrected to a single command.
+- The `differentialReachability` Python call shape and the Infrahub
+  `InfraIPAddress` kind name are documented as unverified (research
+  caveats), and the connectors avoid relying on either.
+
 ## [0.2.0] - 2026-12-09
 
 ### Added

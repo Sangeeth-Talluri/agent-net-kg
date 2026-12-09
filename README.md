@@ -72,9 +72,14 @@ No Docker? The same demo runs with zero infrastructure — the memory
 backend answers the pipeline's own queries in-process:
 
 ```bash
-KG_BACKEND=memory python -m kg_builder.cli load --connectors demo
-KG_BACKEND=memory python -m agent.troubleshoot "checkout latency"
+KG_BACKEND=memory KG_CONNECTORS=demo python -m agent.troubleshoot "checkout latency"
 ```
+
+Add `--verify` and the agent checks its own failover recommendation
+against the graph before trusting it (target exists, healthy, a link,
+independent of the failing node). The memory backend loads in-process,
+so a separate `load` command only lives in that process — use `query`
+or `kg-troubleshoot`, which load in-process.
 
 ## How data gets in
 
@@ -82,12 +87,14 @@ KG_BACKEND=memory python -m agent.troubleshoot "checkout latency"
 flowchart LR
     A[Meraki / DNA Center / SNMP-LLDP] --> D[Discovery]
     B[AWS / Azure / Equinix Fabric] --> D
-    C[ServiceNow CMDB / BGP file] --> D
+    C[ServiceNow CMDB / BGP file / JSON file] --> D
+    N[NetBox / Suzieq / Infrahub] --> D
     D --> E[Normalized Topology]
     E --> F[Loader: idempotent Cypher MERGE]
     F --> G[(FalkorDB or Neo4j)]
     G --> H[Troubleshooting queries]
     H --> I[Agent: rule-based, optional Replicate LLM]
+    I --> V[Verify: graph checks + Batfish]
 ```
 
 Connectors pull from the systems you already have; the loader MERGEs them
@@ -107,7 +114,11 @@ and a `lastSeen` timestamp.
 | `servicenow` | CMDB (`cmdb_ci`) | `SERVICENOW_INSTANCE`, user, password |
 | `bgp` | BGP sessions from a JSON file | `KG_BGP_FILE` |
 | `netbox` | NetBox source of truth: sites, devices, circuits, prefixes | `NETBOX_URL`, `NETBOX_TOKEN` (read-only) |
+| `suzieq` | Suzieq observed state: devices, interfaces, BGP (timestamped) | `SUZIEQ_URL`, `SUZIEQ_API_KEY` |
+| `infrahub` | Infrahub graph-native source of truth: devices, interfaces, IPs | `INFRAHUB_URL`, `INFRAHUB_API_TOKEN` |
 | `campus` | Built-in second dataset: a small campus with a known SPOF | Nothing — always works |
+| `datacenter` | Built-in third dataset: two DCs, spine-leaf + MPLS, a branch SPOF | Nothing — always works |
+| `file` | A topology from a JSON file (fixtures, one-off imports, canaries) | `KG_TOPOLOGY_FILE` |
 
 Enable them with `KG_CONNECTORS=demo,meraki,aws,equinix`. Each connector is
 independent — start with one, add the rest as you go.
@@ -141,6 +152,14 @@ symptom starts from the last answer instead of from zero. Add `--llm` to
 `kg-troubleshoot` for a natural-language summary from a Replicate-hosted
 model (`REPLICATE_API_TOKEN`); the rule-based agent works without it.
 
+Add `--verify` and the agent checks its failover recommendation against
+the graph before trusting it. For a proposed config change, the Batfish
+path (`kg_builder/verify.py`) proves the change will not break
+reachability in the model — Batfish models configs, not live state, so
+it never proves the network is healthy, only that the change is safe
+in the model. The MCP server exposes the same verification as a tool
+(`verify_failover`).
+
 ## Try the queries directly
 
 ```bash
@@ -148,6 +167,7 @@ python -m kg_builder.cli query --type blast-radius --id link:dx-ash-10g
 python -m kg_builder.cli query --type bridge --id dep:checkout-payment
 python -m kg_builder.cli query --type bgp-flaps
 python -m kg_builder.cli query --type spof
+python -m kg_builder.cli query --type verify --id link:dx-ash-10g --target link:er-ash-10g
 ```
 
 All 10 queries (SPARQL + Cypher) are in
@@ -171,7 +191,7 @@ See [`sparql/README.md`](sparql/README.md) for curl examples.
 
 Give your AI assistant the graph directly. The MCP server exposes the
 queries as tools (`blast_radius`, `bridge_path`, `bgp_flaps`, `spof`,
-`what_changed`, `troubleshoot`) over stdio:
+`what_changed`, `troubleshoot`, `verify_failover`) over stdio:
 
 ```bash
 pip install -e ".[mcp]"
@@ -182,20 +202,33 @@ Add it to your MCP client config as a stdio server running `kg-mcp`
 with `KG_BACKEND`/`KG_CONNECTORS` set. For a live graph, point it at
 FalkorDB or Neo4j and your real connectors instead of `demo`.
 
+The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/)
+(`io.github.Sangeeth-Talluri/agent-net-kg`, see [`server.json`](server.json))
+once the package is published on PyPI; until then the entry is prepared
+but not published. See [`docs/mcp-registry.md`](docs/mcp-registry.md).
+
+<!-- mcp-name: io.github.Sangeeth-Talluri/agent-net-kg -->
+
 ## What's inside
 
 | Path | What it is |
 |---|---|
-| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (537 triples) |
+| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (547 triples) |
 | [`agent-net-kg.context.jsonld`](agent-net-kg.context.jsonld) | JSON-LD context generated from the ontology — the same facts as JSON |
 | [`shapes/agent-net-kg.shacl.ttl`](shapes/agent-net-kg.shacl.ttl) | SHACL shapes: required properties and valid values, enforced in CI |
-| [`kg_builder/`](kg_builder/) | Config, stores (FalkorDB/Neo4j/memory), loader, queries, discovery, RDF export, MCP server |
-| [`kg_builder/connectors/`](kg_builder/connectors/) | One connector per source system — now including NetBox |
+| [`kg_builder/`](kg_builder/) | Config, stores (FalkorDB/Neo4j/memory), loader, queries, discovery, RDF export, MCP server, verification |
+| [`kg_builder/connectors/`](kg_builder/connectors/) | One connector per source system — now including NetBox, Suzieq, Infrahub |
 | [`agent/`](agent/) | Rule-based troubleshooting agent + optional Replicate LLM |
 | [`sample-instances.ttl`](sample-instances.ttl) | The demo enterprise as RDF (same data the demo connector builds) |
 | [`sample-instances-campus.ttl`](sample-instances-campus.ttl) | Second dataset: a small campus with a ground-truth single point of failure |
+| [`sample-instances-datacenter.ttl`](sample-instances-datacenter.ttl) | Third dataset: two data centers, spine-leaf + MPLS, a branch SPOF |
 | [`sparql/`](sparql/) | SPARQL playground: the 12 queries as `.rq` files + Fuseki setup |
-| [`BENCHMARKS.md`](BENCHMARKS.md) | Scored benchmark — the 10 queries against ground truth (11/11) |
+| [`BENCHMARKS.md`](BENCHMARKS.md) | Scored benchmark — the queries against ground truth across all three datasets (13/13) |
+| [`linkml/`](linkml/) | LinkML single source of truth, generated from the ontology (schema, JSON Schema, JSON-LD context) |
+| [`docs/yang-mapping.yaml`](docs/yang-mapping.yaml) | Ontology → YANG mapping (IETF NMOP alignment) |
+| [`llm-on-a-stick/`](llm-on-a-stick/) | Benchmark entry: 4 tasks for llm-on-a-stick, against the MCP server |
+| [`server.json`](server.json) | MCP Registry entry for `kg-mcp` (prepared; publish needs PyPI first) |
+| [`SECURITY.md`](SECURITY.md) | Vulnerability reporting, credential handling, known trade-offs |
 | [`tests/`](tests/) | pytest suite — runs against the real memory backend, no database |
 | [`docs/guide.md`](docs/guide.md) | Full guide: discovery sources, confidence scoring, agent playbooks |
 | [`docs/comparison.md`](docs/comparison.md) | How this project relates to NetBox, Nautobot, Infrahub, Batfish, Suzieq |
@@ -207,13 +240,17 @@ FalkorDB or Neo4j and your real connectors instead of `demo`.
 ```
 agent-net-kg/
 ├── docker-compose.yml        # FalkorDB (default) + Neo4j + Fuseki profiles
-├── pyproject.toml            # pip install -e ".[falkor|neo4j|aws|azure|llm|mcp]"
+├── pyproject.toml            # pip install -e ".[falkor|neo4j|aws|azure|llm|mcp|batfish|linkml]"
+├── server.json               # MCP Registry entry for kg-mcp
 ├── ontology.ttl              # the ontology
-├── kg_builder/               # config, store, loader, queries, discovery, MCP
-│   └── connectors/           # demo, campus, netbox, meraki, dna_center,
-│                             # aws, azure, equinix, snmp_lldp, servicenow, bgp
+├── kg_builder/               # config, store, loader, queries, discovery, MCP, verify
+│   └── connectors/           # demo, campus, datacenter, netbox, suzieq,
+│                             # infrahub, meraki, dna_center, aws, azure,
+│                             # equinix, snmp_lldp, servicenow, bgp, file
 ├── agent/                    # troubleshoot.py (rule-based) + llm.py (Replicate)
 ├── sparql/                   # playground: 12 .rq queries + Fuseki setup
+├── linkml/                   # LinkML schema + generated JSON Schema/context
+├── llm-on-a-stick/           # benchmark entry: 4 tasks + service definition
 ├── scripts/                  # benchmark, SPARQL page + docs generators
 ├── tests/                    # pytest, no DB needed
 └── docs/                     # guide, launch kit, logo, banner
@@ -269,17 +306,21 @@ ontology itself, so the Turtle and the JSON can never drift apart.
 
 - **v0.1.0:** release, SHACL validation, demo GIF, comparison page,
   Discussions + good first issues.
-- **v0.2.0 (now):** NetBox connector, MCP server, SPARQL playground,
+- **v0.2.0:** NetBox connector, MCP server, SPARQL playground,
   campus dataset, scored benchmark (11/11).
-- **Next:** 2-minute demo video, llm-on-a-stick benchmark entry, second
-  real-world dataset from a contributor.
-- **Later:** Batfish verification of proposed fixes, Suzieq/Kentik
-  evidence import, Infrahub mapping, LinkML single source of truth.
+- **v0.3.0 (now):** Batfish + graph verification of proposed fixes,
+  Suzieq and Infrahub connectors, data-center dataset, YANG/NMOP
+  mapping, LinkML single source of truth, SECURITY.md + hardening,
+  llm-on-a-stick entry, MCP Registry entry prepared, benchmark 13/13.
+- **Next:** publish the package on PyPI, publish the MCP Registry
+  entry, contribute the llm-on-a-stick section upstream, refresh the
+  demo video for v0.3.0.
+- **Later:** live Docker verification of the full stack, a second
+  real-world dataset from a contributor, w3id namespace migration once
+  the registration PR merges.
 
-The launch is coordinated for January — the demo, the release, and the
-docs land first, the announcement second. See
-[`docs/comparison.md`](docs/comparison.md) for what this project is and
-is not, versus the tools you already run.
+See [`docs/comparison.md`](docs/comparison.md) for what this project is
+and is not, versus the tools you already run.
 
 ## Contributing
 

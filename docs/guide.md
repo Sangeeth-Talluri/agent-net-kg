@@ -199,21 +199,27 @@ fills it — and the part that makes this a working project rather than a
 set of documents.
 
 ```
-  NetBox / Meraki / DNA Center / SNMP-LLDP ─┐
-  AWS / Azure / Equinix Fabric              ├─▶  connectors/  ─▶  discovery  ─▶  loader (MERGE)
-  ServiceNow CMDB / BGP file               ─┘                         │
+  NetBox / Suzieq / Infrahub ─────────────────┐
+  Meraki / DNA Center / SNMP-LLDP ────────────┤
+  AWS / Azure / Equinix Fabric                ├─▶  connectors/  ─▶  discovery  ─▶  loader (MERGE)
+  ServiceNow CMDB / BGP file / JSON file     ─┘                         │
                                                                 ▼
                                               FalkorDB  or  Neo4j  (Cypher)
                                                                 │
                                                                 ▼
                                      queries.py ─▶ agent/troubleshoot.py
                                                       (+ optional Replicate LLM)
+                                                      ▼
+                                            verify.py (graph checks + Batfish)
 ```
 
 **Connectors** (`kg_builder/connectors/`) each know one system: the
 Meraki Dashboard API, DNA Center Intent API, AWS and Azure SDKs, the
 Equinix Fabric API, SNMP LLDP walks, the ServiceNow CMDB Table API,
-a BGP session file — and, since v0.2.0, **NetBox**.
+a BGP session file — and, since v0.2.0, **NetBox**; since v0.3.0,
+**Suzieq** (observed state) and **Infrahub** (graph-native source of
+truth), plus a `file` connector that loads a topology from a JSON file
+and a built-in `datacenter` dataset.
 
 ### NetBox: the intended state
 
@@ -236,6 +242,30 @@ by their NetBox role (router, switch, firewall, ...); circuits become
 `providesConnectivityTo` the site; circuit terminations wire up
 `usesCircuit` and `terminatesAt`.
 
+### Suzieq: the observed state
+
+NetBox says what the network should look like; Suzieq says what it
+does look like, right now, timestamped. The `suzieq` connector reads
+the Suzieq REST API v2 (`SUZIEQ_URL`, `SUZIEQ_API_KEY`) for the
+`device`, `interfaces` and `bgp` tables, and turns them into
+`NetworkDevice`, `Interface` and `BGPPeer` nodes with `discoverySource
+"Suzieq API"`, `confidence 0.95`, and `lastSeen` from each row's
+timestamp. A BGP session that is `NotEstd` in Suzieq is a `down` peer
+in the graph — the same fact the agent's BGP-flap hypothesis cites.
+That is the drift check in practice: NetBox says the circuit exists,
+Suzieq says the session is down.
+
+### Infrahub: the graph-native source of truth
+
+The `infrahub` connector reads Infrahub's GraphQL API
+(`INFRAHUB_URL`, `INFRAHUB_API_TOKEN`, `INFRAHUB_BRANCH`, default
+`main`) for `InfraDevice` nodes with their interfaces and IP addresses.
+Devices are labeled by role; interfaces carry `speedMbps` and
+`description`; IPs become `IPAddress` nodes linked by `hasIPAddress`.
+It is the mapping for teams whose source of truth is already a graph:
+Infrahub owns the inventory, agent-net-kg owns the agent-consumable
+layer on top of it (the bridge, the hypotheses, the verification).
+
 ### MCP server: the graph as tools
 
 `kg_builder/mcp_server.py` exposes the queries as MCP tools, so an AI
@@ -247,8 +277,28 @@ KG_BACKEND=memory KG_CONNECTORS=demo kg-mcp
 ```
 
 Tools: `blast_radius`, `bridge_path`, `bgp_flaps`, `spof`,
-`what_changed`, `troubleshoot`. The server loads discovery at startup
-for the memory backend and queries the live graph for FalkorDB/Neo4j.
+`what_changed`, `troubleshoot`, `verify_failover`. The server loads
+discovery at startup for the memory backend and queries the live graph
+for FalkorDB/Neo4j.
+
+### Verification: check the fix before trusting it
+
+An agent that recommends a failover should prove the failover is safe
+before anyone acts on it. Two layers, in `kg_builder/verify.py`:
+
+1. **Graph verification** (`verify_failover`, no external system):
+   the target must exist, be healthy, be a link, and not depend on the
+   failing node. Run it from the CLI — `kg-troubleshoot "checkout
+   latency" --verify`, or `python -m kg_builder.cli query --type
+   verify --id link:dx-ash-10g --target link:er-ash-10g` — or as the
+   `verify_failover` MCP tool.
+2. **Batfish verification** (`BatfishVerifier`, optional `batfish`
+   extra): snapshot the current configs as `base`, apply the proposed
+   change to a copy as `candidate`, and run
+   `differentialReachability` on both. It proves the change will not
+   break reachability *in the model*. Batfish models configs, not live
+   state — it will not catch a flapping link or a dying optic, and a
+   Batfish pass is never proof the network is healthy.
 
 ### SPARQL playground
 
@@ -258,14 +308,32 @@ exported topology, and the 12 queries in `sparql/queries/` run against
 it — from the Fuseki UI, the YASGUI page at
 `docs/site/sparql.html`, or curl. See `sparql/README.md`.
 
-### Second dataset and benchmark
+### Second and third datasets and the benchmark
 
 The campus dataset (`sample-instances-campus.ttl`, connector `campus`)
 is a small campus with a ground-truth single point of failure: one WAN
 circuit, one ISP. The SPOF query returns it; Acme returns none. The
-scored benchmark (`scripts/run_benchmark.py`, `BENCHMARKS.md`) runs the
-10 queries against ground truth on both datasets — 11/11 exact in
-v0.2.0.
+data-center dataset (`sample-instances-datacenter.ttl`, connector
+`datacenter`) is two data centers with a spine-leaf fabric, an MPLS
+backbone between them, and a branch on a single MPLS circuit — the only
+SPOF. The scored benchmark (`scripts/run_benchmark.py`,
+`BENCHMARKS.md`) runs the queries against ground truth on all three
+datasets — 13/13 exact in v0.3.0.
+
+### LinkML, YANG, and security
+
+- **LinkML** (`linkml/`): the schema is generated from `ontology.ttl`
+  (`scripts/gen_linkml_schema.py`), so the ontology stays the source of
+  truth and LinkML gives JSON Schema and a JSON-LD context for free.
+  CI fails if the generated files drift.
+- **YANG/NMOP** (`docs/yang-mapping.yaml`): every ontology term mapped
+  to its YANG module and path, or marked as having no YANG equivalent.
+  YANG describes device config and state; the ontology describes
+  topology plus the agent reasoning layer above it.
+- **Security** (`SECURITY.md`): credentials come from environment
+  variables only, connectors are read-only by default, the MCP server
+  speaks stdio with no network port, and Docker Compose binds
+  localhost only. DNA Center TLS verification is on by default.
 
 **Connectors** (`kg_builder/connectors/`) each know one system: the
 Meraki Dashboard API, DNA Center Intent API, AWS and Azure SDKs, the

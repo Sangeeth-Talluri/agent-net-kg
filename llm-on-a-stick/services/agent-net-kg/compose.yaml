@@ -1,0 +1,17 @@
+# The kg-mcp server, in a container. The canary topology file a task's
+# setup.sh writes into the run's work dir is mounted at /canary, so the
+# server loads it at startup (KG_TOPOLOGY_FILE). The build context is
+# the agent-net-kg repo root; when this section is contributed upstream,
+# point the build at the agent-net-kg repo (or a published image).
+services:
+  agent-net-kg:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    volumes:
+      - ${STICK_WORKSPACE:-./work}:/canary
+    environment:
+      KG_BACKEND: memory
+      KG_CONNECTORS: demo,file
+      KG_TOPOLOGY_FILE: /canary/topology.json
+    stdin_open: true

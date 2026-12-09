@@ -146,6 +146,7 @@
       "@id": "net:confidence",
       "@type": "xsd:decimal"
     },
+    "description": "net:description",
     "discoverySource": "net:discoverySource",
     "firmwareVersion": "net:firmwareVersion",
     "hostname": "net:hostname",
@@ -163,6 +164,7 @@
     "name": "net:name",
     "serialNumber": "net:serialNumber",
     "slaTier": "net:slaTier",
+    "speedMbps": "net:speedMbps",
     "status": "net:status",
     "storeNumber": "net:storeNumber",
     "vendorName": "net:vendorName",

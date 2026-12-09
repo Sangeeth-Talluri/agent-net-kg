@@ -114,6 +114,22 @@ net:ConfidenceShape a sh:NodeShape ;
         sh:message "confidence must be a decimal between 0 and 1" ;
     ] .
 
+net:InterfaceShape a sh:NodeShape ;
+    sh:targetClass net:Interface ;
+    sh:property [
+        sh:path net:status ;
+        sh:in ("up" "down" "degraded" "flapping") ;
+        sh:maxCount 1 ;
+        sh:message "interface status must be up, down, degraded, or flapping" ;
+    ] ;
+    sh:property [
+        sh:path net:mtu ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:maxCount 1 ;
+        sh:message "mtu must be a non-negative integer" ;
+    ] .
+
 net:LastSeenShape a sh:NodeShape ;
     sh:targetSubjectsOf net:lastSeen ;
     sh:property [

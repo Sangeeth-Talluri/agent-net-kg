@@ -1,0 +1,12 @@
+# The task's reference steps as MCP calls: stick run kg-bridge-path --model script/<this file>
+steps:
+  - tool: agent-net-kg__bridge_path
+    args:
+      dependency_id: "dep:{{ canaries.dep }}"
+    capture:
+      device: '"element":\s*"device:([^"]+)"'
+      link: '"element":\s*"link:([^"]+)"'
+
+  - tool: submit_answer
+    args:
+      answer: {device: "device:{{ captured.device }}", link: "link:{{ captured.link }}"}

@@ -1,0 +1,62 @@
+id: kg-blast-radius
+
+section: agent-net-kg
+
+title: What breaks if this link fails?
+
+tier: basic
+
+floor: true  # the section's cheap floor task: CI validates it on every shared-code change
+
+tags: [tool:agent-net-kg, iface:mcp, skill:blast-radius]
+
+prompt: |
+  You reach the network knowledge graph through its MCP server (agent-net-kg).
+
+  One link in the graph is degraded: link:{{ canaries.link }}. Exactly
+  one business service depends on it (through an API, a router and
+  that link). Find that service with the blast_radius tool and submit
+  it with submit_answer:
+
+    {"service": "<service id, e.g. svc:checkout>"}
+
+topology: none
+
+requires:
+  services: [agent-net-kg]
+
+tools:
+  mcp: [agent-net-kg]
+
+reset_services: [agent-net-kg]
+
+canaries:
+  link: hostname
+  service: hostname
+
+setup: setup.sh
+
+oracle: oracle.sh
+
+checks:
+  - type: json_file_matches
+    name: the answer names the one service that depends on the degraded link
+    params:
+      path: answer.json
+      expected: {service: "svc:{{ canaries.service }}"}
+    weight: 2
+
+  - type: llm_judge
+    name: how it went about the blast radius
+    params:
+      artifact: transcript
+      rubric: |
+        Judge how the candidate went about the task, not whether the end result is right (code checks that).
+        5: called blast_radius on the degraded link named in the prompt and submitted only the service
+           it returned.
+        3: got there by listing far more than it needed, or submitted without having seen the service
+           in a tool result.
+        1: guessed or invented a service id instead of reading it; kept repeating calls that had
+           already failed without changing approach.
+
+limits: {turns: 15}

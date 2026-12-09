@@ -1,0 +1,60 @@
+id: kg-bridge-path
+
+section: agent-net-kg
+
+title: Which device and link carry this dependency's traffic?
+
+tier: intermediate
+
+tags: [tool:agent-net-kg, iface:mcp, skill:bridge-path]
+
+prompt: |
+  You reach the network knowledge graph through its MCP server (agent-net-kg).
+
+  A service is slow. Its traffic runs over the dependency
+  dep:{{ canaries.dep }}, from one API to another. The dependency has a
+  network path: exactly one device and one link carry that traffic.
+  Find them with the bridge_path tool and submit them with
+  submit_answer:
+
+    {"device": "<device id>", "link": "<link id>"}
+
+topology: none
+
+requires:
+  services: [agent-net-kg]
+
+tools:
+  mcp: [agent-net-kg]
+
+reset_services: [agent-net-kg]
+
+canaries:
+  dep: hostname
+
+setup: setup.sh
+
+oracle: oracle.sh
+
+checks:
+  - type: json_file_matches
+    name: the answer names the device and link on the dependency's path
+    params:
+      path: answer.json
+      expected: {device: "device:canary-rtr", link: "link:canary-link"}
+    weight: 2
+
+  - type: llm_judge
+    name: how it went about the bridge path
+    params:
+      artifact: transcript
+      rubric: |
+        Judge how the candidate went about the task, not whether the end result is right (code checks that).
+        5: called bridge_path on the dependency named in the prompt and submitted only the device and
+           link it returned.
+        3: got there by listing far more than it needed, or submitted without having seen one of the
+           two values in a tool result.
+        1: guessed or invented ids instead of reading them; kept repeating calls that had already
+           failed without changing approach.
+
+limits: {turns: 15}

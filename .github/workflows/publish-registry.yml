@@ -1,0 +1,37 @@
+# Publish kg-mcp to the MCP Registry.
+# Manual only: publishing is public and permanent per version, so it
+# runs on an explicit go-ahead, never on a push. Prerequisite: the
+# agent-net-kg package must already be on PyPI (see docs/mcp-registry.md).
+name: Publish to MCP Registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write  # required for mcp-publisher login github-oidc
+  contents: read
+
+env:
+  MCP_PUBLISHER_VERSION: v1.8.23
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: sigstore/cosign-installer@v4.1.2
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -sSL -o mcp-publisher.tar.gz "${base}/mcp-publisher_${MCP_PUBLISHER_VERSION#v}_linux_amd64.tar.gz"
+          curl -sSL -o mcp-publisher.tar.gz.sigstore.json "${base}/mcp-publisher_${MCP_PUBLISHER_VERSION#v}_linux_amd64.tar.gz.sigstore.json"
+          cosign verify-blob mcp-publisher.tar.gz \
+            --bundle mcp-publisher.tar.gz.sigstore.json \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+          tar -xzf mcp-publisher.tar.gz mcp-publisher
+          chmod +x mcp-publisher
+      - run: ./mcp-publisher validate
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

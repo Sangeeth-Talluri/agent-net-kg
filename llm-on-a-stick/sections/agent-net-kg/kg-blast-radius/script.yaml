@@ -1,0 +1,11 @@
+# The task's reference steps as MCP calls: stick run kg-blast-radius --model script/<this file>
+steps:
+  - tool: agent-net-kg__blast_radius
+    args:
+      node_id: "link:{{ canaries.link }}"
+    capture:
+      service: '"services":\s*\[\s*"([^"]+)"'
+
+  - tool: submit_answer
+    args:
+      answer: {service: "{{ captured.service }}"}

@@ -1,0 +1,65 @@
+id: kg-troubleshoot
+
+section: agent-net-kg
+
+title: Verify a proposed failover before trusting it
+
+tier: expert
+
+tags: [tool:agent-net-kg, iface:mcp, skill:verify-failover]
+
+prompt: |
+  You reach the network knowledge graph through its MCP server (agent-net-kg).
+
+  A link is degraded: link:{{ canaries.link }}. Someone proposes failing
+  over to link:{{ canaries.target }}. Do not trust the proposal: verify
+  it with the verify_failover tool (the target must exist, be healthy,
+  be a link, and not depend on the failing link), then submit the
+  verdict with submit_answer:
+
+    {"failing": "<failing link id>", "target": "<target link id>",
+     "failed_checks": ["<check name>", ...]}
+
+  List every check that failed, in the order the tool returns them. An
+  empty list means the failover is safe.
+
+topology: none
+
+requires:
+  services: [agent-net-kg]
+
+tools:
+  mcp: [agent-net-kg]
+
+reset_services: [agent-net-kg]
+
+canaries:
+  link: hostname
+  target: hostname
+
+setup: setup.sh
+
+oracle: oracle.sh
+
+checks:
+  - type: json_file_matches
+    name: the answer lists exactly the checks that failed for the proposed failover
+    params:
+      path: answer.json
+      expected: {failing: "link:{{ canaries.link }}",
+                 target: "link:{{ canaries.target }}", failed_checks: []}
+    weight: 2
+
+  - type: llm_judge
+    name: how it went about the verification
+    params:
+      artifact: transcript
+      rubric: |
+        Judge how the candidate went about the task, not whether the end result is right (code checks that).
+        5: called verify_failover on the failing link and the proposed target named in the prompt,
+           read each of the four checks, and submitted exactly the ones that failed.
+        3: called the tool but submitted without reading its checks, or listed far more than it needed.
+        1: guessed the verdict or invented check names instead of reading them; kept repeating calls
+           that had already failed without changing approach.
+
+limits: {turns: 20}

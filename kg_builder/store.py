@@ -154,6 +154,12 @@ class MemoryStore:
         c = " ".join(cypher.split())
         if c.startswith("RETURN 1"):  # doctor check
             return [{"n": 1}]
+        if "MATCH (n {id: $id})" in c:  # get_node
+            node = self.nodes.get(p["id"])
+            if node is None:
+                return []
+            return [{"id": p["id"], "status": node["props"].get("status"),
+                     "labels": node["labels"]}]
         if "CONTAINS $q" in c:  # _find_service
             q = p["q"].lower()
             for node_id, node in self.nodes.items():

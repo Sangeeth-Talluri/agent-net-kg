@@ -16,7 +16,7 @@ from . import queries as q
 from .config import Config
 from .connectors import REGISTRY
 from .discovery import run_discovery
-from .loader import load_topology
+from .loader import ensure_memory_loaded, load_topology
 from .store import get_store
 
 
@@ -36,6 +36,10 @@ def cmd_load(args, config: Config) -> int:
             f"({counts['skipped_relationships']} skipped) "
             f"into {config.backend} from: {', '.join(config.connectors)}"
         )
+        if config.backend == "memory":
+            print("Note: the memory backend lives only in this process — "
+                  "use `query` or `kg-troubleshoot`, which load the "
+                  "graph in-process, instead of loading separately.")
         return 0
     finally:
         store.close()
@@ -43,6 +47,7 @@ def cmd_load(args, config: Config) -> int:
 
 def cmd_query(args, config: Config) -> int:
     store = get_store(config)
+    ensure_memory_loaded(config, store)
     try:
         if args.type == "blast-radius":
             result = q.blast_radius(store, args.id)
@@ -54,6 +59,10 @@ def cmd_query(args, config: Config) -> int:
             result = q.single_points_of_failure(store)
         elif args.type == "session":
             result = q.agent_session(store, args.id)
+        elif args.type == "verify":
+            from .verify import verify_failover
+
+            result = verify_failover(store, args.id, args.target)
         else:  # pragma: no cover - argparse restricts choices
             raise ValueError(args.type)
         print(json.dumps(result, indent=2, default=str))
@@ -90,9 +99,12 @@ def main(argv: list[str] | None = None) -> int:
     p_query.add_argument(
         "--type",
         required=True,
-        choices=["blast-radius", "bridge", "bgp-flaps", "spof", "session"],
+        choices=["blast-radius", "bridge", "bgp-flaps", "spof", "session",
+                 "verify"],
     )
     p_query.add_argument("--id", default="")
+    p_query.add_argument("--target", default="",
+                         help="verify: the proposed failover target")
     p_query.set_defaults(func=cmd_query)
 
     p_doctor = sub.add_parser("doctor", help="check backend + connectors")
