@@ -1,0 +1,191 @@
+# Network Topology Ontology — Guide
+
+**Version 1.1.0 — 2026-12-09**
+
+An ontology for adding the network layer to the knowledge graph that
+troubleshooting agents already use for services and their dependencies — so
+the same agents can diagnose network-layer faults without escalating to a
+subject-matter expert.
+
+> A large retailer was the original example (stores at the edge, distribution
+> centers, Equinix, cloud). The ontology is industry-agnostic: the same
+> classes model branches, campuses, data centers, and colo in any enterprise.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `ontology.ttl` | The ontology itself (OWL/RDF Turtle): classes, relationships, properties, agent bridge layer |
+| `sample-instances.ttl` | A generic enterprise ("Acme Corp") modeled end-to-end, with a live incident and the agent session that solved it |
+| `troubleshooting-queries.md` | 10 ready SPARQL queries (+ Cypher for the big two) |
+
+## The problem this solves
+
+Troubleshooting agents are good when they have context. Given a
+service-dependency graph, an agent will chase a failing service through its
+dependencies and often find the root cause. But that graph stops at the
+service boundary. When the fault is in the network — a flapping BGP peer, a
+saturated interconnect, a firewall rule, an MTU mismatch — the agent has
+nothing to traverse. It stops, and a human network SME gets paged.
+
+This ontology adds the missing layer to the same graph, with an explicit
+bridge between the two worlds:
+
+- A **`ServiceDependency`** says checkout calls payment.
+- A **`NetworkPath`** says that dependency's traffic traverses a specific
+  sequence of devices and links.
+- A **`ServiceEndpoint`** is the hinge: the network-reachable address of a
+  service, hosted on a server, behind interfaces, behind a path.
+- A **`TroubleshootingSession`** records what the agent tried — hypotheses,
+  evidence, root cause, fix — so the next session starts from the last
+  answer instead of from zero.
+
+## How complex is a real enterprise topology?
+
+Roughly **7 layers**, and the hard part is that they all interact:
+
+```
+Layer 7  Business services     checkout, payments, inventory, WMS
+Layer 6  Applications          APIs, web apps, databases, DNS, CDN
+Layer 5  Cloud                 AWS/Azure VPCs, Transit Gateway, cloud routers
+Layer 4  Interconnection       Equinix IBX, Fabric, Direct Connect, ExpressRoute, cross-connects
+Layer 3  Logical network       VRFs, VLANs, subnets, BGP, OSPF, SD-WAN overlays
+Layer 2  WAN / carriers        MPLS, DIA internet, broadband, dual-ISP per site
+Layer 1  Physical              routers, switches, firewalls, SD-WAN edges, APs, fiber, power
+Layer 0  Agent bridge          ServiceDependency → NetworkPath → Hypothesis → Root Cause
+```
+
+A typical large enterprise: **hundreds to thousands of edge sites** (each
+with SD-WAN edge, switch, firewall, APs), **several distribution centers**,
+**2–3 on-prem data centers**, **2–4 Equinix metros** for cloud on-ramps,
+**2–3 clouds**, **2 ISPs per site**, plus MPLS. That's easily
+**50,000–200,000 graph nodes** and 3–5x that in edges — which is exactly why
+it belongs in a graph, not a spreadsheet or a Visio diagram.
+
+## The core idea
+
+Three relationships do most of the troubleshooting work:
+
+- **`dependsOn` (transitive)** — checkout depends on payment → VPC →
+  Direct Connect → Equinix router. One query walks the whole chain.
+- **`connectsTo` (symmetric)** — physical/logical adjacency between
+  interfaces. Discovered via LLDP/CDP, cable records, cloud APIs.
+- **`hasNetworkPath` / `traverses`** — which devices/links a service
+  dependency's traffic actually uses (routing tables, flow records,
+  traceroute, SD-WAN path data). This is what turns a static map into a
+  troubleshooting tool, and it is the bridge the agent crosses.
+
+Everything else (BGP sessions, firewall rules, zones, changes, alerts)
+hangs off those three.
+
+## Auto-discovery: where each fact comes from
+
+No hand-drawn diagrams. Each class maps to a source system:
+
+| Source | Discovers | Method | Refresh |
+|---|---|---|---|
+| LLDP / CDP | `connectsTo` links, neighbors | SNMP / controller API | 15 min |
+| DNA Center / Meraki / CloudVision | Devices, interfaces, VLANs, clients | Controller API | 15 min |
+| SD-WAN orchestrator | Tunnels, overlays, path quality | Orchestrator API | 5 min |
+| AWS / Azure / GCP APIs | VPCs, subnets, TGW, Direct Connect, ExpressRoute | Cloud APIs | 15 min |
+| Equinix Fabric API | Cross-connects, Fabric links, ports | Fabric API | 1 h |
+| BGP (looking glass / BMP) | Peers, prefixes, AS paths | BMP feed / router telemetry | 1 min |
+| IPAM (Infoblox / phpIPAM) | Subnets, IP assignments, DNS | IPAM API | 1 h |
+| CMDB (ServiceNow) | Sites, owners, circuits, contracts | CMDB sync | Daily |
+| NetFlow / sFlow / VPC Flow Logs | `traverses`, real traffic paths | Flow collectors | 5 min |
+| Monitoring (alerts, metrics) | `Alert`, `Metric`, device/link status | Alert webhooks | Real-time |
+| Change system | `ChangeEvent` — the first suspect | Change API / ITSM | Real-time |
+
+Every fact carries `net:confidence` (0.0–1.0), `net:discoverySource`, and
+`net:lastSeen`, so the graph knows what it trusts and what is stale.
+LLDP-discovered links score ~0.95; flow-inferred paths ~0.6; manual CMDB
+entries ~0.8. An agent reasoning over the graph needs those scores — it
+should trust an LLDP link more than an inferred one when they disagree.
+
+## How an agent troubleshoots with it
+
+The loop, as a worked example (the sample data walks this exact path):
+
+**Symptom: checkout latency from branch offices.**
+
+1. **Service:** the agent starts at `CheckoutService` / `checkout-api`.
+2. **Dependency:** checkout calls payment — `dep-checkout-payment`.
+3. **Bridge:** the dependency is carried by `path-checkout-payment`.
+4. **Hops:** firewall → SD-WAN → ISP circuit → Equinix router →
+   Direct Connect → cloud router. Each hop has a `status`.
+5. **Anomaly:** the Direct Connect is `degraded`, its BGP peer `flapping`.
+6. **What changed:** a `ChangeEvent` (DX maintenance) is linked to the
+   incident via `causedBy`.
+7. **Hypothesis:** "BGP flap on Direct Connect", with `supportedBy`
+   evidence (the flap alert) and a `verificationQuery` the agent runs
+   to confirm.
+8. **Remediation:** fail over to the ExpressRoute path; confirm the BGP
+   session stabilizes.
+9. **Memory:** the session, hypothesis, evidence, root cause, and fix are
+   stored in the graph — the next agent starts there.
+
+No network SME was paged. That is the whole point.
+
+## Troubleshooting playbooks
+
+### 1. "Checkout API can't reach the payment API"
+Path trace (query 2) + bridge query (2b): list the path, check each hop's
+`status`, check what changed (query 4), blast radius (query 1) to see what
+else is affected. In the sample data the answer is the flapping Direct
+Connect — and the fix is failing over to ExpressRoute.
+
+### 2. "One ISP is down — which sites are affected?"
+Query 7: all sites where the carrier `providesConnectivityTo` the site and
+the circuit `status` is `down`. Sites with dual ISPs and SD-WAN fail over
+automatically; sites with a single circuit (query 3) are the outage list.
+
+### 3. "App works, but some transactions silently fail"
+Classic MTU mismatch (query 8): a 1500-byte path meets a 1400-byte VPN tunnel
+or a jumbo-frame cloud link. The graph flags differing MTU values along the
+path — the kind of fault ping won't show.
+
+## Design decisions
+
+- **Transitive `dependsOn` and `upstreamOf`** so blast-radius and path
+  queries are one hop in SPARQL/Cypher, not recursive application code.
+- **Links are first-class nodes**, not just edges: a circuit has a circuit
+  ID, bandwidth, SLA tier, carrier, and status — you need all of those when
+  you call the ISP.
+- **Security zones and firewall rules are in the graph**, so "is it the
+  firewall?" is a query, not a ticket to another team.
+- **Changes are nodes, linked to incidents** — most outages are caused by a
+  change, and the graph should answer "what changed on this path?" in
+  seconds.
+- **Confidence + freshness on every fact** — a graph that can't tell you
+  what it doesn't know will mislead an agent during an outage.
+- **The agent's reasoning is data, not logs.** Hypotheses, evidence, root
+  causes, and sessions are nodes. That is what lets the next agent learn
+  from the last one.
+
+## Loading it
+
+- **RDF stores** (GraphDB, Stardog, Amazon Neptune): load `ontology.ttl` +
+  `sample-instances.ttl` directly; run the SPARQL in
+  `troubleshooting-queries.md`.
+- **Neo4j**: use the `neosemantics` (n10s) plugin to import the Turtle, or
+  map classes → node labels and object properties → relationships; the
+  Cypher queries in the queries file work as-is.
+- **Validation**: add SHACL shapes on top (e.g. "every BranchOffice must
+  have ≥1 SD-WAN edge and ≥1 circuit", "every `Link` must terminate at
+  exactly 2 interfaces", "every `ServiceDependency` must have exactly 1
+  `NetworkPath`") — the ontology is deliberately SHACL-ready.
+
+## What to do next
+
+1. Pick the graph store (Neptune if you're already on AWS, Neo4j if the
+   team wants Cypher, GraphDB for pure RDF/SPARQL).
+2. Decide what service graph your agents use today (Backstage, ServiceNow
+   CMDB, a custom KG, or nothing yet) — the bridge layer maps onto it.
+3. Stand up the first two discovery feeds — the network controller
+   (DNA Center/Meraki) and one cloud API — and load one real site + one
+   service dependency.
+4. Validate the three core queries (blast radius, path trace, bridge) against
+   a known incident before rolling discovery out to all sites.
+5. Tell me your real stack (controller vendor, clouds, site count, CMDB,
+   and the agents' current service graph) and I'll tailor the discovery
+   mappings and seed the graph with your actual topology.

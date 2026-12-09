@@ -1,0 +1,702 @@
+@prefix net:   <https://example.org/ontology/network#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+
+<https://example.org/ontology/network>
+    a owl:Ontology ;
+    dct:title "Network Topology Ontology for Agent-Driven Troubleshooting" ;
+    dct:description "Ontology for adding the network layer to the knowledge graph that troubleshooting agents already use for services and their dependencies, so the same agents can diagnose network-layer faults without escalating to a subject-matter expert. Industry-agnostic: sites may be stores, branch offices, campuses, distribution centers, or data centers; the example data uses a generic enterprise. Designed for auto-discovery: every class maps to a discovery source (see docs/guide.md)." ;
+    dct:version "1.0.0" ;
+    owl:versionInfo "1.0.0 - 2026-12-09" .
+
+# =====================================================================
+# 1. ORGANIZATION & PLACES
+# =====================================================================
+
+net:Organization a owl:Class ;
+    rdfs:label "Organization" ;
+    rdfs:comment "The enterprise that owns the network." .
+
+net:BusinessUnit a owl:Class ;
+    rdfs:label "Business Unit" ;
+    rdfs:comment "e.g. Stores, E-Commerce, Supply Chain, Corporate IT." .
+
+net:Site a owl:Class ;
+    rdfs:label "Site" ;
+    rdfs:comment "Any physical location with network presence." .
+
+net:Store a owl:Class ;
+    rdfs:subClassOf net:Site ;
+    rdfs:label "Retail Store" ;
+    rdfs:comment "Edge site: POS, back-office, Wi-Fi, cameras, SD-WAN edge." .
+
+net:DistributionCenter a owl:Class ;
+    rdfs:subClassOf net:Site ;
+    rdfs:label "Distribution Center" ;
+    rdfs:comment "Warehouse / fulfillment center running WMS, scanners, automation." .
+
+net:DataCenter a owl:Class ;
+    rdfs:subClassOf net:Site ;
+    rdfs:label "On-Premises Data Center" ;
+    rdfs:comment "Enterprise-owned data center (HQ / primary / DR)." .
+
+net:Office a owl:Class ;
+    rdfs:subClassOf net:Site ;
+    rdfs:label "Office / HQ" .
+
+net:ColocationFacility a owl:Class ;
+    rdfs:subClassOf net:Site ;
+    rdfs:label "Colocation Facility" ;
+    rdfs:comment "Third-party colo site, e.g. an Equinix IBX data center." .
+
+net:EquinixIBX a owl:Class ;
+    rdfs:subClassOf net:ColocationFacility ;
+    rdfs:label "Equinix IBX Data Center" ;
+    rdfs:comment "Equinix International Business Exchange: interconnection hub for cloud on-ramps, carriers, and partners." .
+
+net:Region a owl:Class ;
+    rdfs:label "Geographic Region" ;
+    rdfs:comment "e.g. US-East, US-Central. Groups sites for blast-radius analysis." .
+
+# =====================================================================
+# 2. PHYSICAL NETWORK
+# =====================================================================
+
+net:NetworkDevice a owl:Class ;
+    rdfs:label "Network Device" .
+
+net:Router a owl:Class ;
+    rdfs:subClassOf net:NetworkDevice ;
+    rdfs:label "Router" .
+
+net:CoreRouter a owl:Class ;
+    rdfs:subClassOf net:Router ;
+    rdfs:label "Core Router" .
+
+net:EdgeRouter a owl:Class ;
+    rdfs:subClassOf net:Router ;
+    rdfs:label "Edge / WAN Router" .
+
+net:CloudRouter a owl:Class ;
+    rdfs:subClassOf net:Router ;
+    rdfs:label "Cloud Router" ;
+    rdfs:comment "e.g. AWS Transit Gateway attachment router, Azure Virtual Network Gateway, GCP Cloud Router." .
+
+net:Switch a owl:Class ;
+    rdfs:subClassOf net:NetworkDevice ;
+    rdfs:label "Switch" .
+
+net:CoreSwitch a owl:Class ;
+    rdfs:subClassOf net:Switch ;
+    rdfs:label "Core Switch" .
+
+net:AccessSwitch a owl:Class ;
+    rdfs:subClassOf net:Switch ;
+    rdfs:label "Access Switch" .
+
+net:Firewall a owl:Class ;
+    rdfs:subClassOf net:NetworkDevice ;
+    rdfs:label "Firewall" ;
+    rdfs:comment "Includes NGFW and cloud firewall appliances." .
+
+net:LoadBalancer a owl:Class ;
+    rdfs:subClassOf net:NetworkDevice ;
+    rdfs:label "Load Balancer" .
+
+net:SDWANEdge a owl:Class ;
+    rdfs:subClassOf net:NetworkDevice ;
+    rdfs:label "SD-WAN Edge Appliance" ;
+    rdfs:comment "Store / DC edge device building overlays across multiple underlays." .
+
+net:WirelessController a owl:Class ;
+    rdfs:subClassOf net:NetworkDevice ;
+    rdfs:label "Wireless Controller" .
+
+net:AccessPoint a owl:Class ;
+    rdfs:subClassOf net:NetworkDevice ;
+    rdfs:label "Wireless Access Point" .
+
+net:OpticalDevice a owl:Class ;
+    rdfs:subClassOf net:NetworkDevice ;
+    rdfs:label "Optical Transport Device" ;
+    rdfs:comment "DWDM / optical transport between data centers." .
+
+net:Server a owl:Class ;
+    rdfs:label "Server" ;
+    rdfs:comment "Physical or virtual compute host." .
+
+net:Interface a owl:Class ;
+    rdfs:label "Network Interface / Port" ;
+    rdfs:comment "Physical or logical interface on a device (incl. sub-interfaces, SVIs, loopbacks, tunnel interfaces)." .
+
+net:Link a owl:Class ;
+    rdfs:label "Link" ;
+    rdfs:comment "A connection between two interfaces. Subclasses distinguish underlay vs overlay." .
+
+net:PhysicalLink a owl:Class ;
+    rdfs:subClassOf net:Link ;
+    rdfs:label "Physical Link" ;
+    rdfs:comment "Fiber / copper / cross-connect between two ports." .
+
+net:CrossConnect a owl:Class ;
+    rdfs:subClassOf net:PhysicalLink ;
+    rdfs:label "Cross-Connect" ;
+    rdfs:comment "Physical patch inside a colo facility, e.g. Equinix cross-connect to a cloud on-ramp." .
+
+net:InternetCircuit a owl:Class ;
+    rdfs:subClassOf net:Link ;
+    rdfs:label "Internet Circuit" ;
+    rdfs:comment "DIA / broadband circuit from an ISP to a site." .
+
+net:MPLSLink a owl:Class ;
+    rdfs:subClassOf net:Link ;
+    rdfs:label "MPLS Link" ;
+    rdfs:comment "Private MPLS VPN circuit between sites." .
+
+net:VPNTunnel a owl:Class ;
+    rdfs:subClassOf net:Link ;
+    rdfs:label "VPN Tunnel" ;
+    rdfs:comment "IPsec / SSL overlay tunnel, often over internet circuits." .
+
+net:CloudInterconnect a owl:Class ;
+    rdfs:subClassOf net:Link ;
+    rdfs:label "Cloud Interconnect" ;
+    rdfs:comment "Private connectivity from on-prem/colo into a cloud (Direct Connect, ExpressRoute, Cloud Interconnect, Equinix Fabric)." .
+
+net:DirectConnect a owl:Class ;
+    rdfs:subClassOf net:CloudInterconnect ;
+    rdfs:label "AWS Direct Connect" .
+
+net:ExpressRoute a owl:Class ;
+    rdfs:subClassOf net:CloudInterconnect ;
+    rdfs:label "Azure ExpressRoute" .
+
+net:GoogleInterconnect a owl:Class ;
+    rdfs:subClassOf net:CloudInterconnect ;
+    rdfs:label "Google Cloud Interconnect" .
+
+net:EquinixFabricLink a owl:Class ;
+    rdfs:subClassOf net:CloudInterconnect ;
+    rdfs:label "Equinix Fabric Connection" ;
+    rdfs:comment "Virtual interconnection via Equinix Fabric to clouds, carriers, and partners." .
+
+# =====================================================================
+# 3. LOGICAL NETWORK
+# =====================================================================
+
+net:LogicalNetwork a owl:Class ;
+    rdfs:label "Logical Network" .
+
+net:VLAN a owl:Class ;
+    rdfs:subClassOf net:LogicalNetwork ;
+    rdfs:label "VLAN" .
+
+net:Subnet a owl:Class ;
+    rdfs:subClassOf net:LogicalNetwork ;
+    rdfs:label "IP Subnet" .
+
+net:VRF a owl:Class ;
+    rdfs:subClassOf net:LogicalNetwork ;
+    rdfs:label "VRF" ;
+    rdfs:comment "Virtual routing/forwarding instance; isolates routing tables (e.g. POS vs corporate vs guest)." .
+
+net:RoutingDomain a owl:Class ;
+    rdfs:subClassOf net:LogicalNetwork ;
+    rdfs:label "Routing Domain" ;
+    rdfs:comment "An OSPF area, BGP AS, or SD-WAN overlay domain." .
+
+net:IPPrefix a owl:Class ;
+    rdfs:label "IP Prefix" ;
+    rdfs:comment "A routable CIDR block, advertised via BGP or static routes." .
+
+net:IPAddress a owl:Class ;
+    rdfs:label "IP Address" .
+
+net:BGPPeer a owl:Class ;
+    rdfs:label "BGP Peering Session" ;
+    rdfs:comment "A BGP session between two routers (eBGP to ISP/cloud, iBGP inside)." .
+
+# =====================================================================
+# 4. CLOUD
+# =====================================================================
+
+net:CloudProvider a owl:Class ;
+    rdfs:label "Cloud Provider" ;
+    rdfs:comment "AWS, Azure, GCP." .
+
+net:CloudRegion a owl:Class ;
+    rdfs:label "Cloud Region" ;
+    rdfs:comment "e.g. AWS us-east-1, Azure East US." .
+
+net:AvailabilityZone a owl:Class ;
+    rdfs:label "Availability Zone" .
+
+net:VPC a owl:Class ;
+    rdfs:label "VPC / Virtual Network" ;
+    rdfs:comment "AWS VPC, Azure VNet, GCP VPC." .
+
+net:CloudService a owl:Class ;
+    rdfs:label "Cloud Service" ;
+    rdfs:comment "Managed service endpoint: e.g. RDS, CloudFront, Azure Front Door, Cloud NAT." .
+
+net:TransitGateway a owl:Class ;
+    rdfs:label "Transit Gateway / Hub" ;
+    rdfs:comment "AWS Transit Gateway, Azure Virtual WAN hub, GCP Network Connectivity Center hub." .
+
+# =====================================================================
+# 5. APPLICATIONS & SERVICES
+# =====================================================================
+
+net:BusinessApplication a owl:Class ;
+    rdfs:label "Business Application" ;
+    rdfs:comment "Software the business runs: POS, WMS, ERP, e-commerce platform." .
+
+net:BusinessService a owl:Class ;
+    rdfs:label "Business Service" ;
+    rdfs:comment "A user-facing service composed of applications and network paths, e.g. 'Checkout' or 'Store POS'." .
+
+net:POSSystem a owl:Class ;
+    rdfs:subClassOf net:BusinessApplication ;
+    rdfs:label "Point-of-Sale System" .
+
+net:ECommercePlatform a owl:Class ;
+    rdfs:subClassOf net:BusinessApplication ;
+    rdfs:label "E-Commerce Platform" .
+
+net:PaymentGateway a owl:Class ;
+    rdfs:subClassOf net:BusinessApplication ;
+    rdfs:label "Payment Gateway" .
+
+net:InventorySystem a owl:Class ;
+    rdfs:subClassOf net:BusinessApplication ;
+    rdfs:label "Inventory / WMS" .
+
+net:DNSServer a owl:Class ;
+    rdfs:label "DNS Server" .
+
+net:CDN a owl:Class ;
+    rdfs:label "Content Delivery Network" .
+
+# =====================================================================
+# 6. CARRIERS, SECURITY & OBSERVABILITY
+# =====================================================================
+
+net:Carrier a owl:Class ;
+    rdfs:label "Carrier / ISP" ;
+    rdfs:comment "Internet or MPLS provider (AT&T, Verizon, Lumen, Comcast, Zayo...)." .
+
+net:SecurityZone a owl:Class ;
+    rdfs:label "Security Zone" ;
+    rdfs:comment "Trust zone: e.g. PCI-CDE, store-LAN, DMZ, cloud-prod, guest." .
+
+net:FirewallPolicy a owl:Class ;
+    rdfs:label "Firewall Policy" .
+
+net:FirewallRule a owl:Class ;
+    rdfs:label "Firewall Rule" ;
+    rdfs:comment "One allow/deny rule: source zone/address, destination, port, action." .
+
+net:Metric a owl:Class ;
+    rdfs:label "Metric" ;
+    rdfs:comment "Time-series observation: interface utilization, latency, packet loss, BGP flap count." .
+
+net:Alert a owl:Class ;
+    rdfs:label "Alert" ;
+    rdfs:comment "A fired monitoring alert attached to a device, link, or service." .
+
+net:Incident a owl:Class ;
+    rdfs:label "Incident" ;
+    rdfs:comment "A troubleshooting ticket / outage record." .
+
+net:ChangeEvent a owl:Class ;
+    rdfs:label "Change Event" ;
+    rdfs:comment "A config change, firmware upgrade, circuit order, or cloud change — the first suspect in most outages." .
+
+net:FlowRecord a owl:Class ;
+    rdfs:label "Flow Record" ;
+    rdfs:comment "NetFlow / sFlow / VPC Flow Log record: who talked to whom, on what port, how much." .
+
+net:Vendor a owl:Class ;
+    rdfs:label "Vendor" ;
+    rdfs:comment "Equipment or service vendor (Cisco, Palo Alto, Arista, Equinix, AWS...)." .
+
+# =====================================================================
+# 7. OBJECT PROPERTIES (relationships)
+# =====================================================================
+
+net:locatedAt a owl:ObjectProperty ;
+    rdfs:label "located at" ;
+    rdfs:domain net:NetworkDevice ;
+    rdfs:range net:Site ;
+    rdfs:comment "Device -> site where it physically sits. Also used for servers and links' endpoints." .
+
+net:contains a owl:ObjectProperty ;
+    rdfs:label "contains" ;
+    rdfs:domain net:Site ;
+    rdfs:range net:NetworkDevice .
+
+net:partOf a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:label "part of" ;
+    rdfs:comment "Generic containment: interface part of device, device part of site, site part of region." .
+
+net:hasInterface a owl:ObjectProperty ;
+    rdfs:label "has interface" ;
+    rdfs:domain net:NetworkDevice ;
+    rdfs:range net:Interface .
+
+net:connectsTo a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "connects to" ;
+    rdfs:domain net:Interface ;
+    rdfs:range net:Interface ;
+    rdfs:comment "Layer-1/2 adjacency between two interfaces. Discovered via LLDP/CDP, cable records, or cloud topology APIs." .
+
+net:terminatesAt a owl:ObjectProperty ;
+    rdfs:label "terminates at" ;
+    rdfs:domain net:Link ;
+    rdfs:range net:Interface ;
+    rdfs:comment "A link terminates at two interfaces (use twice per link)." .
+
+net:dependsOn a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:label "depends on" ;
+    rdfs:comment "A depends on B if A stops working when B fails. Transitive: used for blast-radius queries. E.g. POS depends on store switch, which depends on SD-WAN edge, which depends on ISP circuit." .
+
+net:upstreamOf a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:label "upstream of" ;
+    rdfs:comment "Toward the core/cloud. The inverse of downstreamOf. Use for path tracing toward the data center or cloud." .
+
+net:downstreamOf a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:label "downstream of" ;
+    owl:inverseOf net:upstreamOf .
+
+net:hosts a owl:ObjectProperty ;
+    rdfs:label "hosts" ;
+    rdfs:domain net:Server ;
+    rdfs:range net:BusinessApplication ;
+    rdfs:comment "Also: VPC hosts CloudService; device hosts VRF." .
+
+net:runsOn a owl:ObjectProperty ;
+    rdfs:label "runs on" ;
+    rdfs:domain net:BusinessApplication ;
+    rdfs:range net:Server ;
+    owl:inverseOf net:hosts .
+
+net:routesVia a owl:ObjectProperty ;
+    rdfs:label "routes via" ;
+    rdfs:comment "Traffic for a prefix/application routes via this device or link (from routing tables / SD-WAN policy)." .
+
+net:peersWith a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "BGP peers with" ;
+    rdfs:domain net:Router ;
+    rdfs:range net:Router ;
+    rdfs:comment "Backed by a BGPPeer node carrying session state, ASN, and prefix counts." .
+
+net:hasBGPSession a owl:ObjectProperty ;
+    rdfs:label "has BGP session" ;
+    rdfs:domain net:Router ;
+    rdfs:range net:BGPPeer .
+
+net:traverses a owl:ObjectProperty ;
+    rdfs:label "traverses" ;
+    rdfs:comment "A flow / service path traverses this device or link. Derived from traceroute, flow records, and SD-WAN path data." .
+
+net:protectedBy a owl:ObjectProperty ;
+    rdfs:label "protected by" ;
+    rdfs:domain net:LogicalNetwork ;
+    rdfs:range net:Firewall ;
+    rdfs:comment "Traffic into this subnet/VLAN passes through this firewall." .
+
+net:enforcedBy a owl:ObjectProperty ;
+    rdfs:label "enforced by" ;
+    rdfs:domain net:FirewallRule ;
+    rdfs:range net:FirewallPolicy .
+
+net:memberOf a owl:ObjectProperty ;
+    rdfs:label "member of" ;
+    rdfs:comment "Subnet member of VRF; device member of routing domain; interface member of VLAN." .
+
+net:inZone a owl:ObjectProperty ;
+    rdfs:label "in security zone" ;
+    rdfs:domain net:LogicalNetwork ;
+    rdfs:range net:SecurityZone .
+
+net:providesConnectivityTo a owl:ObjectProperty ;
+    rdfs:label "provides connectivity to" ;
+    rdfs:domain net:Carrier ;
+    rdfs:range net:Site ;
+    rdfs:comment "Carrier provides a circuit to a site." .
+
+net:interconnects a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "interconnects" ;
+    rdfs:comment "Colo facility interconnects on-prem and cloud; Equinix Fabric interconnects two endpoints." .
+
+net:hasIPAddress a owl:ObjectProperty ;
+    rdfs:label "has IP address" ;
+    rdfs:domain net:Interface ;
+    rdfs:range net:IPAddress .
+
+net:assignedTo a owl:ObjectProperty ;
+    rdfs:label "assigned to" ;
+    rdfs:domain net:IPAddress ;
+    rdfs:range net:Interface .
+
+net:advertises a owl:ObjectProperty ;
+    rdfs:label "advertises prefix" ;
+    rdfs:domain net:Router ;
+    rdfs:range net:IPPrefix ;
+    rdfs:comment "Router advertises this prefix via BGP." .
+
+net:monitors a owl:ObjectProperty ;
+    rdfs:label "monitors" ;
+    rdfs:comment "Monitoring system / alert monitors a device, link, or service." .
+
+net:generates a owl:ObjectProperty ;
+    rdfs:label "generates" ;
+    rdfs:comment "A device or link generates metrics, alerts, and flow records." .
+
+net:causedBy a owl:ObjectProperty ;
+    rdfs:label "caused by" ;
+    rdfs:domain net:Incident ;
+    rdfs:range net:ChangeEvent ;
+    rdfs:comment "Incident linked to a change — the classic 'what changed?' answer." .
+
+net:impactedBy a owl:ObjectProperty ;
+    rdfs:label "impacted by" ;
+    rdfs:domain net:BusinessService ;
+    rdfs:range net:Incident .
+
+net:managedBy a owl:ObjectProperty ;
+    rdfs:label "managed by" ;
+    rdfs:comment "Device managed by a controller (DNA Center, Meraki dashboard, Arista CloudVision) or a team." .
+
+net:serves a owl:ObjectProperty ;
+    rdfs:label "serves" ;
+    rdfs:domain net:BusinessService ;
+    rdfs:range net:Site ;
+    rdfs:comment "A business service serves a site, e.g. Checkout serves Branch 101." .
+
+net:usesCircuit a owl:ObjectProperty ;
+    rdfs:label "uses circuit" ;
+    rdfs:domain net:Site ;
+    rdfs:range net:Link ;
+    rdfs:comment "Site's WAN connectivity via this circuit (for per-site carrier blast radius)." .
+
+# =====================================================================
+# 8. DATA PROPERTIES
+# =====================================================================
+
+net:hostname a owl:DatatypeProperty ;
+    rdfs:domain net:NetworkDevice ;
+    rdfs:range xsd:string .
+
+net:ipAddressValue a owl:DatatypeProperty ;
+    rdfs:domain net:IPAddress ;
+    rdfs:range xsd:string .
+
+net:cidr a owl:DatatypeProperty ;
+    rdfs:domain net:Subnet ;
+    rdfs:range xsd:string .
+
+net:asn a owl:DatatypeProperty ;
+    rdfs:domain net:Router ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "BGP Autonomous System Number." .
+
+net:bandwidthMbps a owl:DatatypeProperty ;
+    rdfs:domain net:Link ;
+    rdfs:range xsd:integer .
+
+net:latencyMs a owl:DatatypeProperty ;
+    rdfs:domain net:Link ;
+    rdfs:range xsd:decimal .
+
+net:mtu a owl:DatatypeProperty ;
+    rdfs:domain net:Interface ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "MTU is a classic troubleshooting attribute: mismatches cause silent drops." .
+
+net:status a owl:DatatypeProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( net:NetworkDevice net:Link net:BGPPeer ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Operational status: up / down / degraded / flapping." .
+
+net:vendorName a owl:DatatypeProperty ;
+    rdfs:domain net:NetworkDevice ;
+    rdfs:range xsd:string .
+
+net:model a owl:DatatypeProperty ;
+    rdfs:domain net:NetworkDevice ;
+    rdfs:range xsd:string .
+
+net:firmwareVersion a owl:DatatypeProperty ;
+    rdfs:domain net:NetworkDevice ;
+    rdfs:range xsd:string .
+
+net:serialNumber a owl:DatatypeProperty ;
+    rdfs:domain net:NetworkDevice ;
+    rdfs:range xsd:string .
+
+net:storeNumber a owl:DatatypeProperty ;
+    rdfs:domain net:Store ;
+    rdfs:range xsd:string .
+
+net:confidence a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "0.0-1.0 confidence in a discovered fact. LLDP-discovered links = 0.95; inferred from flow data = 0.6; manual CMDB entry = 0.8." .
+
+net:lastSeen a owl:DatatypeProperty ;
+    rdfs:range xsd:dateTime ;
+    rdfs:comment "When this fact was last confirmed by a discovery source. Drives staleness detection." .
+
+net:discoverySource a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Which system discovered this fact: LLDP, SNMP, DNA Center, Meraki, AWS API, Equinix Fabric API, CMDB, NetFlow..." .
+
+net:circuitId a owl:DatatypeProperty ;
+    rdfs:domain net:Link ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Carrier circuit ID — the key field when calling the ISP about an outage." .
+
+net:slaTier a owl:DatatypeProperty ;
+    rdfs:domain net:Link ;
+    rdfs:range xsd:string ;
+    rdfs:comment "e.g. gold / silver / best-effort. Drives failover priority." .
+
+# =====================================================================
+# 9. AGENT BRIDGE LAYER — the network layer joins the service graph
+#    This is the point of the project: troubleshooting agents already
+#    reason over services and their dependencies. These classes let the
+#    same agent cross from a failing service dependency into the network
+#    path that carries it, and record what it concluded — instead of
+#    stopping and escalating to a network SME.
+# =====================================================================
+
+net:BranchOffice a owl:Class ;
+    rdfs:subClassOf net:Site ;
+    rdfs:label "Branch Office" ;
+    rdfs:comment "Generic edge site: office, branch, clinic, or retail store." .
+
+net:Campus a owl:Class ;
+    rdfs:subClassOf net:Site ;
+    rdfs:label "Campus" ;
+    rdfs:comment "Multi-building site with its own distribution/core network." .
+
+net:APIService a owl:Class ;
+    rdfs:subClassOf net:BusinessApplication ;
+    rdfs:label "API Service" ;
+    rdfs:comment "A network-reachable API backing a business capability." .
+
+net:WebApplication a owl:Class ;
+    rdfs:subClassOf net:BusinessApplication ;
+    rdfs:label "Web Application" .
+
+net:Database a owl:Class ;
+    rdfs:subClassOf net:BusinessApplication ;
+    rdfs:label "Database" ;
+    rdfs:comment "A database backing a service. Kept in the graph because 'the DB is slow' is often really 'the path to the DB is slow'." .
+
+net:ServiceEndpoint a owl:Class ;
+    rdfs:label "Service Endpoint" ;
+    rdfs:comment "A network-reachable endpoint of a service (host:port, URL, queue). The hinge between the service graph and the network graph: an agent starts at the failing service, follows its endpoint, and lands on the network path." .
+
+net:ServiceDependency a owl:Class ;
+    rdfs:label "Service Dependency" ;
+    rdfs:comment "A directed dependency between two services (checkout calls payment), reified as a node so it can carry its own network path, latency/error budgets, and history." .
+
+net:NetworkPath a owl:Class ;
+    rdfs:label "Network Path" ;
+    rdfs:comment "The actual sequence of devices and links a service dependency's traffic traverses, derived from routing tables, flow records, and traceroute. A path is a first-class node so agents can attach health, latency, and change history to it." .
+
+net:Hypothesis a owl:Class ;
+    rdfs:label "Hypothesis" ;
+    rdfs:comment "An agent's candidate explanation for a symptom (e.g. 'BGP flap on Direct Connect'), linked to supporting evidence and a verification query." .
+
+net:Evidence a owl:Class ;
+    rdfs:label "Evidence" ;
+    rdfs:comment "A fact supporting or refuting a hypothesis: a metric, alert, flow record, or change event." .
+
+net:RootCause a owl:Class ;
+    rdfs:label "Root Cause" ;
+    rdfs:comment "The confirmed underlying cause of an incident, linked to the failing element and the fix." .
+
+net:RemediationAction a owl:Class ;
+    rdfs:label "Remediation Action" ;
+    rdfs:comment "A fix the agent can propose or execute: fail over a circuit, roll back a change, open a ticket." .
+
+net:TroubleshootingSession a owl:Class ;
+    rdfs:label "Troubleshooting Session" ;
+    rdfs:comment "One agent investigation: symptom, hypotheses tried, evidence gathered, root cause found. Sessions accumulate into organizational memory — the next agent starts from the last answer." .
+
+net:fromService a owl:ObjectProperty ;
+    rdfs:label "from service" ;
+    rdfs:domain net:ServiceDependency ;
+    rdfs:range net:BusinessApplication .
+
+net:toService a owl:ObjectProperty ;
+    rdfs:label "to service" ;
+    rdfs:domain net:ServiceDependency ;
+    rdfs:range net:BusinessApplication .
+
+net:exposesEndpoint a owl:ObjectProperty ;
+    rdfs:label "exposes endpoint" ;
+    rdfs:domain net:BusinessApplication ;
+    rdfs:range net:ServiceEndpoint .
+
+net:endpointHostedOn a owl:ObjectProperty ;
+    rdfs:label "endpoint hosted on" ;
+    rdfs:domain net:ServiceEndpoint ;
+    rdfs:range net:Server .
+
+net:hasNetworkPath a owl:ObjectProperty ;
+    rdfs:label "has network path" ;
+    rdfs:domain net:ServiceDependency ;
+    rdfs:range net:NetworkPath ;
+    rdfs:comment "THE bridge: a service dependency is carried by a network path. This is the edge the agent crosses instead of escalating." .
+
+net:carriesTrafficFor a owl:ObjectProperty ;
+    rdfs:label "carries traffic for" ;
+    rdfs:domain net:NetworkPath ;
+    rdfs:range net:ServiceDependency ;
+    owl:inverseOf net:hasNetworkPath .
+
+net:consistsOf a owl:ObjectProperty ;
+    rdfs:label "consists of" ;
+    rdfs:domain net:NetworkPath ;
+    rdfs:comment "A network path consists of devices and links, in traversal order." .
+
+net:investigates a owl:ObjectProperty ;
+    rdfs:label "investigates" ;
+    rdfs:domain net:TroubleshootingSession ;
+    rdfs:comment "A session investigates an incident or a failing service." .
+
+net:hasHypothesis a owl:ObjectProperty ;
+    rdfs:label "has hypothesis" ;
+    rdfs:domain net:TroubleshootingSession ;
+    rdfs:range net:Hypothesis .
+
+net:supportedBy a owl:ObjectProperty ;
+    rdfs:label "supported by" ;
+    rdfs:domain net:Hypothesis ;
+    rdfs:range net:Evidence .
+
+net:refutedBy a owl:ObjectProperty ;
+    rdfs:label "refuted by" ;
+    rdfs:domain net:Hypothesis ;
+    rdfs:range net:Evidence .
+
+net:identifiesRootCause a owl:ObjectProperty ;
+    rdfs:label "identifies root cause" ;
+    rdfs:domain net:Hypothesis ;
+    rdfs:range net:RootCause .
+
+net:resolvedBy a owl:ObjectProperty ;
+    rdfs:label "resolved by" ;
+    rdfs:domain net:Incident ;
+    rdfs:range net:RemediationAction .
+
+net:verificationQuery a owl:DatatypeProperty ;
+    rdfs:domain net:Hypothesis ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The query (SPARQL/Cypher) the agent runs to test this hypothesis. A hypothesis without a verification query is a guess." .

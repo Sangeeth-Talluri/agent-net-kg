@@ -1,0 +1,234 @@
+@prefix net:   <https://example.org/ontology/network#> .
+@prefix ex:    <https://example.org/instances/> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+# Fictional generic enterprise "Acme Corp" — industry-agnostic example.
+# Branch offices, a distribution center, HQ data center, Equinix Ashburn,
+# AWS + Azure, and the agent bridge: a service dependency carried by a
+# network path, plus a troubleshooting session that found the root cause.
+
+# --- Organization -------------------------------------------------------
+ex:AcmeCorp a net:Organization .
+
+ex:EngineeringBU a net:BusinessUnit .
+ex:OperationsBU a net:BusinessUnit .
+
+# --- Sites --------------------------------------------------------------
+ex:Branch101 a net:BranchOffice ;
+    net:partOf ex:USSouth ;
+    net:serves ex:CheckoutService .
+
+ex:Branch102 a net:BranchOffice .
+ex:DCCentral a net:DistributionCenter .
+ex:HQDC a net:DataCenter .
+ex:EquinixAshburn a net:EquinixIBX .
+ex:USSouth a net:Region .
+
+# --- Branch 101 edge ----------------------------------------------------
+ex:sdwan-101 a net:SDWANEdge ;
+    net:hostname "sdwan-101" ;
+    net:vendorName "VeloCloud" ; net:model "Edge 840" ;
+    net:locatedAt ex:Branch101 ;
+    net:status "up" .
+
+ex:sw-101-acc a net:AccessSwitch ;
+    net:hostname "sw-101-acc" ;
+    net:vendorName "Cisco" ; net:model "C9300-48P" ;
+    net:locatedAt ex:Branch101 ;
+    net:dependsOn ex:sdwan-101 ;
+    net:status "up" .
+
+ex:fw-101 a net:Firewall ;
+    net:hostname "fw-101" ;
+    net:vendorName "Palo Alto" ; net:model "PA-440" ;
+    net:locatedAt ex:Branch101 ;
+    net:status "up" .
+
+ex:ap-101-01 a net:AccessPoint ;
+    net:locatedAt ex:Branch101 ;
+    net:dependsOn ex:sw-101-acc .
+
+# Branch WAN: dual ISP, SD-WAN overlay
+ex:circuit-101-ispA a net:InternetCircuit ;
+    net:circuitId "ATT-DIA-101-A" ;
+    net:bandwidthMbps 1000 ;
+    net:status "up" .
+ex:circuit-101-ispB a net:InternetCircuit ;
+    net:circuitId "COMCAST-BB-101-B" ;
+    net:bandwidthMbps 500 ;
+    net:status "up" .
+
+ex:ispA a net:Carrier .
+ex:ispB a net:Carrier .
+ex:ispA net:providesConnectivityTo ex:Branch101 .
+ex:ispB net:providesConnectivityTo ex:Branch101 .
+ex:Branch101 net:usesCircuit ex:circuit-101-ispA , ex:circuit-101-ispB .
+
+ex:tunnel-101-dc a net:VPNTunnel ;
+    net:terminatesAt ex:sdwan-101 ;
+    net:status "up" ;
+    net:latencyMs 28.0 .
+
+# --- Distribution center -------------------------------------------------
+ex:core-sw-dc a net:CoreSwitch ;
+    net:hostname "core-sw-dc-central" ;
+    net:locatedAt ex:DCCentral ;
+    net:status "up" .
+ex:inventory-api a net:InventorySystem ;
+    net:runsOn ex:inv-server-01 .
+ex:inv-server-01 a net:Server ;
+    net:locatedAt ex:DCCentral ;
+    net:dependsOn ex:core-sw-dc .
+
+# --- HQ data center -------------------------------------------------------
+ex:core-rtr-dal-01 a net:CoreRouter ;
+    net:hostname "core-rtr-dal-01" ;
+    net:asn 64512 ;
+    net:locatedAt ex:HQDC ;
+    net:status "up" .
+ex:core-rtr-dal-02 a net:CoreRouter ;
+    net:hostname "core-rtr-dal-02" ;
+    net:asn 64512 ;
+    net:locatedAt ex:HQDC ;
+    net:status "up" .
+ex:fw-dal a net:Firewall ;
+    net:hostname "fw-dal-01" ;
+    net:vendorName "Palo Alto" ; net:model "PA-5450" ;
+    net:locatedAt ex:HQDC ;
+    net:status "up" .
+
+# --- Equinix Ashburn: the interconnection hub ------------------------------
+ex:eqx-router-01 a net:EdgeRouter ;
+    net:hostname "eqx-rtr-ash-01" ;
+    net:locatedAt ex:EquinixAshburn ;
+    net:status "up" .
+
+ex:dx-ash-10g a net:DirectConnect ;
+    net:circuitId "AWS-DX-ASH-10G-01" ;
+    net:bandwidthMbps 10000 ;
+    net:status "degraded" ;
+    net:slaTier "gold" .
+ex:er-ash-10g a net:ExpressRoute ;
+    net:circuitId "AZ-ER-ASH-10G-01" ;
+    net:bandwidthMbps 10000 ;
+    net:status "up" .
+
+ex:xc-eq-dx a net:CrossConnect ;
+    net:terminatesAt ex:eqx-router-01 ;
+    net:status "up" .
+
+ex:EquinixAshburn net:interconnects ex:HQDC .
+ex:HQDC net:interconnects ex:EquinixAshburn .
+
+# --- Cloud -----------------------------------------------------------------
+ex:AWS a net:CloudProvider .
+ex:Azure a net:CloudProvider .
+
+ex:aws-use1 a net:CloudRegion ;
+    net:partOf ex:AWS .
+ex:az-eastus a net:CloudRegion ;
+    net:partOf ex:Azure .
+
+ex:vpc-prod a net:VPC ;
+    net:partOf ex:aws-use1 .
+ex:vnet-prod a net:VPC ;
+    net:partOf ex:az-eastus .
+
+ex:tgw-use1 a net:TransitGateway ;
+    net:partOf ex:aws-use1 .
+ex:cloud-rtr-aws a net:CloudRouter ;
+    net:partOf ex:aws-use1 ;
+    net:peersWith ex:eqx-router-01 .
+
+# --- Applications & services ----------------------------------------------
+ex:checkout-api a net:APIService ;
+    net:runsOn ex:api-server-01 .
+ex:api-server-01 a net:Server ;
+    net:partOf ex:vpc-prod .
+
+ex:payment-api a net:PaymentGateway ;
+    net:runsOn ex:pay-server-01 .
+ex:pay-server-01 a net:Server ;
+    net:partOf ex:vpc-prod .
+
+ex:web-frontend a net:WebApplication ;
+    net:runsOn ex:api-server-01 .
+
+ex:endpoint-payment a net:ServiceEndpoint ;
+    net:endpointHostedOn ex:pay-server-01 .
+ex:payment-api net:exposesEndpoint ex:endpoint-payment .
+
+ex:cdn-01 a net:CDN .
+ex:dns-01 a net:DNSServer .
+
+# --- The agent bridge: service dependency -> network path -------------------
+# The service graph says checkout depends on payment. The network path says
+# what that dependency actually traverses. An agent follows the bridge
+# instead of escalating to a network SME.
+ex:dep-checkout-payment a net:ServiceDependency ;
+    net:fromService ex:checkout-api ;
+    net:toService ex:payment-api ;
+    net:hasNetworkPath ex:path-checkout-payment .
+
+ex:path-checkout-payment a net:NetworkPath ;
+    net:carriesTrafficFor ex:dep-checkout-payment ;
+    net:consistsOf ex:fw-101 , ex:sdwan-101 , ex:circuit-101-ispA ,
+                    ex:eqx-router-01 , ex:dx-ash-10g , ex:cloud-rtr-aws .
+
+# Simple dependency edges (transitive) for blast-radius queries
+ex:checkout-api net:dependsOn ex:payment-api .
+ex:payment-api net:dependsOn ex:vpc-prod .
+ex:vpc-prod net:dependsOn ex:dx-ash-10g .
+ex:dx-ash-10g net:dependsOn ex:eqx-router-01 .
+
+ex:CheckoutService a net:BusinessService ;
+    net:serves ex:Branch101 ;
+    net:dependsOn ex:checkout-api ;
+    net:dependsOn ex:payment-api ;
+    net:dependsOn ex:cdn-01 .
+
+# --- Logical networks -------------------------------------------------------
+ex:vlan-branch a net:VLAN ;
+    net:partOf ex:Branch101 ;
+    net:inZone ex:zone-payments .
+ex:subnet-branch a net:Subnet ;
+    net:cidr "10.101.10.0/24" ;
+    net:memberOf ex:vlan-branch ;
+    net:protectedBy ex:fw-101 .
+
+ex:zone-payments a net:SecurityZone .
+ex:zone-internal a net:SecurityZone .
+
+ex:fw-rule-checkout-pay a net:FirewallRule ;
+    net:enforcedBy ex:fw-policy-101 .
+ex:fw-policy-101 a net:FirewallPolicy .
+
+# --- BGP ---------------------------------------------------------------------
+ex:bgp-eqx-aws a net:BGPPeer ;
+    net:status "flapping" .
+ex:eqx-router-01 net:hasBGPSession ex:bgp-eqx-aws .
+ex:cloud-rtr-aws net:hasBGPSession ex:bgp-eqx-aws .
+ex:eqx-router-01 net:advertises ex:prefix-aws-prod .
+ex:prefix-aws-prod a net:IPPrefix .
+
+# --- Observability: a live incident + the agent session that solved it -------
+ex:alert-dx-flap a net:Alert ;
+    net:monitors ex:dx-ash-10g .
+ex:incident-2026-1209-01 a net:Incident ;
+    net:impactedBy ex:CheckoutService .
+ex:change-dx-maint a net:ChangeEvent .
+ex:incident-2026-1209-01 net:causedBy ex:change-dx-maint .
+
+ex:session-01 a net:TroubleshootingSession ;
+    net:investigates ex:incident-2026-1209-01 ;
+    net:hasHypothesis ex:hyp-bgp-flap .
+
+ex:hyp-bgp-flap a net:Hypothesis ;
+    net:supportedBy ex:ev-bgp-flap ;
+    net:identifiesRootCause ex:root-dx-bgp ;
+    net:verificationQuery "SELECT ?peer WHERE { ?peer a net:BGPPeer ; net:status \"flapping\" }" .
+
+ex:ev-bgp-flap a net:Evidence .
+ex:root-dx-bgp a net:RootCause .
+ex:rem-failover-er a net:RemediationAction .
+ex:incident-2026-1209-01 net:resolvedBy ex:rem-failover-er .
