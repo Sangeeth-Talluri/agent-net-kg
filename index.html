@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Network Topology Ontology for Agent-Driven Troubleshooting — 0.1.0</title>
+<title>Network Topology Ontology for Agent-Driven Troubleshooting — 0.2.0</title>
 <style>
 body{font-family:system-ui,-apple-system,sans-serif;max-width:960px;margin:0 auto;
 padding:2rem 1rem;color:#1f2328;background:#fff;line-height:1.5}
@@ -17,7 +17,7 @@ padding:.4rem .6rem;text-align:left;font-size:.9rem} th{background:#f6f8fa}
 a{color:#0969da}
 </style></head><body>
 <h1>Network Topology Ontology for Agent-Driven Troubleshooting</h1>
-<p><strong>Version 0.1.0</strong> · 533 triples ·
+<p><strong>Version 0.2.0</strong> · 537 triples ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg">GitHub</a> ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/ontology.ttl">ontology.ttl</a> ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/docs/comparison.md">comparison</a></p>
@@ -184,7 +184,7 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:traverses</code></td><td>traverses</td><td></td><td></td></tr>
 <tr><td><code>net:upstreamOf</code></td><td>upstream of</td><td></td><td></td></tr>
 <tr><td><code>net:usesCircuit</code></td><td>uses circuit</td><td>Site</td><td>Link</td></tr></table>
-<h2>Datatype properties (19)</h2>
+<h2>Datatype properties (20)</h2>
 <table><tr><th>Property</th><th>Label</th><th>Domain</th><th>Range</th></tr>
 <tr><td><code>net:asn</code></td><td>asn</td><td>Router</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
 <tr><td><code>net:bandwidthMbps</code></td><td>bandwidthMbps</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
@@ -199,6 +199,7 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:latencyMs</code></td><td>latencyMs</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#decimal</td></tr>
 <tr><td><code>net:model</code></td><td>model</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:mtu</code></td><td>mtu</td><td>Interface</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
+<tr><td><code>net:name</code></td><td>name</td><td></td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:serialNumber</code></td><td>serialNumber</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:slaTier</code></td><td>slaTier</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:status</code></td><td>status</td><td></td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
