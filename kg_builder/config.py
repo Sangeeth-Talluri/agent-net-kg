@@ -2,7 +2,8 @@
 so the same code runs on a laptop, in CI, and in production.
 
 Required for a live run: a graph backend (FalkorDB by default, Neo4j
-optional) and at least one connector. The `demo` connector needs nothing.
+optional, or ``memory`` for a zero-dependency demo) and at least one
+connector. The `demo` connector needs nothing.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Config:
-    # Graph backend: "falkor" (default) or "neo4j"
+    # Graph backend: "falkor" (default), "neo4j", or "memory" (no database)
     backend: str = "falkor"
 
     # FalkorDB

@@ -1,0 +1,19 @@
+@prefix net: <https://example.org/ontology/network#> .
+@prefix ex:  <https://example.org/instances/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Deliberately broken data. This fixture MUST fail SHACL validation —
+# CI and tests assert that it does, so a shapes regression is caught
+# instead of silently passing.
+
+# No hostname: violates NetworkDeviceShape.
+ex:bad-device a net:Firewall, net:NetworkDevice ;
+    net:status "up" .
+
+# Status "banana" is not in the allowed set: violates LinkShape.
+ex:bad-link a net:DirectConnect, net:CloudInterconnect, net:Link ;
+    net:status "banana" .
+
+# No toService and no hasNetworkPath: violates ServiceDependencyShape.
+ex:bad-dep a net:ServiceDependency ;
+    net:fromService ex:checkout-api .

@@ -1,0 +1,123 @@
+# SHACL shapes for agent-net-kg.
+#
+# OWL describes meaning under an open-world assumption; it will not tell
+# you a record is missing a required property. These shapes close the
+# world: every shape targets a class, and every invariant the loader and
+# connectors are supposed to guarantee is encoded here.
+#
+# Run it:  pyshacl -s shapes/agent-net-kg.shacl.ttl -d sample-instances.ttl
+# CI runs this on every push, plus on the demo connector's exported RDF.
+# The deliberately-broken fixture in tests/fixtures/ must FAIL validation.
+
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix net: <https://example.org/ontology/network#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Every network device must be identifiable (hostname) and, when a status
+# is recorded, it must be one of the four known values.
+net:NetworkDeviceShape a sh:NodeShape ;
+    sh:targetClass net:NetworkDevice ;
+    sh:property [
+        sh:path net:hostname ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Every device needs a hostname" ;
+    ] ;
+    sh:property [
+        sh:path net:status ;
+        sh:in ( "up" "down" "degraded" "flapping" ) ;
+        sh:message "Device status must be up, down, degraded or flapping" ;
+    ] .
+
+# Every link must have a status, and a bandwidth must be a non-negative integer.
+net:LinkShape a sh:NodeShape ;
+    sh:targetClass net:Link ;
+    sh:property [
+        sh:path net:status ;
+        sh:minCount 1 ;
+        sh:in ( "up" "down" "degraded" "flapping" ) ;
+        sh:message "Every link needs a status: up, down, degraded or flapping" ;
+    ] ;
+    sh:property [
+        sh:path net:bandwidthMbps ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:message "bandwidthMbps must be a non-negative integer" ;
+    ] .
+
+# The agent bridge: a dependency is meaningless without both endpoints
+# and the network path that carries it.
+net:ServiceDependencyShape a sh:NodeShape ;
+    sh:targetClass net:ServiceDependency ;
+    sh:property [
+        sh:path net:fromService ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A ServiceDependency needs exactly one fromService" ;
+    ] ;
+    sh:property [
+        sh:path net:toService ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A ServiceDependency needs exactly one toService" ;
+    ] ;
+    sh:property [
+        sh:path net:hasNetworkPath ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A ServiceDependency needs exactly one hasNetworkPath" ;
+    ] .
+
+net:NetworkPathShape a sh:NodeShape ;
+    sh:targetClass net:NetworkPath ;
+    sh:property [
+        sh:path net:consistsOf ;
+        sh:minCount 1 ;
+        sh:message "A NetworkPath must consist of at least one device or link" ;
+    ] .
+
+# A BGP peer with no status is a peer the agent cannot reason about.
+net:BGPPeerShape a sh:NodeShape ;
+    sh:targetClass net:BGPPeer ;
+    sh:property [
+        sh:path net:status ;
+        sh:minCount 1 ;
+        sh:in ( "up" "down" "degraded" "flapping" ) ;
+        sh:message "Every BGPPeer needs a status" ;
+    ] .
+
+# A hypothesis the agent cannot verify is a guess, not a hypothesis.
+net:HypothesisShape a sh:NodeShape ;
+    sh:targetClass net:Hypothesis ;
+    sh:property [
+        sh:path net:verificationQuery ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Every Hypothesis needs a verificationQuery" ;
+    ] .
+
+# A session that investigated nothing and concluded nothing is noise.
+net:TroubleshootingSessionShape a sh:NodeShape ;
+    sh:targetClass net:TroubleshootingSession ;
+    sh:property [
+        sh:path net:hasHypothesis ;
+        sh:minCount 1 ;
+        sh:message "A TroubleshootingSession needs at least one hypothesis" ;
+    ] .
+
+# Provenance: when a fact carries confidence or lastSeen, they must be
+# well-formed — confidence a 0..1 decimal, lastSeen a dateTime.
+net:ConfidenceShape a sh:NodeShape ;
+    sh:targetSubjectsOf net:confidence ;
+    sh:property [
+        sh:path net:confidence ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 1 ;
+        sh:message "confidence must be a decimal between 0 and 1" ;
+    ] .
+
+net:LastSeenShape a sh:NodeShape ;
+    sh:targetSubjectsOf net:lastSeen ;
+    sh:property [
+        sh:path net:lastSeen ;
+        sh:datatype xsd:dateTime ;
+        sh:message "lastSeen must be an xsd:dateTime" ;
+    ] .

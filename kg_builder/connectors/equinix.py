@@ -82,8 +82,12 @@ class EquinixConnector(Connector):
                 return None
             node_id = f"device:eqx-{uuid}"
             if node_id not in t.node_ids():
+                # No human name is available for a Fabric endpoint, so the
+                # endpoint uuid is the hostname: SHACL requires every
+                # device to be identifiable.
                 t.add_node(_endpoint_label(ap), node_id,
                            labels=["NetworkDevice"],
+                           hostname=uuid,
                            discoverySource="Equinix Fabric API",
                            confidence=0.9)
             return node_id

@@ -127,7 +127,8 @@ class DemoConnector(Connector):
         t.add_node("TransitGateway", "cloud:tgw-use1")
         t.add_rel("PART_OF", "cloud:tgw-use1", "cloud:aws-use1")
         t.add_node("CloudRouter", "device:cloud-rtr-aws",
-                   labels=["Router", "NetworkDevice"], status="up")
+                   labels=["Router", "NetworkDevice"],
+                   hostname="cloud-rtr-aws", status="up")
         t.add_rel("PART_OF", "device:cloud-rtr-aws", "cloud:aws-use1")
         t.add_rel("PEERS_WITH", "device:cloud-rtr-aws", "device:eqx-router-01")
         t.add_rel("PEERS_WITH", "device:eqx-router-01", "device:cloud-rtr-aws")
