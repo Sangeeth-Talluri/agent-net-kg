@@ -413,6 +413,12 @@ net:enforcedBy a owl:ObjectProperty ;
     rdfs:domain net:FirewallRule ;
     rdfs:range net:FirewallPolicy .
 
+net:appliesTo a owl:ObjectProperty ;
+    rdfs:label "applies to" ;
+    rdfs:domain net:FirewallPolicy ;
+    rdfs:range net:Firewall ;
+    rdfs:comment "A firewall policy applies to a firewall." .
+
 net:memberOf a owl:ObjectProperty ;
     rdfs:label "member of" ;
     rdfs:comment "Subnet member of VRF; device member of routing domain; interface member of VLAN." .

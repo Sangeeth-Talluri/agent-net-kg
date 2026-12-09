@@ -7,6 +7,8 @@ architects, and graph people are all welcome.
 
 - **New classes / properties** — a device type, link type, or relationship
   the ontology doesn't cover yet (e.g. 5G backup, SASE, OT/IoT networks)
+- **New connectors** — a system the graph should pull from (controller,
+  cloud, CMDB, monitoring, ITSM)
 - **Discovery mappings** — how to populate the graph from a system you use
   (controller, CMDB, cloud, monitoring)
 - **Troubleshooting queries** — a SPARQL/Cypher query that solved a real
@@ -22,9 +24,11 @@ architects, and graph people are all welcome.
 3. If you add a class or property, add it to `ontology.ttl` **and** document
    it in `docs/guide.md`
 4. If you add a query, add it to `troubleshooting-queries.md` with a
-   one-line comment explaining when to use it
-5. Validate: `python3 -c "import rdflib; rdflib.Graph().parse('ontology.ttl', format='turtle')"`
-   (CI runs this automatically on every PR)
+   one-line comment explaining when to use it — and to `kg_builder/queries.py`
+   as Cypher, with a test in `tests/test_queries.py`
+5. Validate: `python -m pytest tests/ -q` and
+   `python3 -c "import rdflib; rdflib.Graph().parse('ontology.ttl', format='turtle')"`
+   (CI runs both automatically on every PR)
 6. Open a PR with a clear description of **what changed and why**
 
 ## Ground rules

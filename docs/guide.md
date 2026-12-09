@@ -189,3 +189,63 @@ path — the kind of fault ping won't show.
 5. Tell me your real stack (controller vendor, clouds, site count, CMDB,
    and the agents' current service graph) and I'll tailor the discovery
    mappings and seed the graph with your actual topology.
+
+---
+
+## Architecture: how data gets in
+
+The ontology is the schema. The code in `kg_builder/` is the system that
+fills it — and the part that makes this a working project rather than a
+set of documents.
+
+```
+  Meraki / DNA Center / SNMP-LLDP     ─┐
+  AWS / Azure / Equinix Fabric         ├─▶  connectors/  ─▶  discovery  ─▶  loader (MERGE)
+  ServiceNow CMDB / BGP file          ─┘                         │
+                                                                ▼
+                                              FalkorDB  or  Neo4j  (Cypher)
+                                                                │
+                                                                ▼
+                                     queries.py ─▶ agent/troubleshoot.py
+                                                      (+ optional Replicate LLM)
+```
+
+**Connectors** (`kg_builder/connectors/`) each know one system: the
+Meraki Dashboard API, DNA Center Intent API, AWS and Azure SDKs, the
+Equinix Fabric API, SNMP LLDP walks, the ServiceNow CMDB Table API, and
+a BGP session file. Each returns the same normalized `Topology` — nodes
+with globally unique ids (`device:sdwan-101`, `link:dx-ash-10g`) and
+typed relationships — so the same device seen by two sources merges into
+one node.
+
+**Discovery** (`kg_builder/discovery.py`) runs the connectors named in
+`KG_CONNECTORS` (default: `demo`, the built-in fictional enterprise)
+and merges their topologies, deduplicating by node id.
+
+**Loader** (`kg_builder/loader.py`) writes everything with Cypher
+`MERGE`, so loading is idempotent: run it on a schedule and the graph
+converges on reality instead of duplicating it. Relationships whose
+endpoint hasn't been discovered yet are skipped, not crashed on.
+
+**Store** (`kg_builder/store.py`) is one interface with two backends —
+FalkorDB (default, one Docker container) and Neo4j — both Cypher, so
+the queries and the agent run unchanged on either.
+
+**Queries** (`kg_builder/queries.py`) are the 10 troubleshooting
+queries as Cypher: blast radius, service path, the bridge query,
+single points of failure, "what changed?", firewall rules, BGP flaps,
+carrier blast radius, MTU mismatch, stale nodes, agent sessions.
+
+**Agent** (`agent/troubleshoot.py`) is rule-based: symptom → service →
+dependency chain → bridge → hop health → what changed → hypotheses →
+recommended action. Every conclusion cites the graph rows behind it.
+`agent/llm.py` adds an optional Replicate-hosted LLM summary on top
+(`REPLICATE_API_TOKEN`); the agent works without it.
+
+**Tests** (`tests/`) run with no database at all — an in-memory fake
+store proves the mapping, the loader's Cypher, and the agent's
+reasoning end to end. `python -m pytest tests/ -q`.
+
+To run it live: `docker compose up -d falkordb`, `pip install -e
+".[falkor]"`, `python -m kg_builder.cli load --connectors demo`,
+`python -m agent.troubleshoot "checkout latency"`.

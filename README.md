@@ -16,7 +16,7 @@
   <a href="https://github.com/Sangeeth-Talluri/agent-net-kg/stargazers"><img src="https://img.shields.io/github/stars/Sangeeth-Talluri/agent-net-kg?style=social" alt="GitHub stars"></a>
   <a href="https://github.com/Sangeeth-Talluri/agent-net-kg/actions/workflows/validate.yml"><img src="https://github.com/Sangeeth-Talluri/agent-net-kg/actions/workflows/validate.yml/badge.svg" alt="CI status"></a>
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT">
-  <img src="https://img.shields.io/badge/ontology-OWL%2FRDF-green.svg" alt="Ontology: OWL/RDF">
+  <img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+">
 </p>
 
 ---
@@ -40,6 +40,71 @@ agents already use.** Same graph, one more layer — so the agent that found
 because the path to it crosses a degraded Direct Connect whose BGP session
 is flapping after yesterday's maintenance.* No SME required.
 
+## This is a working system, not just docs
+
+An ontology, a real ingestion pipeline, a graph database, and an agent —
+running in 4 commands:
+
+```bash
+docker compose up -d falkordb        # or: docker compose --profile neo4j up -d neo4j
+pip install -e ".[falkor]"            # or ".[neo4j]"
+python -m kg_builder.cli load --connectors demo
+python -m agent.troubleshoot "checkout latency"
+```
+
+```
+Symptom: checkout latency
+Service: svc:checkout
+  - hypothesis: Degraded link link:dx-ash-10g (degraded) on the path
+  - hypothesis: BGP peer bgp:eqx-aws flapping on device:eqx-router-01
+  - hypothesis: Recent change change:dx-maint on the path
+Recommended: Fail over from link:dx-ash-10g to healthy interconnect link:er-ash-10g,
+then confirm the dependency path recovers.
+```
+
+## How data gets in
+
+```mermaid
+flowchart LR
+    A[Meraki / DNA Center / SNMP-LLDP] --> D[Discovery]
+    B[AWS / Azure / Equinix Fabric] --> D
+    C[ServiceNow CMDB / BGP file] --> D
+    D --> E[Normalized Topology]
+    E --> F[Loader: idempotent Cypher MERGE]
+    F --> G[(FalkorDB or Neo4j)]
+    G --> H[Troubleshooting queries]
+    H --> I[Agent: rule-based, optional Replicate LLM]
+```
+
+Connectors pull from the systems you already have; the loader MERGEs them
+into the graph every run, so it converges on reality instead of
+duplicating it. Every fact carries a confidence score, a discovery source,
+and a `lastSeen` timestamp.
+
+| Connector | Source | Needs |
+|---|---|---|
+| `demo` | Built-in fictional enterprise | Nothing — always works |
+| `meraki` | Cisco Meraki Dashboard API | `MERAKI_API_KEY` |
+| `dna_center` | Cisco DNA Center Intent API | `DNAC_HOST`, `DNAC_USERNAME`, `DNAC_PASSWORD` |
+| `aws` | VPCs, subnets, Transit Gateway, Direct Connect | AWS creds, `AWS_REGION` |
+| `azure` | VNets, ExpressRoute, gateways | `AZURE_SUBSCRIPTION_ID`, `az login` |
+| `equinix` | Equinix Fabric connections + ports | `EQUINIX_CLIENT_ID`, `EQUINIX_CLIENT_SECRET` |
+| `snmp_lldp` | LLDP neighbors via SNMP | `KG_SNMP_HOSTS`, `SNMP_COMMUNITY`, `snmpwalk` |
+| `servicenow` | CMDB (`cmdb_ci`) | `SERVICENOW_INSTANCE`, user, password |
+| `bgp` | BGP sessions from a JSON file | `KG_BGP_FILE` |
+
+Enable them with `KG_CONNECTORS=demo,meraki,aws,equinix`. Each connector is
+independent — start with one, add the rest as you go.
+
+## Backends
+
+| Backend | How to run | When to pick it |
+|---|---|---|
+| **FalkorDB** (default) | `docker compose up -d falkordb` | Demos, agents, edge — one tiny container, Cypher |
+| **Neo4j** | `docker compose --profile neo4j up -d neo4j`, `KG_BACKEND=neo4j` | Teams already on Neo4j, Browser UI, Graph Data Science |
+
+Both speak Cypher; the loader, queries, and agent run unchanged on either.
+
 ## How an agent uses it
 
 ```mermaid
@@ -55,38 +120,49 @@ flowchart LR
 
 Every step is a graph traversal. The session — hypotheses, evidence, root
 cause, fix — is stored back in the graph, so the next agent facing the same
-symptom starts from the last answer instead of from zero.
+symptom starts from the last answer instead of from zero. Add `--llm` to
+`kg-troubleshoot` for a natural-language summary from a Replicate-hosted
+model (`REPLICATE_API_TOKEN`); the rule-based agent works without it.
 
-## Try it in 2 minutes
+## Try the queries directly
 
-```sparql
-# The bridge query — the one an agent runs instead of paging a network SME.
-# Which network path carries checkout → payment, and what is on it?
-PREFIX net: <https://retail.example/ontology/network#>
-PREFIX ex:  <https://retail.example/instances/>
-SELECT ?path ?element ?status WHERE {
-  ex:dep-checkout-payment net:hasNetworkPath ?path .
-  ?path net:consistsOf ?element .
-  OPTIONAL { ?element net:status ?status }
-}
-# -> firewall, SD-WAN edge, ISP circuit, Equinix router,
-#    Direct Connect (degraded), cloud router
+```bash
+python -m kg_builder.cli query --type blast-radius --id link:dx-ash-10g
+python -m kg_builder.cli query --type bridge --id dep:checkout-payment
+python -m kg_builder.cli query --type bgp-flaps
+python -m kg_builder.cli query --type spof
 ```
 
-More queries in [`troubleshooting-queries.md`](troubleshooting-queries.md):
-blast radius, path trace, single points of failure, *"what changed?"*,
-firewall block check, BGP flaps, carrier outage, MTU mismatch, stale data,
-and the agent-session query.
+All 10 queries (SPARQL + Cypher) are in
+[`troubleshooting-queries.md`](troubleshooting-queries.md).
 
 ## What's inside
 
-| File | What it is |
+| Path | What it is |
 |---|---|
-| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (523 triples) |
-| [`sample-instances.ttl`](sample-instances.ttl) | A generic enterprise modeled end-to-end, with a live incident and the agent session that solved it |
-| [`troubleshooting-queries.md`](troubleshooting-queries.md) | 10 SPARQL queries (+ Cypher for the big two) |
+| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (528 triples) |
+| [`kg_builder/`](kg_builder/) | Config, store (FalkorDB/Neo4j), loader, queries, discovery |
+| [`kg_builder/connectors/`](kg_builder/connectors/) | One connector per source system |
+| [`agent/`](agent/) | Rule-based troubleshooting agent + optional Replicate LLM |
+| [`sample-instances.ttl`](sample-instances.ttl) | The demo enterprise as RDF (same data the demo connector builds) |
+| [`tests/`](tests/) | pytest suite — runs with no database (in-memory fake store) |
 | [`docs/guide.md`](docs/guide.md) | Full guide: discovery sources, confidence scoring, agent playbooks |
 | [`docs/launch-kit.md`](docs/launch-kit.md) | Launch posts for HN, Reddit, X, LinkedIn |
+
+## Project structure
+
+```
+agent-net-kg/
+├── docker-compose.yml        # FalkorDB (default) + Neo4j profile
+├── pyproject.toml            # pip install -e ".[falkor|neo4j|aws|azure|llm]"
+├── ontology.ttl              # the ontology
+├── kg_builder/               # config, store, loader, queries, discovery
+│   └── connectors/           # demo, meraki, dna_center, aws, azure,
+│                             # equinix, snmp_lldp, servicenow, bgp
+├── agent/                    # troubleshoot.py (rule-based) + llm.py (Replicate)
+├── tests/                    # pytest, no DB needed
+└── docs/                     # guide, launch kit, logo, banner
+```
 
 ## The model
 
@@ -101,22 +177,10 @@ Layer 1  Physical              routers, switches, firewalls, SD-WAN edges, APs
 Layer 0  Agent bridge          ServiceDependency → NetworkPath → Hypothesis → Root Cause
 ```
 
-Three relationships do most of the work:
-
-| Relationship | Why it matters |
-|---|---|
-| `dependsOn` (transitive) | Blast radius in one query |
-| `connectsTo` (symmetric) | Physical/logical adjacency, via LLDP/CDP and cloud APIs |
-| `hasNetworkPath` | The bridge: which network path carries a service dependency |
-
-## Auto-discovery, not hand-drawn diagrams
-
-Every class maps to a source system — LLDP/CDP, DNA Center / Meraki /
-CloudVision, SD-WAN orchestrators, AWS/Azure/GCP APIs, Equinix Fabric,
-BGP feeds, IPAM, CMDB, NetFlow. Every fact carries a confidence score, a
-discovery source, and a `lastSeen` timestamp, so the graph — and the agent
-reasoning over it — knows what it trusts and what is stale. Full mapping in
-[`docs/guide.md`](docs/guide.md).
+Three relationships do most of the work: transitive `dependsOn` (blast
+radius in one query), symmetric `connectsTo` (adjacency via LLDP/CDP and
+cloud APIs), and `hasNetworkPath` — the bridge from a service dependency
+to the network path carrying it.
 
 ## Who this is for
 
@@ -127,9 +191,9 @@ reasoning over it — knows what it trusts and what is stale. Full mapping in
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) — new device types, discovery
-mappings, queries, and real-world war stories are all welcome. Good first
-issues are labeled `good first issue`.
+See [CONTRIBUTING.md](CONTRIBUTING.md) — new connectors, queries, and
+real-world war stories are all welcome. Good first issues are labeled
+`good first issue`. Run `python -m pytest tests/ -q` before opening a PR.
 
 ## License
 

@@ -1,0 +1,44 @@
+# One command to a working graph database. FalkorDB is the default backend
+# (single lightweight container, Cypher, open source). Neo4j is available
+# under the `neo4j` profile.
+#
+#   docker compose up -d falkordb
+#   pip install -e ".[falkor]"
+#   python -m kg_builder.cli load --connectors demo
+#   python -m agent.troubleshoot "checkout latency"
+#
+# For Neo4j instead:
+#   docker compose --profile neo4j up -d neo4j
+#   pip install -e ".[neo4j]"
+#   KG_BACKEND=neo4j python -m kg_builder.cli load --connectors demo
+
+services:
+  falkordb:
+    image: falkordb/falkordb:latest
+    container_name: agent-net-kg-falkordb
+    ports:
+      - "6379:6379"
+      - "3000:3000" # FalkorDB browser UI
+    volumes:
+      - falkordb-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  neo4j:
+    profiles: ["neo4j"]
+    image: neo4j:5-community
+    container_name: agent-net-kg-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/agent-net-kg
+    ports:
+      - "7474:7474" # Neo4j browser UI
+      - "7687:7687" # Bolt
+    volumes:
+      - neo4j-data:/data
+
+volumes:
+  falkordb-data:
+  neo4j-data:

@@ -1,0 +1,37 @@
+"""Connector registry. Each connector knows how to pull topology from
+one real system and return it as a normalized Topology.
+
+- demo: built-in fictional enterprise (no credentials, always works)
+- meraki: Cisco Meraki Dashboard API
+- dna_center: Cisco DNA Center Intent API
+- aws: AWS APIs (VPC, Direct Connect, Transit Gateway)
+- azure: Azure Resource Manager (VNets, ExpressRoute)
+- equinix: Equinix Fabric API
+- snmp_lldp: LLDP neighbors via SNMP
+- servicenow: ServiceNow CMDB
+- bgp: BGP sessions from a JSON file
+"""
+
+from __future__ import annotations
+
+from .aws import AWSConnector
+from .azure import AzureConnector
+from .bgp import BGPConnector
+from .demo import DemoConnector
+from .dna_center import DNACenterConnector
+from .equinix import EquinixConnector
+from .meraki import MerakiConnector
+from .servicenow import ServiceNowConnector
+from .snmp_lldp import SNMP_LLDPConnector
+
+REGISTRY = {
+    "demo": DemoConnector,
+    "meraki": MerakiConnector,
+    "dna_center": DNACenterConnector,
+    "aws": AWSConnector,
+    "azure": AzureConnector,
+    "equinix": EquinixConnector,
+    "snmp_lldp": SNMP_LLDPConnector,
+    "servicenow": ServiceNowConnector,
+    "bgp": BGPConnector,
+}

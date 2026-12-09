@@ -214,8 +214,8 @@ ex:prefix-aws-prod a net:IPPrefix .
 # --- Observability: a live incident + the agent session that solved it -------
 ex:alert-dx-flap a net:Alert ;
     net:monitors ex:dx-ash-10g .
-ex:incident-2026-1209-01 a net:Incident ;
-    net:impactedBy ex:CheckoutService .
+ex:incident-2026-1209-01 a net:Incident .
+ex:CheckoutService net:impactedBy ex:incident-2026-1209-01 .
 ex:change-dx-maint a net:ChangeEvent .
 ex:incident-2026-1209-01 net:causedBy ex:change-dx-maint .
 
