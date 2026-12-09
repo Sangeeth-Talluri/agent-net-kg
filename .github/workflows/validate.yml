@@ -1,0 +1,63 @@
+name: Validate ontology
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install rdflib
+      - name: Parse Turtle files
+        run: |
+          python3 -c "
+          import rdflib
+          for f in ['ontology.ttl', 'sample-instances.ttl']:
+              g = rdflib.Graph()
+              g.parse(f, format='turtle')
+              print(f, 'OK:', len(g), 'triples')
+          "
+      - name: Blast-radius smoke test
+        run: |
+          python3 -c "
+          import rdflib
+          g = rdflib.Graph()
+          g.parse('ontology.ttl', format='turtle')
+          g.parse('sample-instances.ttl', format='turtle')
+          q = '''
+          PREFIX net: <https://example.org/ontology/network#>
+          PREFIX ex: <https://example.org/instances/>
+          SELECT ?s WHERE { ?s net:dependsOn+ ex:dx-ash-10g }
+          '''
+          found = {str(r[0]).split('/')[-1] for r in g.query(q)}
+          assert 'CheckoutService' in found, f'blast radius broken: {found}'
+          assert 'payment-api' in found, f'blast radius broken: {found}'
+          print('blast radius OK:', sorted(found))
+          "
+      - name: Agent-bridge smoke test
+        run: |
+          python3 -c "
+          import rdflib
+          g = rdflib.Graph()
+          g.parse('ontology.ttl', format='turtle')
+          g.parse('sample-instances.ttl', format='turtle')
+          q = '''
+          PREFIX net: <https://example.org/ontology/network#>
+          PREFIX ex: <https://example.org/instances/>
+          SELECT ?element WHERE {
+            ex:dep-checkout-payment net:hasNetworkPath ?path .
+            ?path net:consistsOf ?element .
+          }
+          '''
+          found = {str(r[0]).split('/')[-1] for r in g.query(q)}
+          assert 'dx-ash-10g' in found, f'bridge query broken: {found}'
+          assert 'fw-101' in found, f'bridge query broken: {found}'
+          print('bridge query OK:', sorted(found))
+          "
