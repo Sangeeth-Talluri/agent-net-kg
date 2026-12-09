@@ -56,10 +56,19 @@ python -m agent.troubleshoot "checkout latency"
 Symptom: checkout latency
 Service: svc:checkout
   - hypothesis: Degraded link link:dx-ash-10g (degraded) on the path
-  - hypothesis: BGP peer bgp:eqx-aws flapping on device:eqx-router-01
+  - hypothesis: BGP peer bgp:eqx-aws flapping on device:eqx-router-01 (prefix prefix:aws-prod)
   - hypothesis: Recent change change:dx-maint on the path
-Recommended: Fail over from link:dx-ash-10g to healthy interconnect link:er-ash-10g,
-then confirm the dependency path recovers.
+Recommended: Fail over from link:dx-ash-10g to healthy interconnect link:er-ash-10g, then confirm the dependency path recovers.
+```
+
+![Demo: the four commands, and the agent finding the root cause](docs/assets/demo.gif)
+
+No Docker? The same demo runs with zero infrastructure — the memory
+backend answers the pipeline's own queries in-process:
+
+```bash
+KG_BACKEND=memory python -m kg_builder.cli load --connectors demo
+KG_BACKEND=memory python -m agent.troubleshoot "checkout latency"
 ```
 
 ## How data gets in
@@ -102,8 +111,9 @@ independent — start with one, add the rest as you go.
 |---|---|---|
 | **FalkorDB** (default) | `docker compose up -d falkordb` | Demos, agents, edge — one tiny container, Cypher |
 | **Neo4j** | `docker compose --profile neo4j up -d neo4j`, `KG_BACKEND=neo4j` | Teams already on Neo4j, Browser UI, Graph Data Science |
+| **Memory** | `KG_BACKEND=memory` | Zero-infrastructure demo and tests — no database at all |
 
-Both speak Cypher; the loader, queries, and agent run unchanged on either.
+Both database backends speak Cypher; the loader, queries, and agent run unchanged on all three.
 
 ## How an agent uses it
 
@@ -140,14 +150,18 @@ All 10 queries (SPARQL + Cypher) are in
 
 | Path | What it is |
 |---|---|
-| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (528 triples) |
-| [`kg_builder/`](kg_builder/) | Config, store (FalkorDB/Neo4j), loader, queries, discovery |
+| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (533 triples) |
+| [`agent-net-kg.context.jsonld`](agent-net-kg.context.jsonld) | JSON-LD context generated from the ontology — the same facts as JSON |
+| [`shapes/agent-net-kg.shacl.ttl`](shapes/agent-net-kg.shacl.ttl) | SHACL shapes: required properties and valid values, enforced in CI |
+| [`kg_builder/`](kg_builder/) | Config, stores (FalkorDB/Neo4j/memory), loader, queries, discovery, RDF export |
 | [`kg_builder/connectors/`](kg_builder/connectors/) | One connector per source system |
 | [`agent/`](agent/) | Rule-based troubleshooting agent + optional Replicate LLM |
 | [`sample-instances.ttl`](sample-instances.ttl) | The demo enterprise as RDF (same data the demo connector builds) |
-| [`tests/`](tests/) | pytest suite — runs with no database (in-memory fake store) |
+| [`tests/`](tests/) | pytest suite — runs against the real memory backend, no database |
 | [`docs/guide.md`](docs/guide.md) | Full guide: discovery sources, confidence scoring, agent playbooks |
-| [`docs/launch-kit.md`](docs/launch-kit.md) | Launch posts for HN, Reddit, X, LinkedIn |
+| [`docs/comparison.md`](docs/comparison.md) | How this project relates to NetBox, Nautobot, Infrahub, Batfish, Suzieq |
+| [`docs/site/`](docs/site/) | Generated ontology documentation |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
 
 ## Project structure
 
@@ -188,6 +202,41 @@ to the network path carrying it.
 - **NetOps / SRE teams** who want agents to resolve network-layer incidents
   instead of escalating them
 - **Enterprise architects** modeling service-to-network dependency
+
+## Validation and trust
+
+OWL describes meaning; it will not tell you a record is missing a
+required property. SHACL does:
+
+```bash
+pyshacl -s shapes/agent-net-kg.shacl.ttl -d sample-instances.ttl
+```
+
+Every device needs a hostname, every link a status, every dependency
+both endpoints and its network path, every hypothesis a verification
+query. CI runs this on the sample data **and** on the demo connector's
+exported RDF (`kg_builder/export.py` turns any connector topology into
+Turtle in the ontology's terms), and a deliberately-broken fixture must
+fail. A graph that passes SHACL is a graph the agent can reason about.
+
+The ontology is versioned: `owl:versionIRI` + `owl:versionInfo` in the
+header, named GitHub releases, and a [changelog](CHANGELOG.md). The
+JSON-LD context (`agent-net-kg.context.jsonld`) is generated from the
+ontology itself, so the Turtle and the JSON can never drift apart.
+
+## Roadmap
+
+- **v0.1.0 (now):** release, SHACL validation, demo GIF, comparison page,
+  Discussions + good first issues.
+- **Next:** NetBox connector, MCP server, SPARQL playground, second
+  dataset, scored benchmark from the 10 queries.
+- **Later:** Batfish verification of proposed fixes, Suzieq/Kentik
+  evidence import, Infrahub mapping, LinkML single source of truth.
+
+The launch is coordinated for January — the demo, the release, and the
+docs land first, the announcement second. See
+[`docs/comparison.md`](docs/comparison.md) for what this project is and
+is not, versus the tools you already run.
 
 ## Contributing
 

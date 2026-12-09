@@ -14,46 +14,51 @@ ex:EngineeringBU a net:BusinessUnit .
 ex:OperationsBU a net:BusinessUnit .
 
 # --- Sites --------------------------------------------------------------
-ex:Branch101 a net:BranchOffice ;
+ex:Branch101 a net:BranchOffice, net:Site ;
     net:partOf ex:USSouth ;
     net:serves ex:CheckoutService .
 
-ex:Branch102 a net:BranchOffice .
-ex:DCCentral a net:DistributionCenter .
-ex:HQDC a net:DataCenter .
-ex:EquinixAshburn a net:EquinixIBX .
+ex:Branch102 a net:BranchOffice, net:Site .
+ex:DCCentral a net:DistributionCenter, net:Site .
+ex:HQDC a net:DataCenter, net:Site .
+ex:EquinixAshburn a net:EquinixIBX, net:ColocationFacility, net:Site .
 ex:USSouth a net:Region .
 
 # --- Branch 101 edge ----------------------------------------------------
-ex:sdwan-101 a net:SDWANEdge ;
+ex:sdwan-101 a net:SDWANEdge, net:NetworkDevice ;
     net:hostname "sdwan-101" ;
     net:vendorName "VeloCloud" ; net:model "Edge 840" ;
     net:locatedAt ex:Branch101 ;
     net:status "up" .
 
-ex:sw-101-acc a net:AccessSwitch ;
+ex:sw-101-acc a net:AccessSwitch, net:Switch, net:NetworkDevice ;
     net:hostname "sw-101-acc" ;
     net:vendorName "Cisco" ; net:model "C9300-48P" ;
     net:locatedAt ex:Branch101 ;
     net:dependsOn ex:sdwan-101 ;
     net:status "up" .
 
-ex:fw-101 a net:Firewall ;
+ex:fw-101 a net:Firewall, net:NetworkDevice ;
     net:hostname "fw-101" ;
     net:vendorName "Palo Alto" ; net:model "PA-440" ;
     net:locatedAt ex:Branch101 ;
     net:status "up" .
 
-ex:ap-101-01 a net:AccessPoint ;
+ex:ap-101-01 a net:AccessPoint, net:NetworkDevice ;
+    net:hostname "ap-101-01" ;
+    net:status "up" ;
     net:locatedAt ex:Branch101 ;
-    net:dependsOn ex:sw-101-acc .
+    net:dependsOn ex:sw-101-acc ;
+    net:discoverySource "Meraki API" ;
+    net:confidence 0.95 ;
+    net:lastSeen "2026-11-01T09:00:00Z"^^xsd:dateTime .
 
 # Branch WAN: dual ISP, SD-WAN overlay
-ex:circuit-101-ispA a net:InternetCircuit ;
+ex:circuit-101-ispA a net:InternetCircuit, net:Link ;
     net:circuitId "ATT-DIA-101-A" ;
     net:bandwidthMbps 1000 ;
     net:status "up" .
-ex:circuit-101-ispB a net:InternetCircuit ;
+ex:circuit-101-ispB a net:InternetCircuit, net:Link ;
     net:circuitId "COMCAST-BB-101-B" ;
     net:bandwidthMbps 500 ;
     net:status "up" .
@@ -64,56 +69,59 @@ ex:ispA net:providesConnectivityTo ex:Branch101 .
 ex:ispB net:providesConnectivityTo ex:Branch101 .
 ex:Branch101 net:usesCircuit ex:circuit-101-ispA , ex:circuit-101-ispB .
 
-ex:tunnel-101-dc a net:VPNTunnel ;
+ex:tunnel-101-dc a net:VPNTunnel, net:Link ;
     net:terminatesAt ex:sdwan-101 ;
     net:status "up" ;
     net:latencyMs 28.0 .
 
 # --- Distribution center -------------------------------------------------
-ex:core-sw-dc a net:CoreSwitch ;
+ex:core-sw-dc a net:CoreSwitch, net:Switch, net:NetworkDevice ;
     net:hostname "core-sw-dc-central" ;
     net:locatedAt ex:DCCentral ;
     net:status "up" .
-ex:inventory-api a net:InventorySystem ;
+ex:inventory-api a net:InventorySystem, net:BusinessApplication ;
     net:runsOn ex:inv-server-01 .
 ex:inv-server-01 a net:Server ;
     net:locatedAt ex:DCCentral ;
     net:dependsOn ex:core-sw-dc .
 
 # --- HQ data center -------------------------------------------------------
-ex:core-rtr-dal-01 a net:CoreRouter ;
+ex:core-rtr-dal-01 a net:CoreRouter, net:Router, net:NetworkDevice ;
     net:hostname "core-rtr-dal-01" ;
     net:asn 64512 ;
     net:locatedAt ex:HQDC ;
     net:status "up" .
-ex:core-rtr-dal-02 a net:CoreRouter ;
+ex:core-rtr-dal-02 a net:CoreRouter, net:Router, net:NetworkDevice ;
     net:hostname "core-rtr-dal-02" ;
     net:asn 64512 ;
     net:locatedAt ex:HQDC ;
     net:status "up" .
-ex:fw-dal a net:Firewall ;
+ex:fw-dal a net:Firewall, net:NetworkDevice ;
     net:hostname "fw-dal-01" ;
     net:vendorName "Palo Alto" ; net:model "PA-5450" ;
     net:locatedAt ex:HQDC ;
     net:status "up" .
 
 # --- Equinix Ashburn: the interconnection hub ------------------------------
-ex:eqx-router-01 a net:EdgeRouter ;
+ex:eqx-router-01 a net:EdgeRouter, net:Router, net:NetworkDevice ;
     net:hostname "eqx-rtr-ash-01" ;
     net:locatedAt ex:EquinixAshburn ;
     net:status "up" .
 
-ex:dx-ash-10g a net:DirectConnect ;
+ex:dx-ash-10g a net:DirectConnect, net:CloudInterconnect, net:Link ;
     net:circuitId "AWS-DX-ASH-10G-01" ;
     net:bandwidthMbps 10000 ;
     net:status "degraded" ;
-    net:slaTier "gold" .
-ex:er-ash-10g a net:ExpressRoute ;
+    net:slaTier "gold" ;
+    net:discoverySource "AWS API" ;
+    net:confidence 0.95 ;
+    net:lastSeen "2026-12-09T09:00:00Z"^^xsd:dateTime .
+ex:er-ash-10g a net:ExpressRoute, net:CloudInterconnect, net:Link ;
     net:circuitId "AZ-ER-ASH-10G-01" ;
     net:bandwidthMbps 10000 ;
     net:status "up" .
 
-ex:xc-eq-dx a net:CrossConnect ;
+ex:xc-eq-dx a net:CrossConnect, net:PhysicalLink, net:Link ;
     net:terminatesAt ex:eqx-router-01 ;
     net:status "up" .
 
@@ -136,22 +144,24 @@ ex:vnet-prod a net:VPC ;
 
 ex:tgw-use1 a net:TransitGateway ;
     net:partOf ex:aws-use1 .
-ex:cloud-rtr-aws a net:CloudRouter ;
+ex:cloud-rtr-aws a net:CloudRouter, net:Router, net:NetworkDevice ;
+    net:hostname "cloud-rtr-aws" ;
+    net:status "up" ;
     net:partOf ex:aws-use1 ;
     net:peersWith ex:eqx-router-01 .
 
 # --- Applications & services ----------------------------------------------
-ex:checkout-api a net:APIService ;
+ex:checkout-api a net:APIService, net:BusinessApplication ;
     net:runsOn ex:api-server-01 .
 ex:api-server-01 a net:Server ;
     net:partOf ex:vpc-prod .
 
-ex:payment-api a net:PaymentGateway ;
+ex:payment-api a net:PaymentGateway, net:BusinessApplication ;
     net:runsOn ex:pay-server-01 .
 ex:pay-server-01 a net:Server ;
     net:partOf ex:vpc-prod .
 
-ex:web-frontend a net:WebApplication ;
+ex:web-frontend a net:WebApplication, net:BusinessApplication ;
     net:runsOn ex:api-server-01 .
 
 ex:endpoint-payment a net:ServiceEndpoint ;

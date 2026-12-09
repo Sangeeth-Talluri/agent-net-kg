@@ -9,8 +9,13 @@
     a owl:Ontology ;
     dct:title "Network Topology Ontology for Agent-Driven Troubleshooting" ;
     dct:description "Ontology for adding the network layer to the knowledge graph that troubleshooting agents already use for services and their dependencies, so the same agents can diagnose network-layer faults without escalating to a subject-matter expert. Industry-agnostic: sites may be stores, branch offices, campuses, distribution centers, or data centers; the example data uses a generic enterprise. Designed for auto-discovery: every class maps to a discovery source (see docs/guide.md)." ;
-    dct:version "1.0.0" ;
-    owl:versionInfo "1.0.0 - 2026-12-09" .
+    dct:creator "Sangeeth" ;
+    dct:license <https://opensource.org/licenses/MIT> ;
+    dct:created "2026-12-09"^^xsd:date ;
+    dct:modified "2026-12-09"^^xsd:date ;
+    dct:version "0.1.0" ;
+    owl:versionIRI <https://example.org/ontology/network/2026-12-09> ;
+    owl:versionInfo "0.1.0" .
 
 # =====================================================================
 # 1. ORGANIZATION & PLACES
