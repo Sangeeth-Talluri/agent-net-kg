@@ -39,14 +39,20 @@ def main() -> None:
 
     terms = {}
     for cls in sorted(g.subjects(RDF.type, OWL.Class)):
-        name = str(cls).removeprefix(NET)
-        if name.startswith("http"):
+        # Skip blank nodes (e.g. anonymous union classes used as ranges):
+        # they have no stable name and must not become context terms.
+        if not str(cls).startswith(NET):
             continue
+        name = str(cls).removeprefix(NET)
         terms[name] = f"net:{name}"
     for pred in sorted(g.subjects(RDF.type, OWL.ObjectProperty)):
+        if not str(pred).startswith(NET):
+            continue
         name = str(pred).removeprefix(NET)
         terms[name] = f"net:{name}"
     for pred in sorted(g.subjects(RDF.type, OWL.DatatypeProperty)):
+        if not str(pred).startswith(NET):
+            continue
         name = str(pred).removeprefix(NET)
         if name in TYPE_COERCIONS:
             terms[name] = {"@id": f"net:{name}", "@type": TYPE_COERCIONS[name]}

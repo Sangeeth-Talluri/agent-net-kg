@@ -5,7 +5,6 @@
     "net": "https://example.org/ontology/network#",
     "ex": "https://example.org/instances/",
     "xsd": "http://www.w3.org/2001/XMLSchema#",
-    "nfe1415bfec5443a8991cb8c7e982eca4b1": "net:nfe1415bfec5443a8991cb8c7e982eca4b1",
     "APIService": "net:APIService",
     "AccessPoint": "net:AccessPoint",
     "AccessSwitch": "net:AccessSwitch",
