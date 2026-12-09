@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Topology Ontology for Agent-Driven Troubleshooting — 0.1.0</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;max-width:960px;margin:0 auto;
+padding:2rem 1rem;color:#1f2328;background:#fff;line-height:1.5}
+h1{font-size:1.8rem} h2{border-bottom:1px solid #d0d7de;padding-bottom:.3rem;margin-top:2rem}
+code{background:#f6f8fa;padding:.1em .3em;border-radius:4px;font-size:.9em}
+.term{border:1px solid #d0d7de;border-radius:8px;padding:1rem;margin:.75rem 0}
+.term h3{margin:0 0 .3rem} .label{font-weight:600;margin:.2rem 0}
+.meta{color:#656d76;font-size:.85rem;margin:.2rem 0}
+.kind{color:#656d76;font-size:.75rem;font-weight:400}
+table{border-collapse:collapse;width:100%} td,th{border:1px solid #d0d7de;
+padding:.4rem .6rem;text-align:left;font-size:.9rem} th{background:#f6f8fa}
+#search{width:100%;padding:.6rem;font-size:1rem;border:1px solid #d0d7de;border-radius:6px}
+a{color:#0969da}
+</style></head><body>
+<h1>Network Topology Ontology for Agent-Driven Troubleshooting</h1>
+<p><strong>Version 0.1.0</strong> · 533 triples ·
+<a href="https://github.com/Sangeeth-Talluri/agent-net-kg">GitHub</a> ·
+<a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/ontology.ttl">ontology.ttl</a> ·
+<a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/docs/comparison.md">comparison</a></p>
+<p>Ontology for adding the network layer to the knowledge graph that troubleshooting agents already use for services and their dependencies, so the same agents can diagnose network-layer faults without escalating to a subject-matter expert. Industry-agnostic: sites may be stores, branch offices, campuses, distribution centers, or data centers; the example data uses a generic enterprise. Designed for auto-discovery: every class maps to a discovery source (see docs/guide.md).</p>
+<input id="search" type="search" placeholder="Filter classes and properties…">
+<script>
+document.getElementById('search').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('.term, tr').forEach(el => {
+    el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+<h2>Classes (82)</h2>
+<section><h2>BusinessApplication</h2>
+<article class=term data-name='apiservice'><h3><code>net:APIService</code> <span class=kind>class</span></h3><p class=label>API Service</p><p>A network-reachable API backing a business capability.</p><p class=meta>Subclass of: BusinessApplication</p></article>
+<article class=term data-name='database'><h3><code>net:Database</code> <span class=kind>class</span></h3><p class=label>Database</p><p>A database backing a service. Kept in the graph because &#x27;the DB is slow&#x27; is often really &#x27;the path to the DB is slow&#x27;.</p><p class=meta>Subclass of: BusinessApplication</p></article>
+<article class=term data-name='ecommerceplatform'><h3><code>net:ECommercePlatform</code> <span class=kind>class</span></h3><p class=label>E-Commerce Platform</p><p class=meta>Subclass of: BusinessApplication</p></article>
+<article class=term data-name='inventorysystem'><h3><code>net:InventorySystem</code> <span class=kind>class</span></h3><p class=label>Inventory / WMS</p><p class=meta>Subclass of: BusinessApplication</p></article>
+<article class=term data-name='possystem'><h3><code>net:POSSystem</code> <span class=kind>class</span></h3><p class=label>Point-of-Sale System</p><p class=meta>Subclass of: BusinessApplication</p></article>
+<article class=term data-name='paymentgateway'><h3><code>net:PaymentGateway</code> <span class=kind>class</span></h3><p class=label>Payment Gateway</p><p class=meta>Subclass of: BusinessApplication</p></article>
+<article class=term data-name='webapplication'><h3><code>net:WebApplication</code> <span class=kind>class</span></h3><p class=label>Web Application</p><p class=meta>Subclass of: BusinessApplication</p></article>
+</section>
+<section><h2>CloudInterconnect</h2>
+<article class=term data-name='directconnect'><h3><code>net:DirectConnect</code> <span class=kind>class</span></h3><p class=label>AWS Direct Connect</p><p class=meta>Subclass of: CloudInterconnect</p></article>
+<article class=term data-name='equinixfabriclink'><h3><code>net:EquinixFabricLink</code> <span class=kind>class</span></h3><p class=label>Equinix Fabric Connection</p><p>Virtual interconnection via Equinix Fabric to clouds, carriers, and partners.</p><p class=meta>Subclass of: CloudInterconnect</p></article>
+<article class=term data-name='expressroute'><h3><code>net:ExpressRoute</code> <span class=kind>class</span></h3><p class=label>Azure ExpressRoute</p><p class=meta>Subclass of: CloudInterconnect</p></article>
+<article class=term data-name='googleinterconnect'><h3><code>net:GoogleInterconnect</code> <span class=kind>class</span></h3><p class=label>Google Cloud Interconnect</p><p class=meta>Subclass of: CloudInterconnect</p></article>
+</section>
+<section><h2>ColocationFacility</h2>
+<article class=term data-name='equinixibx'><h3><code>net:EquinixIBX</code> <span class=kind>class</span></h3><p class=label>Equinix IBX Data Center</p><p>Equinix International Business Exchange: interconnection hub for cloud on-ramps, carriers, and partners.</p><p class=meta>Subclass of: ColocationFacility</p></article>
+</section>
+<section><h2>Link</h2>
+<article class=term data-name='cloudinterconnect'><h3><code>net:CloudInterconnect</code> <span class=kind>class</span></h3><p class=label>Cloud Interconnect</p><p>Private connectivity from on-prem/colo into a cloud (Direct Connect, ExpressRoute, Cloud Interconnect, Equinix Fabric).</p><p class=meta>Subclass of: Link</p></article>
+<article class=term data-name='internetcircuit'><h3><code>net:InternetCircuit</code> <span class=kind>class</span></h3><p class=label>Internet Circuit</p><p>DIA / broadband circuit from an ISP to a site.</p><p class=meta>Subclass of: Link</p></article>
+<article class=term data-name='mplslink'><h3><code>net:MPLSLink</code> <span class=kind>class</span></h3><p class=label>MPLS Link</p><p>Private MPLS VPN circuit between sites.</p><p class=meta>Subclass of: Link</p></article>
+<article class=term data-name='physicallink'><h3><code>net:PhysicalLink</code> <span class=kind>class</span></h3><p class=label>Physical Link</p><p>Fiber / copper / cross-connect between two ports.</p><p class=meta>Subclass of: Link</p></article>
+<article class=term data-name='vpntunnel'><h3><code>net:VPNTunnel</code> <span class=kind>class</span></h3><p class=label>VPN Tunnel</p><p>IPsec / SSL overlay tunnel, often over internet circuits.</p><p class=meta>Subclass of: Link</p></article>
+</section>
+<section><h2>LogicalNetwork</h2>
+<article class=term data-name='routingdomain'><h3><code>net:RoutingDomain</code> <span class=kind>class</span></h3><p class=label>Routing Domain</p><p>An OSPF area, BGP AS, or SD-WAN overlay domain.</p><p class=meta>Subclass of: LogicalNetwork</p></article>
+<article class=term data-name='subnet'><h3><code>net:Subnet</code> <span class=kind>class</span></h3><p class=label>IP Subnet</p><p class=meta>Subclass of: LogicalNetwork</p></article>
+<article class=term data-name='vlan'><h3><code>net:VLAN</code> <span class=kind>class</span></h3><p class=label>VLAN</p><p class=meta>Subclass of: LogicalNetwork</p></article>
+<article class=term data-name='vrf'><h3><code>net:VRF</code> <span class=kind>class</span></h3><p class=label>VRF</p><p>Virtual routing/forwarding instance; isolates routing tables (e.g. POS vs corporate vs guest).</p><p class=meta>Subclass of: LogicalNetwork</p></article>
+</section>
+<section><h2>NetworkDevice</h2>
+<article class=term data-name='accesspoint'><h3><code>net:AccessPoint</code> <span class=kind>class</span></h3><p class=label>Wireless Access Point</p><p class=meta>Subclass of: NetworkDevice</p></article>
+<article class=term data-name='firewall'><h3><code>net:Firewall</code> <span class=kind>class</span></h3><p class=label>Firewall</p><p>Includes NGFW and cloud firewall appliances.</p><p class=meta>Subclass of: NetworkDevice</p></article>
+<article class=term data-name='loadbalancer'><h3><code>net:LoadBalancer</code> <span class=kind>class</span></h3><p class=label>Load Balancer</p><p class=meta>Subclass of: NetworkDevice</p></article>
+<article class=term data-name='opticaldevice'><h3><code>net:OpticalDevice</code> <span class=kind>class</span></h3><p class=label>Optical Transport Device</p><p>DWDM / optical transport between data centers.</p><p class=meta>Subclass of: NetworkDevice</p></article>
+<article class=term data-name='router'><h3><code>net:Router</code> <span class=kind>class</span></h3><p class=label>Router</p><p class=meta>Subclass of: NetworkDevice</p></article>
+<article class=term data-name='sdwanedge'><h3><code>net:SDWANEdge</code> <span class=kind>class</span></h3><p class=label>SD-WAN Edge Appliance</p><p>Store / DC edge device building overlays across multiple underlays.</p><p class=meta>Subclass of: NetworkDevice</p></article>
+<article class=term data-name='switch'><h3><code>net:Switch</code> <span class=kind>class</span></h3><p class=label>Switch</p><p class=meta>Subclass of: NetworkDevice</p></article>
+<article class=term data-name='wirelesscontroller'><h3><code>net:WirelessController</code> <span class=kind>class</span></h3><p class=label>Wireless Controller</p><p class=meta>Subclass of: NetworkDevice</p></article>
+</section>
+<section><h2>PhysicalLink</h2>
+<article class=term data-name='crossconnect'><h3><code>net:CrossConnect</code> <span class=kind>class</span></h3><p class=label>Cross-Connect</p><p>Physical patch inside a colo facility, e.g. Equinix cross-connect to a cloud on-ramp.</p><p class=meta>Subclass of: PhysicalLink</p></article>
+</section>
+<section><h2>Router</h2>
+<article class=term data-name='cloudrouter'><h3><code>net:CloudRouter</code> <span class=kind>class</span></h3><p class=label>Cloud Router</p><p>e.g. AWS Transit Gateway attachment router, Azure Virtual Network Gateway, GCP Cloud Router.</p><p class=meta>Subclass of: Router</p></article>
+<article class=term data-name='corerouter'><h3><code>net:CoreRouter</code> <span class=kind>class</span></h3><p class=label>Core Router</p><p class=meta>Subclass of: Router</p></article>
+<article class=term data-name='edgerouter'><h3><code>net:EdgeRouter</code> <span class=kind>class</span></h3><p class=label>Edge / WAN Router</p><p class=meta>Subclass of: Router</p></article>
+</section>
+<section><h2>Site</h2>
+<article class=term data-name='branchoffice'><h3><code>net:BranchOffice</code> <span class=kind>class</span></h3><p class=label>Branch Office</p><p>Generic edge site: office, branch, clinic, or retail store.</p><p class=meta>Subclass of: Site</p></article>
+<article class=term data-name='campus'><h3><code>net:Campus</code> <span class=kind>class</span></h3><p class=label>Campus</p><p>Multi-building site with its own distribution/core network.</p><p class=meta>Subclass of: Site</p></article>
+<article class=term data-name='colocationfacility'><h3><code>net:ColocationFacility</code> <span class=kind>class</span></h3><p class=label>Colocation Facility</p><p>Third-party colo site, e.g. an Equinix IBX data center.</p><p class=meta>Subclass of: Site</p></article>
+<article class=term data-name='datacenter'><h3><code>net:DataCenter</code> <span class=kind>class</span></h3><p class=label>On-Premises Data Center</p><p>Enterprise-owned data center (HQ / primary / DR).</p><p class=meta>Subclass of: Site</p></article>
+<article class=term data-name='distributioncenter'><h3><code>net:DistributionCenter</code> <span class=kind>class</span></h3><p class=label>Distribution Center</p><p>Warehouse / fulfillment center running WMS, scanners, automation.</p><p class=meta>Subclass of: Site</p></article>
+<article class=term data-name='office'><h3><code>net:Office</code> <span class=kind>class</span></h3><p class=label>Office / HQ</p><p class=meta>Subclass of: Site</p></article>
+<article class=term data-name='store'><h3><code>net:Store</code> <span class=kind>class</span></h3><p class=label>Retail Store</p><p>Edge site: POS, back-office, Wi-Fi, cameras, SD-WAN edge.</p><p class=meta>Subclass of: Site</p></article>
+</section>
+<section><h2>Switch</h2>
+<article class=term data-name='accessswitch'><h3><code>net:AccessSwitch</code> <span class=kind>class</span></h3><p class=label>Access Switch</p><p class=meta>Subclass of: Switch</p></article>
+<article class=term data-name='coreswitch'><h3><code>net:CoreSwitch</code> <span class=kind>class</span></h3><p class=label>Core Switch</p><p class=meta>Subclass of: Switch</p></article>
+</section>
+<section><h2>Top-level</h2>
+<article class=term data-name='alert'><h3><code>net:Alert</code> <span class=kind>class</span></h3><p class=label>Alert</p><p>A fired monitoring alert attached to a device, link, or service.</p></article>
+<article class=term data-name='availabilityzone'><h3><code>net:AvailabilityZone</code> <span class=kind>class</span></h3><p class=label>Availability Zone</p></article>
+<article class=term data-name='bgppeer'><h3><code>net:BGPPeer</code> <span class=kind>class</span></h3><p class=label>BGP Peering Session</p><p>A BGP session between two routers (eBGP to ISP/cloud, iBGP inside).</p></article>
+<article class=term data-name='businessapplication'><h3><code>net:BusinessApplication</code> <span class=kind>class</span></h3><p class=label>Business Application</p><p>Software the business runs: POS, WMS, ERP, e-commerce platform.</p></article>
+<article class=term data-name='businessservice'><h3><code>net:BusinessService</code> <span class=kind>class</span></h3><p class=label>Business Service</p><p>A user-facing service composed of applications and network paths, e.g. &#x27;Checkout&#x27; or &#x27;Store POS&#x27;.</p></article>
+<article class=term data-name='businessunit'><h3><code>net:BusinessUnit</code> <span class=kind>class</span></h3><p class=label>Business Unit</p><p>e.g. Stores, E-Commerce, Supply Chain, Corporate IT.</p></article>
+<article class=term data-name='cdn'><h3><code>net:CDN</code> <span class=kind>class</span></h3><p class=label>Content Delivery Network</p></article>
+<article class=term data-name='carrier'><h3><code>net:Carrier</code> <span class=kind>class</span></h3><p class=label>Carrier / ISP</p><p>Internet or MPLS provider (AT&amp;T, Verizon, Lumen, Comcast, Zayo...).</p></article>
+<article class=term data-name='changeevent'><h3><code>net:ChangeEvent</code> <span class=kind>class</span></h3><p class=label>Change Event</p><p>A config change, firmware upgrade, circuit order, or cloud change — the first suspect in most outages.</p></article>
+<article class=term data-name='cloudprovider'><h3><code>net:CloudProvider</code> <span class=kind>class</span></h3><p class=label>Cloud Provider</p><p>AWS, Azure, GCP.</p></article>
+<article class=term data-name='cloudregion'><h3><code>net:CloudRegion</code> <span class=kind>class</span></h3><p class=label>Cloud Region</p><p>e.g. AWS us-east-1, Azure East US.</p></article>
+<article class=term data-name='cloudservice'><h3><code>net:CloudService</code> <span class=kind>class</span></h3><p class=label>Cloud Service</p><p>Managed service endpoint: e.g. RDS, CloudFront, Azure Front Door, Cloud NAT.</p></article>
+<article class=term data-name='dnsserver'><h3><code>net:DNSServer</code> <span class=kind>class</span></h3><p class=label>DNS Server</p></article>
+<article class=term data-name='evidence'><h3><code>net:Evidence</code> <span class=kind>class</span></h3><p class=label>Evidence</p><p>A fact supporting or refuting a hypothesis: a metric, alert, flow record, or change event.</p></article>
+<article class=term data-name='firewallpolicy'><h3><code>net:FirewallPolicy</code> <span class=kind>class</span></h3><p class=label>Firewall Policy</p></article>
+<article class=term data-name='firewallrule'><h3><code>net:FirewallRule</code> <span class=kind>class</span></h3><p class=label>Firewall Rule</p><p>One allow/deny rule: source zone/address, destination, port, action.</p></article>
+<article class=term data-name='flowrecord'><h3><code>net:FlowRecord</code> <span class=kind>class</span></h3><p class=label>Flow Record</p><p>NetFlow / sFlow / VPC Flow Log record: who talked to whom, on what port, how much.</p></article>
+<article class=term data-name='hypothesis'><h3><code>net:Hypothesis</code> <span class=kind>class</span></h3><p class=label>Hypothesis</p><p>An agent&#x27;s candidate explanation for a symptom (e.g. &#x27;BGP flap on Direct Connect&#x27;), linked to supporting evidence and a verification query.</p></article>
+<article class=term data-name='ipaddress'><h3><code>net:IPAddress</code> <span class=kind>class</span></h3><p class=label>IP Address</p></article>
+<article class=term data-name='ipprefix'><h3><code>net:IPPrefix</code> <span class=kind>class</span></h3><p class=label>IP Prefix</p><p>A routable CIDR block, advertised via BGP or static routes.</p></article>
+<article class=term data-name='incident'><h3><code>net:Incident</code> <span class=kind>class</span></h3><p class=label>Incident</p><p>A troubleshooting ticket / outage record.</p></article>
+<article class=term data-name='interface'><h3><code>net:Interface</code> <span class=kind>class</span></h3><p class=label>Network Interface / Port</p><p>Physical or logical interface on a device (incl. sub-interfaces, SVIs, loopbacks, tunnel interfaces).</p></article>
+<article class=term data-name='link'><h3><code>net:Link</code> <span class=kind>class</span></h3><p class=label>Link</p><p>A connection between two interfaces. Subclasses distinguish underlay vs overlay.</p></article>
+<article class=term data-name='logicalnetwork'><h3><code>net:LogicalNetwork</code> <span class=kind>class</span></h3><p class=label>Logical Network</p></article>
+<article class=term data-name='metric'><h3><code>net:Metric</code> <span class=kind>class</span></h3><p class=label>Metric</p><p>Time-series observation: interface utilization, latency, packet loss, BGP flap count.</p></article>
+<article class=term data-name='networkdevice'><h3><code>net:NetworkDevice</code> <span class=kind>class</span></h3><p class=label>Network Device</p></article>
+<article class=term data-name='networkpath'><h3><code>net:NetworkPath</code> <span class=kind>class</span></h3><p class=label>Network Path</p><p>The actual sequence of devices and links a service dependency&#x27;s traffic traverses, derived from routing tables, flow records, and traceroute. A path is a first-class node so agents can attach health, latency, and change history to it.</p></article>
+<article class=term data-name='organization'><h3><code>net:Organization</code> <span class=kind>class</span></h3><p class=label>Organization</p><p>The enterprise that owns the network.</p></article>
+<article class=term data-name='region'><h3><code>net:Region</code> <span class=kind>class</span></h3><p class=label>Geographic Region</p><p>e.g. US-East, US-Central. Groups sites for blast-radius analysis.</p></article>
+<article class=term data-name='remediationaction'><h3><code>net:RemediationAction</code> <span class=kind>class</span></h3><p class=label>Remediation Action</p><p>A fix the agent can propose or execute: fail over a circuit, roll back a change, open a ticket.</p></article>
+<article class=term data-name='rootcause'><h3><code>net:RootCause</code> <span class=kind>class</span></h3><p class=label>Root Cause</p><p>The confirmed underlying cause of an incident, linked to the failing element and the fix.</p></article>
+<article class=term data-name='securityzone'><h3><code>net:SecurityZone</code> <span class=kind>class</span></h3><p class=label>Security Zone</p><p>Trust zone: e.g. PCI-CDE, store-LAN, DMZ, cloud-prod, guest.</p></article>
+<article class=term data-name='server'><h3><code>net:Server</code> <span class=kind>class</span></h3><p class=label>Server</p><p>Physical or virtual compute host.</p></article>
+<article class=term data-name='servicedependency'><h3><code>net:ServiceDependency</code> <span class=kind>class</span></h3><p class=label>Service Dependency</p><p>A directed dependency between two services (checkout calls payment), reified as a node so it can carry its own network path, latency/error budgets, and history.</p></article>
+<article class=term data-name='serviceendpoint'><h3><code>net:ServiceEndpoint</code> <span class=kind>class</span></h3><p class=label>Service Endpoint</p><p>A network-reachable endpoint of a service (host:port, URL, queue). The hinge between the service graph and the network graph: an agent starts at the failing service, follows its endpoint, and lands on the network path.</p></article>
+<article class=term data-name='site'><h3><code>net:Site</code> <span class=kind>class</span></h3><p class=label>Site</p><p>Any physical location with network presence.</p></article>
+<article class=term data-name='transitgateway'><h3><code>net:TransitGateway</code> <span class=kind>class</span></h3><p class=label>Transit Gateway / Hub</p><p>AWS Transit Gateway, Azure Virtual WAN hub, GCP Network Connectivity Center hub.</p></article>
+<article class=term data-name='troubleshootingsession'><h3><code>net:TroubleshootingSession</code> <span class=kind>class</span></h3><p class=label>Troubleshooting Session</p><p>One agent investigation: symptom, hypotheses tried, evidence gathered, root cause found. Sessions accumulate into organizational memory — the next agent starts from the last answer.</p></article>
+<article class=term data-name='vpc'><h3><code>net:VPC</code> <span class=kind>class</span></h3><p class=label>VPC / Virtual Network</p><p>AWS VPC, Azure VNet, GCP VPC.</p></article>
+<article class=term data-name='vendor'><h3><code>net:Vendor</code> <span class=kind>class</span></h3><p class=label>Vendor</p><p>Equipment or service vendor (Cisco, Palo Alto, Arista, Equinix, AWS...).</p></article>
+</section>
+
+<h2>Object properties (45)</h2>
+<table><tr><th>Property</th><th>Label</th><th>Domain</th><th>Range</th></tr>
+<tr><td><code>net:advertises</code></td><td>advertises prefix</td><td>Router</td><td>IPPrefix</td></tr>
+<tr><td><code>net:appliesTo</code></td><td>applies to</td><td>FirewallPolicy</td><td>Firewall</td></tr>
+<tr><td><code>net:assignedTo</code></td><td>assigned to</td><td>IPAddress</td><td>Interface</td></tr>
+<tr><td><code>net:carriesTrafficFor</code></td><td>carries traffic for</td><td>NetworkPath</td><td>ServiceDependency</td></tr>
+<tr><td><code>net:causedBy</code></td><td>caused by</td><td>Incident</td><td>ChangeEvent</td></tr>
+<tr><td><code>net:connectsTo</code></td><td>connects to</td><td>Interface</td><td>Interface</td></tr>
+<tr><td><code>net:consistsOf</code></td><td>consists of</td><td>NetworkPath</td><td></td></tr>
+<tr><td><code>net:contains</code></td><td>contains</td><td>Site</td><td>NetworkDevice</td></tr>
+<tr><td><code>net:dependsOn</code></td><td>depends on</td><td></td><td></td></tr>
+<tr><td><code>net:downstreamOf</code></td><td>downstream of</td><td></td><td></td></tr>
+<tr><td><code>net:endpointHostedOn</code></td><td>endpoint hosted on</td><td>ServiceEndpoint</td><td>Server</td></tr>
+<tr><td><code>net:enforcedBy</code></td><td>enforced by</td><td>FirewallRule</td><td>FirewallPolicy</td></tr>
+<tr><td><code>net:exposesEndpoint</code></td><td>exposes endpoint</td><td>BusinessApplication</td><td>ServiceEndpoint</td></tr>
+<tr><td><code>net:fromService</code></td><td>from service</td><td>ServiceDependency</td><td>BusinessApplication</td></tr>
+<tr><td><code>net:generates</code></td><td>generates</td><td></td><td></td></tr>
+<tr><td><code>net:hasBGPSession</code></td><td>has BGP session</td><td>Router</td><td>BGPPeer</td></tr>
+<tr><td><code>net:hasHypothesis</code></td><td>has hypothesis</td><td>TroubleshootingSession</td><td>Hypothesis</td></tr>
+<tr><td><code>net:hasIPAddress</code></td><td>has IP address</td><td>Interface</td><td>IPAddress</td></tr>
+<tr><td><code>net:hasInterface</code></td><td>has interface</td><td>NetworkDevice</td><td>Interface</td></tr>
+<tr><td><code>net:hasNetworkPath</code></td><td>has network path</td><td>ServiceDependency</td><td>NetworkPath</td></tr>
+<tr><td><code>net:hosts</code></td><td>hosts</td><td>Server</td><td>BusinessApplication</td></tr>
+<tr><td><code>net:identifiesRootCause</code></td><td>identifies root cause</td><td>Hypothesis</td><td>RootCause</td></tr>
+<tr><td><code>net:impactedBy</code></td><td>impacted by</td><td>BusinessService</td><td>Incident</td></tr>
+<tr><td><code>net:inZone</code></td><td>in security zone</td><td>LogicalNetwork</td><td>SecurityZone</td></tr>
+<tr><td><code>net:interconnects</code></td><td>interconnects</td><td></td><td></td></tr>
+<tr><td><code>net:investigates</code></td><td>investigates</td><td>TroubleshootingSession</td><td></td></tr>
+<tr><td><code>net:locatedAt</code></td><td>located at</td><td>NetworkDevice</td><td>Site</td></tr>
+<tr><td><code>net:managedBy</code></td><td>managed by</td><td></td><td></td></tr>
+<tr><td><code>net:memberOf</code></td><td>member of</td><td></td><td></td></tr>
+<tr><td><code>net:monitors</code></td><td>monitors</td><td></td><td></td></tr>
+<tr><td><code>net:partOf</code></td><td>part of</td><td></td><td></td></tr>
+<tr><td><code>net:peersWith</code></td><td>BGP peers with</td><td>Router</td><td>Router</td></tr>
+<tr><td><code>net:protectedBy</code></td><td>protected by</td><td>LogicalNetwork</td><td>Firewall</td></tr>
+<tr><td><code>net:providesConnectivityTo</code></td><td>provides connectivity to</td><td>Carrier</td><td>Site</td></tr>
+<tr><td><code>net:refutedBy</code></td><td>refuted by</td><td>Hypothesis</td><td>Evidence</td></tr>
+<tr><td><code>net:resolvedBy</code></td><td>resolved by</td><td>Incident</td><td>RemediationAction</td></tr>
+<tr><td><code>net:routesVia</code></td><td>routes via</td><td></td><td></td></tr>
+<tr><td><code>net:runsOn</code></td><td>runs on</td><td>BusinessApplication</td><td>Server</td></tr>
+<tr><td><code>net:serves</code></td><td>serves</td><td>BusinessService</td><td>Site</td></tr>
+<tr><td><code>net:supportedBy</code></td><td>supported by</td><td>Hypothesis</td><td>Evidence</td></tr>
+<tr><td><code>net:terminatesAt</code></td><td>terminates at</td><td>Link</td><td>Interface</td></tr>
+<tr><td><code>net:toService</code></td><td>to service</td><td>ServiceDependency</td><td>BusinessApplication</td></tr>
+<tr><td><code>net:traverses</code></td><td>traverses</td><td></td><td></td></tr>
+<tr><td><code>net:upstreamOf</code></td><td>upstream of</td><td></td><td></td></tr>
+<tr><td><code>net:usesCircuit</code></td><td>uses circuit</td><td>Site</td><td>Link</td></tr></table>
+<h2>Datatype properties (19)</h2>
+<table><tr><th>Property</th><th>Label</th><th>Domain</th><th>Range</th></tr>
+<tr><td><code>net:asn</code></td><td>asn</td><td>Router</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
+<tr><td><code>net:bandwidthMbps</code></td><td>bandwidthMbps</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
+<tr><td><code>net:cidr</code></td><td>cidr</td><td>Subnet</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:circuitId</code></td><td>circuitId</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:confidence</code></td><td>confidence</td><td></td><td>http://www.w3.org/2001/XMLSchema#decimal</td></tr>
+<tr><td><code>net:discoverySource</code></td><td>discoverySource</td><td></td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:firmwareVersion</code></td><td>firmwareVersion</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:hostname</code></td><td>hostname</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:ipAddressValue</code></td><td>ipAddressValue</td><td>IPAddress</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:lastSeen</code></td><td>lastSeen</td><td></td><td>http://www.w3.org/2001/XMLSchema#dateTime</td></tr>
+<tr><td><code>net:latencyMs</code></td><td>latencyMs</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#decimal</td></tr>
+<tr><td><code>net:model</code></td><td>model</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:mtu</code></td><td>mtu</td><td>Interface</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
+<tr><td><code>net:serialNumber</code></td><td>serialNumber</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:slaTier</code></td><td>slaTier</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:status</code></td><td>status</td><td></td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:storeNumber</code></td><td>storeNumber</td><td>Store</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:vendorName</code></td><td>vendorName</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:verificationQuery</code></td><td>verificationQuery</td><td>Hypothesis</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr></table>
+<hr><p><small>Generated by <code>scripts/gen_docs.py</code> from
+<code>ontology.ttl</code>. Namespace:
+<code>https://example.org/ontology/network#</code> (a persistent
+<code>w3id.org/agent-net-kg</code> namespace is being registered).</small></p>
+</body></html>
