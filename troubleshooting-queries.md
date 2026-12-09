@@ -57,7 +57,7 @@ SELECT ?path ?element ?status WHERE {
 ```sparql
 PREFIX net: <https://example.org/ontology/network#>
 SELECT ?site (COUNT(?circuit) AS ?circuits) WHERE {
-  ?site a net:BranchOffice ; net:usesCircuit ?circuit .
+  ?site a net:Site ; net:usesCircuit ?circuit .
 } GROUP BY ?site HAVING (COUNT(?circuit) = 1)
 ```
 ## Also: devices with exactly one upstream dependency

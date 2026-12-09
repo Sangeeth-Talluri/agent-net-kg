@@ -1,0 +1,6 @@
+PREFIX net: <https://example.org/ontology/network#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?thing ?lastSeen WHERE {
+  ?thing net:lastSeen ?lastSeen .
+  FILTER (?lastSeen < "2026-12-02T09:00:00Z"^^xsd:dateTime)
+}

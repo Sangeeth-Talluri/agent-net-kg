@@ -1,0 +1,8 @@
+PREFIX net: <https://example.org/ontology/network#>
+PREFIX ex:  <https://example.org/instances/>
+SELECT ?hypothesis ?evidence ?rootCause ?fix WHERE {
+  ex:session-01 net:hasHypothesis ?hypothesis .
+  ?hypothesis net:supportedBy ?evidence ;
+              net:identifiesRootCause ?rootCause .
+  ex:incident-2026-1209-01 net:resolvedBy ?fix .
+}

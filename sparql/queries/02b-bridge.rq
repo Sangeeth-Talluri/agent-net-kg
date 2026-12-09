@@ -1,0 +1,7 @@
+PREFIX net: <https://example.org/ontology/network#>
+PREFIX ex:  <https://example.org/instances/>
+SELECT ?path ?element ?status WHERE {
+  ex:dep-checkout-payment net:hasNetworkPath ?path .
+  ?path net:consistsOf ?element .
+  OPTIONAL { ?element net:status ?status }
+}

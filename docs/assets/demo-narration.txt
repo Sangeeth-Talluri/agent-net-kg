@@ -1,0 +1,7 @@
+AI troubleshooting agents are great at one thing: following the service graph. Checkout calls payment, payment calls the database, and when something breaks, the agent walks the chain and finds the fault. Until the fault is in the network. Then the agent stops, and someone pages a network engineer at two in the morning.
+
+agent-net-kg fixes that by putting the network layer into the same knowledge graph the agents already use. It pulls topology from the systems you already run — NetBox, Meraki, AWS, Azure, Equinix — and loads it into a graph database with one command. Then the same agent can cross the bridge: from a failing service dependency to the network path that carries it, check every hop, and recommend a fix.
+
+And it's not just a demo. The same graph answers the questions you'd ask a network engineer: what breaks if this link dies? Which sites have only one WAN circuit? Which BGP peers are flapping? Every query is scored against ground truth in a benchmark, so you can see the answers are right, not just plausible.
+
+And if your assistant speaks MCP, the graph is a set of tools it can call directly — blast radius, bridge path, BGP flaps — no copy-pasting from a README. It's open source, MIT licensed, and the quickstart is in the README. Give your agents the network layer.

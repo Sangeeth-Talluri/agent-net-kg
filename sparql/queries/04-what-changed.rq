@@ -1,0 +1,8 @@
+PREFIX net: <https://example.org/ontology/network#>
+PREFIX ex:  <https://example.org/instances/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?change ?when WHERE {
+  ex:incident-2026-1209-01 net:causedBy ?change .
+  ?change net:lastSeen ?when .
+  FILTER (?when > "2026-12-08T09:00:00Z"^^xsd:dateTime)
+}

@@ -1,0 +1,8 @@
+PREFIX net: <https://example.org/ontology/network#>
+PREFIX ex:  <https://example.org/instances/>
+SELECT ?rule ?action WHERE {
+  ex:subnet-branch net:protectedBy ?fw .
+  ?rule net:enforcedBy ?policy .
+  ?policy net:enforcedBy ?fw .
+  OPTIONAL { ?rule net:status ?action }
+}

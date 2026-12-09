@@ -39,6 +39,20 @@ services:
     volumes:
       - neo4j-data:/data
 
+  # SPARQL playground: `docker compose --profile sparql up -d fuseki`,
+  # then `python scripts/load_sparql.py`. Browse at localhost:3030.
+  fuseki:
+    profiles: ["sparql"]
+    image: apache/jena-fuseki:5.2.0
+    container_name: agent-net-kg-fuseki
+    environment:
+      ADMIN_PASSWORD: agent-net-kg
+    ports:
+      - "3030:3030"
+    volumes:
+      - fuseki-data:/fuseki
+
 volumes:
   falkordb-data:
   neo4j-data:
+  fuseki-data:

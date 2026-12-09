@@ -1,0 +1,7 @@
+PREFIX net: <https://example.org/ontology/network#>
+PREFIX ex:  <https://example.org/instances/>
+SELECT ?site WHERE {
+  ex:ispA net:providesConnectivityTo ?site .
+  ?site net:usesCircuit ?c .
+  ?c net:status "down" .
+}

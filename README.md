@@ -63,6 +63,11 @@ Recommended: Fail over from link:dx-ash-10g to healthy interconnect link:er-ash-
 
 ![Demo: the four commands, and the agent finding the root cause](docs/assets/demo.gif)
 
+Prefer a narrated version? The [demo video](docs/assets/demo.mp4)
+(91 seconds) walks through the same four commands with voiceover —
+the terminal recording looped under the narration, script in
+[`docs/assets/demo-narration.txt`](docs/assets/demo-narration.txt).
+
 No Docker? The same demo runs with zero infrastructure — the memory
 backend answers the pipeline's own queries in-process:
 
@@ -101,6 +106,8 @@ and a `lastSeen` timestamp.
 | `snmp_lldp` | LLDP neighbors via SNMP | `KG_SNMP_HOSTS`, `SNMP_COMMUNITY`, `snmpwalk` |
 | `servicenow` | CMDB (`cmdb_ci`) | `SERVICENOW_INSTANCE`, user, password |
 | `bgp` | BGP sessions from a JSON file | `KG_BGP_FILE` |
+| `netbox` | NetBox source of truth: sites, devices, circuits, prefixes | `NETBOX_URL`, `NETBOX_TOKEN` (read-only) |
+| `campus` | Built-in second dataset: a small campus with a known SPOF | Nothing — always works |
 
 Enable them with `KG_CONNECTORS=demo,meraki,aws,equinix`. Each connector is
 independent — start with one, add the rest as you go.
@@ -146,34 +153,68 @@ python -m kg_builder.cli query --type spof
 All 10 queries (SPARQL + Cypher) are in
 [`troubleshooting-queries.md`](troubleshooting-queries.md).
 
+## SPARQL playground
+
+Prefer SPARQL over Cypher? Run the same queries against a Fuseki
+endpoint, with a YASGUI page that has all 12 queries preloaded:
+
+```bash
+docker compose --profile sparql up -d fuseki
+python scripts/load_sparql.py
+```
+
+Then open http://localhost:3030, or the
+[YASGUI page](https://sangeeth-talluri.github.io/agent-net-kg/sparql.html).
+See [`sparql/README.md`](sparql/README.md) for curl examples.
+
+## MCP server — the graph as tools
+
+Give your AI assistant the graph directly. The MCP server exposes the
+queries as tools (`blast_radius`, `bridge_path`, `bgp_flaps`, `spof`,
+`what_changed`, `troubleshoot`) over stdio:
+
+```bash
+pip install -e ".[mcp]"
+KG_BACKEND=memory KG_CONNECTORS=demo kg-mcp
+```
+
+Add it to your MCP client config as a stdio server running `kg-mcp`
+with `KG_BACKEND`/`KG_CONNECTORS` set. For a live graph, point it at
+FalkorDB or Neo4j and your real connectors instead of `demo`.
+
 ## What's inside
 
 | Path | What it is |
 |---|---|
-| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (533 triples) |
+| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (537 triples) |
 | [`agent-net-kg.context.jsonld`](agent-net-kg.context.jsonld) | JSON-LD context generated from the ontology — the same facts as JSON |
 | [`shapes/agent-net-kg.shacl.ttl`](shapes/agent-net-kg.shacl.ttl) | SHACL shapes: required properties and valid values, enforced in CI |
-| [`kg_builder/`](kg_builder/) | Config, stores (FalkorDB/Neo4j/memory), loader, queries, discovery, RDF export |
-| [`kg_builder/connectors/`](kg_builder/connectors/) | One connector per source system |
+| [`kg_builder/`](kg_builder/) | Config, stores (FalkorDB/Neo4j/memory), loader, queries, discovery, RDF export, MCP server |
+| [`kg_builder/connectors/`](kg_builder/connectors/) | One connector per source system — now including NetBox |
 | [`agent/`](agent/) | Rule-based troubleshooting agent + optional Replicate LLM |
 | [`sample-instances.ttl`](sample-instances.ttl) | The demo enterprise as RDF (same data the demo connector builds) |
+| [`sample-instances-campus.ttl`](sample-instances-campus.ttl) | Second dataset: a small campus with a ground-truth single point of failure |
+| [`sparql/`](sparql/) | SPARQL playground: the 12 queries as `.rq` files + Fuseki setup |
+| [`BENCHMARKS.md`](BENCHMARKS.md) | Scored benchmark — the 10 queries against ground truth (11/11) |
 | [`tests/`](tests/) | pytest suite — runs against the real memory backend, no database |
 | [`docs/guide.md`](docs/guide.md) | Full guide: discovery sources, confidence scoring, agent playbooks |
 | [`docs/comparison.md`](docs/comparison.md) | How this project relates to NetBox, Nautobot, Infrahub, Batfish, Suzieq |
-| [`docs/site/`](docs/site/) | Generated ontology documentation |
+| [`docs/site/`](docs/site/) | Generated ontology documentation + SPARQL playground page |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
 
 ## Project structure
 
 ```
 agent-net-kg/
-├── docker-compose.yml        # FalkorDB (default) + Neo4j profile
-├── pyproject.toml            # pip install -e ".[falkor|neo4j|aws|azure|llm]"
+├── docker-compose.yml        # FalkorDB (default) + Neo4j + Fuseki profiles
+├── pyproject.toml            # pip install -e ".[falkor|neo4j|aws|azure|llm|mcp]"
 ├── ontology.ttl              # the ontology
-├── kg_builder/               # config, store, loader, queries, discovery
-│   └── connectors/           # demo, meraki, dna_center, aws, azure,
-│                             # equinix, snmp_lldp, servicenow, bgp
+├── kg_builder/               # config, store, loader, queries, discovery, MCP
+│   └── connectors/           # demo, campus, netbox, meraki, dna_center,
+│                             # aws, azure, equinix, snmp_lldp, servicenow, bgp
 ├── agent/                    # troubleshoot.py (rule-based) + llm.py (Replicate)
+├── sparql/                   # playground: 12 .rq queries + Fuseki setup
+├── scripts/                  # benchmark, SPARQL page + docs generators
 ├── tests/                    # pytest, no DB needed
 └── docs/                     # guide, launch kit, logo, banner
 ```
@@ -226,10 +267,12 @@ ontology itself, so the Turtle and the JSON can never drift apart.
 
 ## Roadmap
 
-- **v0.1.0 (now):** release, SHACL validation, demo GIF, comparison page,
+- **v0.1.0:** release, SHACL validation, demo GIF, comparison page,
   Discussions + good first issues.
-- **Next:** NetBox connector, MCP server, SPARQL playground, second
-  dataset, scored benchmark from the 10 queries.
+- **v0.2.0 (now):** NetBox connector, MCP server, SPARQL playground,
+  campus dataset, scored benchmark (11/11).
+- **Next:** 2-minute demo video, llm-on-a-stick benchmark entry, second
+  real-world dataset from a contributor.
 - **Later:** Batfish verification of proposed fixes, Suzieq/Kentik
   evidence import, Infrahub mapping, LinkML single source of truth.
 

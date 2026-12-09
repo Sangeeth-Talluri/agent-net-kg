@@ -199,9 +199,9 @@ fills it — and the part that makes this a working project rather than a
 set of documents.
 
 ```
-  Meraki / DNA Center / SNMP-LLDP     ─┐
-  AWS / Azure / Equinix Fabric         ├─▶  connectors/  ─▶  discovery  ─▶  loader (MERGE)
-  ServiceNow CMDB / BGP file          ─┘                         │
+  NetBox / Meraki / DNA Center / SNMP-LLDP ─┐
+  AWS / Azure / Equinix Fabric              ├─▶  connectors/  ─▶  discovery  ─▶  loader (MERGE)
+  ServiceNow CMDB / BGP file               ─┘                         │
                                                                 ▼
                                               FalkorDB  or  Neo4j  (Cypher)
                                                                 │
@@ -209,6 +209,63 @@ set of documents.
                                      queries.py ─▶ agent/troubleshoot.py
                                                       (+ optional Replicate LLM)
 ```
+
+**Connectors** (`kg_builder/connectors/`) each know one system: the
+Meraki Dashboard API, DNA Center Intent API, AWS and Azure SDKs, the
+Equinix Fabric API, SNMP LLDP walks, the ServiceNow CMDB Table API,
+a BGP session file — and, since v0.2.0, **NetBox**.
+
+### NetBox: the intended state
+
+NetBox is the first connector to read from because it is where the
+network *should* look: sites, devices, circuits, and prefixes, authored
+by humans. It is read-only — the connector only GETs — and it tags
+every node with `discoverySource "NetBox API"`, `confidence 0.9`, and
+`lastSeen`, so the graph can show drift: what NetBox says should exist
+versus what live connectors (Meraki, SNMP LLDP, AWS) actually see.
+
+```bash
+export NETBOX_URL=https://netbox.example.com
+export NETBOX_TOKEN=<read-only token>
+KG_CONNECTORS=netbox python -m kg_builder.cli load
+```
+
+`NETBOX_SITE` limits discovery to one site slug. Devices are labeled
+by their NetBox role (router, switch, firewall, ...); circuits become
+`Link` nodes with their provider as a `Carrier` that
+`providesConnectivityTo` the site; circuit terminations wire up
+`usesCircuit` and `terminatesAt`.
+
+### MCP server: the graph as tools
+
+`kg_builder/mcp_server.py` exposes the queries as MCP tools, so an AI
+assistant can ask the graph instead of reading the docs:
+
+```bash
+pip install -e ".[mcp]"
+KG_BACKEND=memory KG_CONNECTORS=demo kg-mcp
+```
+
+Tools: `blast_radius`, `bridge_path`, `bgp_flaps`, `spof`,
+`what_changed`, `troubleshoot`. The server loads discovery at startup
+for the memory backend and queries the live graph for FalkorDB/Neo4j.
+
+### SPARQL playground
+
+Prefer RDF tooling? `docker compose --profile sparql up -d fuseki`
+starts Apache Jena Fuseki, `python scripts/load_sparql.py` loads the
+exported topology, and the 12 queries in `sparql/queries/` run against
+it — from the Fuseki UI, the YASGUI page at
+`docs/site/sparql.html`, or curl. See `sparql/README.md`.
+
+### Second dataset and benchmark
+
+The campus dataset (`sample-instances-campus.ttl`, connector `campus`)
+is a small campus with a ground-truth single point of failure: one WAN
+circuit, one ISP. The SPOF query returns it; Acme returns none. The
+scored benchmark (`scripts/run_benchmark.py`, `BENCHMARKS.md`) runs the
+10 queries against ground truth on both datasets — 11/11 exact in
+v0.2.0.
 
 **Connectors** (`kg_builder/connectors/`) each know one system: the
 Meraki Dashboard API, DNA Center Intent API, AWS and Azure SDKs, the

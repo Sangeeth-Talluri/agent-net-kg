@@ -1,0 +1,6 @@
+PREFIX net: <https://example.org/ontology/network#>
+PREFIX ex:  <https://example.org/instances/>
+SELECT ?hop WHERE {
+  ex:checkout-api net:dependsOn+ ?hop .
+  ex:payment-api net:dependsOn* ?hop .
+}

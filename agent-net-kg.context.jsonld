@@ -160,6 +160,7 @@
     },
     "model": "net:model",
     "mtu": "net:mtu",
+    "name": "net:name",
     "serialNumber": "net:serialNumber",
     "slaTier": "net:slaTier",
     "status": "net:status",

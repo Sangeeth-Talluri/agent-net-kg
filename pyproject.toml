@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-net-kg"
-version = "0.1.0"
+version = "0.2.0"
 description = "Network topology ontology + working knowledge-graph pipeline for agent-driven troubleshooting"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -20,12 +20,14 @@ neo4j = ["neo4j>=5.0"]
 aws = ["boto3>=1.28"]
 azure = ["azure-identity>=1.13", "azure-mgmt-network>=25.0"]
 llm = ["replicate>=0.30"]
-all = ["agent-net-kg[falkor,neo4j,aws,azure,llm]"]
+mcp = ["mcp>=2.0"]
+all = ["agent-net-kg[falkor,neo4j,aws,azure,llm,mcp]"]
 dev = ["pytest>=8.0", "ruff>=0.4", "rdflib>=7.0", "pyshacl>=0.25", "pillow>=10.0"]
 
 [project.scripts]
 kg-load = "kg_builder.cli:main"
 kg-troubleshoot = "agent.troubleshoot:main"
+kg-mcp = "kg_builder.mcp_server:main"
 
 [tool.setuptools.packages.find]
 include = ["kg_builder*", "agent*"]

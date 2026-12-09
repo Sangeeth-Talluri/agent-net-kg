@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-net-kg — SPARQL playground</title>
+<link href="https://unpkg.com/@triply/yasgui@4/build/yasgui.min.css" rel="stylesheet">
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;max-width:1100px;margin:0 auto;
+padding:2rem 1rem;color:#1f2328}
+select{padding:.5rem;font-size:1rem;margin:.5rem 0}
+a{color:#0969da}
+</style></head><body>
+<h1>SPARQL playground</h1>
+<p>Run the project's queries against a local Fuseki endpoint. First start it
+and load the demo graph:</p>
+<pre><code>docker compose --profile sparql up -d fuseki
+python scripts/load_sparql.py</code></pre>
+<p>Endpoint: <code>http://localhost:3030/agent-net-kg/sparql</code> ·
+<a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/sparql/README.md">playground docs</a> ·
+<a href="index.html">ontology docs</a></p>
+<label>Query:
+<select id="query-picker" onchange="loadQuery(this.value)">
+      <option value="01-blast-radius">Blast radius — what breaks if this link dies?</option>
+      <option value="02-path-trace">Path trace — how does checkout reach payment?</option>
+      <option value="02b-bridge">The bridge — which network path carries checkout → payment?</option>
+      <option value="03-spof-sites">Single points of failure — sites with one WAN circuit</option>
+      <option value="03b-spof-devices">Single points of failure — devices with one upstream</option>
+      <option value="04-what-changed">What changed? — changes on the incident's path</option>
+      <option value="05-firewall-block">Firewall block check — is a rule blocking checkout?</option>
+      <option value="06-bgp-flap">BGP flap — which peers are flapping?</option>
+      <option value="07-carrier-blast-radius">Carrier blast radius — every branch on ISP-A</option>
+      <option value="08-mtu-mismatch">MTU mismatch — silent drops along the path</option>
+      <option value="09-stale-topology">Stale topology — what haven't we seen lately?</option>
+      <option value="10-agent-session">Agent session — what did the agent conclude?</option>
+</select></label>
+<div id="yasgui"></div>
+<script src="https://unpkg.com/@triply/yasgui@4/build/yasgui.min.js"></script>
+<script>
+const QUERIES = {
+  "01-blast-radius": "PREFIX net: <https://example.org/ontology/network#>\nPREFIX ex:  <https://example.org/instances/>\nSELECT ?service ?thing WHERE {\n  ?thing net:dependsOn+ ex:dx-ash-10g .\n  ?service a net:BusinessService ; net:dependsOn+ ?thing .\n}\n",
+  "02-path-trace": "PREFIX net: <https://example.org/ontology/network#>\nPREFIX ex:  <https://example.org/instances/>\nSELECT ?hop WHERE {\n  ex:checkout-api net:dependsOn+ ?hop .\n  ex:payment-api net:dependsOn* ?hop .\n}\n",
+  "02b-bridge": "PREFIX net: <https://example.org/ontology/network#>\nPREFIX ex:  <https://example.org/instances/>\nSELECT ?path ?element ?status WHERE {\n  ex:dep-checkout-payment net:hasNetworkPath ?path .\n  ?path net:consistsOf ?element .\n  OPTIONAL { ?element net:status ?status }\n}\n",
+  "03-spof-sites": "PREFIX net: <https://example.org/ontology/network#>\nSELECT ?site (COUNT(?circuit) AS ?circuits) WHERE {\n  ?site a net:Site ; net:usesCircuit ?circuit .\n} GROUP BY ?site HAVING (COUNT(?circuit) = 1)\n",
+  "03b-spof-devices": "PREFIX net: <https://example.org/ontology/network#>\nSELECT ?device WHERE {\n  ?device a net:NetworkDevice ; net:dependsOn ?up .\n  FILTER NOT EXISTS { ?device net:dependsOn ?up2 . FILTER (?up2 != ?up) }\n}\n",
+  "04-what-changed": "PREFIX net: <https://example.org/ontology/network#>\nPREFIX ex:  <https://example.org/instances/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nSELECT ?change ?when WHERE {\n  ex:incident-2026-1209-01 net:causedBy ?change .\n  ?change net:lastSeen ?when .\n  FILTER (?when > \"2026-12-08T09:00:00Z\"^^xsd:dateTime)\n}\n",
+  "05-firewall-block": "PREFIX net: <https://example.org/ontology/network#>\nPREFIX ex:  <https://example.org/instances/>\nSELECT ?rule ?action WHERE {\n  ex:subnet-branch net:protectedBy ?fw .\n  ?rule net:enforcedBy ?policy .\n  ?policy net:enforcedBy ?fw .\n  OPTIONAL { ?rule net:status ?action }\n}\n",
+  "06-bgp-flap": "PREFIX net: <https://example.org/ontology/network#>\nSELECT ?peer ?router ?prefix WHERE {\n  ?peer a net:BGPPeer ; net:status \"flapping\" .\n  ?router net:hasBGPSession ?peer ; net:advertises ?prefix .\n}\n",
+  "07-carrier-blast-radius": "PREFIX net: <https://example.org/ontology/network#>\nPREFIX ex:  <https://example.org/instances/>\nSELECT ?site WHERE {\n  ex:ispA net:providesConnectivityTo ?site .\n  ?site net:usesCircuit ?c .\n  ?c net:status \"down\" .\n}\n",
+  "08-mtu-mismatch": "PREFIX net: <https://example.org/ontology/network#>\nPREFIX ex:  <https://example.org/instances/>\nSELECT ?iface ?mtu WHERE {\n  ex:checkout-api net:dependsOn+ ?dev .\n  ?dev net:hasInterface ?iface .\n  ?iface net:mtu ?mtu .\n} GROUP BY ?iface ?mtu\n",
+  "09-stale-topology": "PREFIX net: <https://example.org/ontology/network#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nSELECT ?thing ?lastSeen WHERE {\n  ?thing net:lastSeen ?lastSeen .\n  FILTER (?lastSeen < \"2026-12-02T09:00:00Z\"^^xsd:dateTime)\n}\n",
+  "10-agent-session": "PREFIX net: <https://example.org/ontology/network#>\nPREFIX ex:  <https://example.org/instances/>\nSELECT ?hypothesis ?evidence ?rootCause ?fix WHERE {\n  ex:session-01 net:hasHypothesis ?hypothesis .\n  ?hypothesis net:supportedBy ?evidence ;\n              net:identifiesRootCause ?rootCause .\n  ex:incident-2026-1209-01 net:resolvedBy ?fix .\n}\n"
+};
+const yasgui = new Yasgui(document.getElementById("yasgui"), {
+  requestConfig: { endpoint: "http://localhost:3030/agent-net-kg/sparql" },
+});
+function loadQuery(name) {
+  yasgui.getTab().yasqe.setValue(QUERIES[name]);
+}
+loadQuery("02b-bridge");
+</script>
+</body></html>

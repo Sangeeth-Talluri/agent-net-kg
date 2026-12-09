@@ -43,6 +43,9 @@ class Config:
     servicenow_instance: str = ""
     servicenow_username: str = ""
     servicenow_password: str = ""
+    netbox_url: str = ""
+    netbox_token: str = ""
+    netbox_site: str = ""
     snmp_community: str = "public"
     snmp_hosts: list[str] = field(default_factory=list)
     bgp_file: str = ""
@@ -81,6 +84,9 @@ class Config:
             servicenow_instance=os.environ.get("SERVICENOW_INSTANCE", ""),
             servicenow_username=os.environ.get("SERVICENOW_USERNAME", ""),
             servicenow_password=os.environ.get("SERVICENOW_PASSWORD", ""),
+            netbox_url=os.environ.get("NETBOX_URL", ""),
+            netbox_token=os.environ.get("NETBOX_TOKEN", ""),
+            netbox_site=os.environ.get("NETBOX_SITE", ""),
             snmp_community=os.environ.get("SNMP_COMMUNITY", "public"),
             snmp_hosts=[
                 h.strip()

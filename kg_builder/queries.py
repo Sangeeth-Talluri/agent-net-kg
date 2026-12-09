@@ -126,11 +126,12 @@ def mtu_mismatch(store: GraphStore, service_id: str) -> list[dict]:
     )
 
 
-def stale_nodes(store: GraphStore, days: int = 7) -> list[dict]:
+def stale_nodes(store: GraphStore, days: int = 7, now: datetime | None = None) -> list[dict]:
     """Nodes whose ``lastSeen`` is older than ``days`` — decommissioned
     devices, dead discovery feeds, or links that no longer exist.
-    Filtered in Python: the two backends handle dates differently."""
-    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    Filtered in Python: the two backends handle dates differently.
+    ``now`` is injectable so benchmarks and tests can pin the clock."""
+    cutoff = (now or datetime.now(timezone.utc)) - timedelta(days=days)
     rows = store.run(
         "MATCH (n) WHERE n.lastSeen IS NOT NULL "
         "RETURN n.id AS id, n.lastSeen AS lastSeen",

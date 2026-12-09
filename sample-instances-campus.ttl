@@ -1,0 +1,83 @@
+@prefix net: <https://example.org/ontology/network#> .
+@prefix ex:  <https://example.org/instances/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Campus dataset: a second dataset, deliberately different from Acme.
+# A small campus with a ground-truth single point of failure: one WAN
+# circuit, one ISP. If campus-circuit dies, the whole campus is offline.
+#
+# Ground truth:
+# - the SPOF queries (03-spof-sites.rq, `spof`) return NorthCampus
+#   with exactly 1 circuit; Acme returns none.
+# - blast radius of campus-circuit is the whole campus, including the
+#   CampusWifi service.
+#
+# Validated by the same SHACL shapes as the Acme dataset, and mirrored
+# by the `campus` connector (kg_builder/connectors/campus.py).
+
+ex:NorthCampus a net:Campus, net:Site .
+
+ex:campus-isp a net:Carrier ;
+    net:name "Campus ISP" ;
+    net:providesConnectivityTo ex:NorthCampus .
+
+ex:campus-circuit a net:InternetCircuit, net:Link ;
+    net:circuitId "CAMPUS-ISP-1G-01" ;
+    net:bandwidthMbps 1000 ;
+    net:status "up" ;
+    net:slaTier "standard" .
+
+ex:NorthCampus net:usesCircuit ex:campus-circuit .
+
+ex:campus-rtr a net:CoreRouter, net:Router, net:NetworkDevice ;
+    net:hostname "campus-rtr" ;
+    net:status "up" ;
+    net:locatedAt ex:NorthCampus ;
+    net:dependsOn ex:campus-circuit .
+
+ex:campus-sw-01 a net:AccessSwitch, net:Switch, net:NetworkDevice ;
+    net:hostname "campus-sw-01" ;
+    net:status "up" ;
+    net:locatedAt ex:NorthCampus ;
+    net:dependsOn ex:campus-rtr .
+
+ex:campus-sw-02 a net:AccessSwitch, net:Switch, net:NetworkDevice ;
+    net:hostname "campus-sw-02" ;
+    net:status "up" ;
+    net:locatedAt ex:NorthCampus ;
+    net:dependsOn ex:campus-rtr .
+
+ex:campus-ap-01 a net:AccessPoint, net:NetworkDevice ;
+    net:hostname "campus-ap-01" ;
+    net:status "up" ;
+    net:locatedAt ex:NorthCampus ;
+    net:dependsOn ex:campus-sw-01 ;
+    net:discoverySource "Meraki API" ;
+    net:confidence 0.95 ;
+    net:lastSeen "2026-11-15T09:00:00Z"^^xsd:dateTime .
+
+ex:campus-ap-02 a net:AccessPoint, net:NetworkDevice ;
+    net:hostname "campus-ap-02" ;
+    net:status "up" ;
+    net:locatedAt ex:NorthCampus ;
+    net:dependsOn ex:campus-sw-02 .
+
+ex:campus-fw a net:Firewall, net:NetworkDevice ;
+    net:hostname "campus-fw" ;
+    net:status "up" ;
+    net:locatedAt ex:NorthCampus ;
+    net:dependsOn ex:campus-rtr .
+
+ex:campus-server-01 a net:Server ;
+    net:hostname "campus-server-01" ;
+    net:status "up" ;
+    net:locatedAt ex:NorthCampus ;
+    net:dependsOn ex:campus-sw-01 .
+
+ex:campus-web a net:WebApplication, net:BusinessApplication ;
+    net:runsOn ex:campus-server-01 ;
+    net:dependsOn ex:campus-server-01 .
+
+ex:CampusWifi a net:BusinessService ;
+    net:name "Campus WiFi" ;
+    net:dependsOn ex:campus-web .

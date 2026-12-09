@@ -10,6 +10,8 @@ one real system and return it as a normalized Topology.
 - snmp_lldp: LLDP neighbors via SNMP
 - servicenow: ServiceNow CMDB
 - bgp: BGP sessions from a JSON file
+- netbox: NetBox source of truth (sites, devices, circuits, prefixes)
+- campus: built-in second dataset, a small campus with a known SPOF
 """
 
 from __future__ import annotations
@@ -17,10 +19,12 @@ from __future__ import annotations
 from .aws import AWSConnector
 from .azure import AzureConnector
 from .bgp import BGPConnector
+from .campus import CampusConnector
 from .demo import DemoConnector
 from .dna_center import DNACenterConnector
 from .equinix import EquinixConnector
 from .meraki import MerakiConnector
+from .netbox import NetBoxConnector
 from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
 
@@ -34,4 +38,6 @@ REGISTRY = {
     "snmp_lldp": SNMP_LLDPConnector,
     "servicenow": ServiceNowConnector,
     "bgp": BGPConnector,
+    "netbox": NetBoxConnector,
+    "campus": CampusConnector,
 }

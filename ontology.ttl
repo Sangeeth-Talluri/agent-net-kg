@@ -13,9 +13,9 @@
     dct:license <https://opensource.org/licenses/MIT> ;
     dct:created "2026-12-09"^^xsd:date ;
     dct:modified "2026-12-09"^^xsd:date ;
-    dct:version "0.1.0" ;
+    dct:version "0.2.0" ;
     owl:versionIRI <https://example.org/ontology/network/2026-12-09> ;
-    owl:versionInfo "0.1.0" .
+    owl:versionInfo "0.2.0" .
 
 # =====================================================================
 # 1. ORGANIZATION & PLACES
@@ -497,6 +497,11 @@ net:usesCircuit a owl:ObjectProperty ;
 # =====================================================================
 # 8. DATA PROPERTIES
 # =====================================================================
+
+net:name a owl:DatatypeProperty ;
+    rdfs:label "name" ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Human-readable name. Used for organizations, business units, services, carriers, and anything else that needs a display name distinct from its hostname or id." .
 
 net:hostname a owl:DatatypeProperty ;
     rdfs:domain net:NetworkDevice ;

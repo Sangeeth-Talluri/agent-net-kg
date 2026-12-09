@@ -1,0 +1,7 @@
+PREFIX net: <https://example.org/ontology/network#>
+PREFIX ex:  <https://example.org/instances/>
+SELECT ?iface ?mtu WHERE {
+  ex:checkout-api net:dependsOn+ ?dev .
+  ?dev net:hasInterface ?iface .
+  ?iface net:mtu ?mtu .
+} GROUP BY ?iface ?mtu

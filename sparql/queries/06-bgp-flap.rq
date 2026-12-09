@@ -1,0 +1,5 @@
+PREFIX net: <https://example.org/ontology/network#>
+SELECT ?peer ?router ?prefix WHERE {
+  ?peer a net:BGPPeer ; net:status "flapping" .
+  ?router net:hasBGPSession ?peer ; net:advertises ?prefix .
+}

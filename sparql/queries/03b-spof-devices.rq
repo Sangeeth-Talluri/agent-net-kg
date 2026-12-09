@@ -1,0 +1,5 @@
+PREFIX net: <https://example.org/ontology/network#>
+SELECT ?device WHERE {
+  ?device a net:NetworkDevice ; net:dependsOn ?up .
+  FILTER NOT EXISTS { ?device net:dependsOn ?up2 . FILTER (?up2 != ?up) }
+}

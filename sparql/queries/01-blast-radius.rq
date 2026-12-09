@@ -1,0 +1,6 @@
+PREFIX net: <https://example.org/ontology/network#>
+PREFIX ex:  <https://example.org/instances/>
+SELECT ?service ?thing WHERE {
+  ?thing net:dependsOn+ ex:dx-ash-10g .
+  ?service a net:BusinessService ; net:dependsOn+ ?thing .
+}
