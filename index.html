@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Network Topology Ontology for Agent-Driven Troubleshooting — 0.3.1</title>
+<title>Network Topology Ontology for Agent-Driven Troubleshooting — 0.3.2</title>
 <style>
 body{font-family:system-ui,-apple-system,sans-serif;max-width:960px;margin:0 auto;
 padding:2rem 1rem;color:#1f2328;background:#fff;line-height:1.5}
@@ -17,7 +17,7 @@ padding:.4rem .6rem;text-align:left;font-size:.9rem} th{background:#f6f8fa}
 a{color:#0969da}
 </style></head><body>
 <h1>Network Topology Ontology for Agent-Driven Troubleshooting</h1>
-<p><strong>Version 0.3.1</strong> · 594 triples ·
+<p><strong>Version 0.3.2</strong> · 610 triples ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg">GitHub</a> ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/ontology.ttl">ontology.ttl</a> ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/docs/comparison.md">comparison</a></p>
@@ -31,7 +31,7 @@ document.getElementById('search').addEventListener('input', e => {
   });
 });
 </script>
-<h2>Classes (85)</h2>
+<h2>Classes (86)</h2>
 <section><h2>BusinessApplication</h2>
 <article class=term data-name='apiservice'><h3><code>net:APIService</code> <span class=kind>class</span></h3><p class=label>API Service</p><p>A network-reachable API backing a business capability.</p><p class=meta>Subclass of: BusinessApplication</p></article>
 <article class=term data-name='database'><h3><code>net:Database</code> <span class=kind>class</span></h3><p class=label>Database</p><p>A database backing a service. Kept in the graph because &#x27;the DB is slow&#x27; is often really &#x27;the path to the DB is slow&#x27;.</p><p class=meta>Subclass of: BusinessApplication</p></article>
@@ -49,6 +49,9 @@ document.getElementById('search').addEventListener('input', e => {
 </section>
 <section><h2>ColocationFacility</h2>
 <article class=term data-name='equinixibx'><h3><code>net:EquinixIBX</code> <span class=kind>class</span></h3><p class=label>Equinix IBX Data Center</p><p>Equinix International Business Exchange: interconnection hub for cloud on-ramps, carriers, and partners.</p><p class=meta>Subclass of: ColocationFacility</p></article>
+</section>
+<section><h2>FirewallRule</h2>
+<article class=term data-name='natrule'><h3><code>net:NATRule</code> <span class=kind>class</span></h3><p class=label>NAT Rule</p><p>A firewall policy rule that translates addresses/ports instead of allowing or denying: source NAT, destination NAT, or both. A subclass of FirewallRule because PAN-OS (and most NGFWs) keep NAT rules in the same Policies tree as security rules, enforced by the same policy.</p><p class=meta>Subclass of: FirewallRule</p></article>
 </section>
 <section><h2>Link</h2>
 <article class=term data-name='cloudinterconnect'><h3><code>net:CloudInterconnect</code> <span class=kind>class</span></h3><p class=label>Cloud Interconnect</p><p>Private connectivity from on-prem/colo into a cloud (Direct Connect, ExpressRoute, Cloud Interconnect, Equinix Fabric).</p><p class=meta>Subclass of: Link</p></article>
@@ -188,14 +191,16 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:traverses</code></td><td>traverses</td><td></td><td></td></tr>
 <tr><td><code>net:upstreamOf</code></td><td>upstream of</td><td></td><td></td></tr>
 <tr><td><code>net:usesCircuit</code></td><td>uses circuit</td><td>Site</td><td>Link</td></tr></table>
-<h2>Datatype properties (23)</h2>
+<h2>Datatype properties (26)</h2>
 <table><tr><th>Property</th><th>Label</th><th>Domain</th><th>Range</th></tr>
+<tr><td><code>net:action</code></td><td>action</td><td>FirewallRule</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:asn</code></td><td>asn</td><td>Router</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
 <tr><td><code>net:bandwidthMbps</code></td><td>bandwidthMbps</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
 <tr><td><code>net:cidr</code></td><td>cidr</td><td>Subnet</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:circuitId</code></td><td>circuitId</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:confidence</code></td><td>confidence</td><td></td><td>http://www.w3.org/2001/XMLSchema#decimal</td></tr>
 <tr><td><code>net:description</code></td><td>description</td><td></td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:destinationTranslation</code></td><td>destinationTranslation</td><td>NATRule</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:discoverySource</code></td><td>discoverySource</td><td></td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:firmwareVersion</code></td><td>firmwareVersion</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:hostname</code></td><td>hostname</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
@@ -208,6 +213,7 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:platformType</code></td><td>platformType</td><td>RuntimePlatform</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:serialNumber</code></td><td>serialNumber</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:slaTier</code></td><td>slaTier</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:sourceTranslation</code></td><td>sourceTranslation</td><td>NATRule</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:speedMbps</code></td><td>speedMbps</td><td>Interface</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
 <tr><td><code>net:status</code></td><td>status</td><td>BGPPeer, Interface, Link, NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:storeNumber</code></td><td>storeNumber</td><td>Store</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
