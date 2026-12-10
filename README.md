@@ -131,6 +131,7 @@ both services have a resolvable hosting device. See
 | `fortigate` | Fortinet FortiGate firewall: firewall, interfaces, zones, firewall policies with hit counts, IPSec tunnels | `FORTIGATE_URL`, `FORTIGATE_API_KEY`, `FORTIGATE_VDOM` (default `root`) |
 | `opnsense` | OPNsense firewall: firewall, interfaces, filter rules, outbound NAT rules, WireGuard peers | `OPNSENSE_URL`, `OPNSENSE_API_KEY`, `OPNSENSE_API_SECRET` |
 | `fmc` | Cisco Firepower Management Center: managed FTD firewalls, interfaces, zones, access policies and rules, NAT rules, static routes, BGP peers, site-to-site VPN topologies | `FMC_URL`, `FMC_USERNAME`, `FMC_PASSWORD` |
+| `checkpoint` | Check Point Management API: gateways, interfaces, access + NAT rulebases, VPN communities | `CHECKPOINT_URL`, `CHECKPOINT_USER`, `CHECKPOINT_PASSWORD`, `CHECKPOINT_PACKAGE` (optional), `CHECKPOINT_LAYER` (default `Network`) |
 | `infrahub` | Infrahub graph-native source of truth: devices, interfaces, IPs | `INFRAHUB_URL`, `INFRAHUB_API_TOKEN` |
 | `backstage` | Backstage software catalog: Systems, Components, APIs, Resources → the service graph | `BACKSTAGE_URL`, `BACKSTAGE_TOKEN` (optional) |
 | `custom-kg` | Your own service graph from a JSON file + a mapping file | `KG_SERVICE_GRAPH`, `KG_SERVICE_MAPPING` |

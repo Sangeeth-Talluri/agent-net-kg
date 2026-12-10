@@ -5,6 +5,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Check Point Management API connector (`checkpoint`): the fifth
+  firewall connector, ranked #5 in the connector map — gateways,
+  interfaces (with IPs), access rules and NAT rules from a policy
+  package, and VPN communities from a Check Point management server
+  (`CHECKPOINT_URL` / `CHECKPOINT_USER` / `CHECKPOINT_PASSWORD`;
+  session auth — the connector logs in for a `sid` and logs out when
+  discovery finishes, so use a dedicated API user with a read-only
+  profile; `CHECKPOINT_PACKAGE` optional, `CHECKPOINT_LAYER`
+  default `Network`). Tested with a fake transport, like the other
+  connectors — no live device was available. Two shapes were verified
+  live against Check Point's own API reference and community posts
+  rather than taken from the map: the access rulebase's section-nested
+  rules and the gateway interface field, which is `interface-name`,
+  not `name`. The rulebase is the management copy, so interfaces
+  carry no invented live status and a rule means "configured", not
+  "installed"; auto-generated NAT rules are skipped; the VPN
+  community participant keys are unverified, so a community whose
+  participants cannot be identified is skipped, never invented.
+  Networks, hosts and groups are not carried as nodes (named policy
+  objects, like FortiGate's address objects) — their names appear in
+  the rule descriptions. No ontology changes needed: it reuses the
+  `Firewall` / `FirewallPolicy` / `FirewallRule` / `NATRule` /
+  `VPNTunnel` classes the PAN-OS connector added.
+
 ## [0.3.3] - 2026-12-10
 
 ### Added

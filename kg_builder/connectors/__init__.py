@@ -22,6 +22,8 @@ one real system and return it as a normalized Topology.
   outbound NAT rules, WireGuard peers)
 - fmc: Cisco Firepower Management Center (managed FTD firewalls,
   interfaces, zones, access policies and rules, NAT rules)
+- checkpoint: Check Point Management API (gateways, interfaces,
+  access + NAT rulebases, VPN communities)
 - infrahub: Infrahub graph-native source of truth (GraphQL)
 - backstage: Backstage software catalog (Component/API/System/Resource)
 - custom-kg: a custom service graph from a JSON file + a mapping file
@@ -36,6 +38,7 @@ from .azure import AzureConnector
 from .backstage import BackstageConnector
 from .bgp import BGPConnector
 from .campus import CampusConnector
+from .checkpoint import CheckPointConnector
 from .custom_kg import CustomKGConnector
 from .datacenter import DataCenterConnector
 from .demo import DemoConnector
@@ -73,6 +76,7 @@ REGISTRY = {
     "fortigate": FortiGateConnector,
     "opnsense": OPNsenseConnector,
     "fmc": FMCConnector,
+    "checkpoint": CheckPointConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

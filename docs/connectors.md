@@ -342,6 +342,8 @@ fallback. Standalone FTD (FDM) API
 
 ### 5. Check Point Management API — [S] (vendor API reference via community/secondary; vendor doc portal requires no login for the reference)
 
+**Built:** the `checkpoint` connector reads this API into the graph — gateways, interfaces, access + NAT rulebases, VPN communities. Two shapes were verified live against the vendor reference and community posts, correcting the map: the rulebase nests rules inside sections, and gateway interfaces use `interface-name`, not `name`.
+
 **Auth.** Create an API administrator in SmartConsole (Manage &
 Settings > Users & Administrators, API checkbox) with a read-only
 profile. `POST https://<mgmt-server>:443/web_api/login` with JSON
@@ -356,7 +358,7 @@ the same calls (`mgmt_cli -r true show access-rulebase name "Network" --format j
 
 | POST body | Maps to |
 |---|---|
-| `show-gateways-and-servers {details-level: full}` | D — gateway `name`, `type`, `ipv4-address`, `version`, `hardware`, `interfaces[]` (`name`, `ipv4-address`, `topology`) |
+| `show-gateways-and-servers {details-level: full}` | D — gateway `name`, `type`, `ipv4-address`, `version`, `hardware`, `interfaces[]` (`interface-name`, `ipv4-address`, `topology`) — the interface field is `interface-name`, verified from community posts, not `name` |
 | `show-access-rulebase {name: "<package> Network", details-level: full, use-object-dictionary: false, limit: 500, offset: 0}` | P — `rulebase[]` → `rule-number`, `name`, `source[]` (object names/IPs), `destination[]`, `service[]`, `action` (`name`: Accept/Drop), `track`, `enabled`, `comments`; `objects-dictionary[]` resolves UIDs when `use-object-dictionary: true` |
 | `show-nat-rulebase {package: "<package>"}` | N — NAT rules, `original-source/destination`, `translated-source/destination` |
 | `show-networks`, `show-hosts`, `show-groups`, `show-services-tcp/udp` | IP — `name`, `subnet4`/`ipv4-address`, `subnet-mask` |

@@ -67,6 +67,11 @@ class Config:
     fmc_url: str = ""
     fmc_username: str = ""
     fmc_password: str = ""
+    checkpoint_url: str = ""
+    checkpoint_user: str = ""
+    checkpoint_password: str = ""
+    checkpoint_package: str = ""
+    checkpoint_layer: str = "Network"
     infrahub_url: str = ""
     infrahub_api_token: str = ""
     infrahub_branch: str = "main"
@@ -141,6 +146,11 @@ class Config:
             fmc_url=os.environ.get("FMC_URL", ""),
             fmc_username=os.environ.get("FMC_USERNAME", ""),
             fmc_password=os.environ.get("FMC_PASSWORD", ""),
+            checkpoint_url=os.environ.get("CHECKPOINT_URL", ""),
+            checkpoint_user=os.environ.get("CHECKPOINT_USER", ""),
+            checkpoint_password=os.environ.get("CHECKPOINT_PASSWORD", ""),
+            checkpoint_package=os.environ.get("CHECKPOINT_PACKAGE", ""),
+            checkpoint_layer=os.environ.get("CHECKPOINT_LAYER", "Network"),
             infrahub_url=os.environ.get("INFRAHUB_URL", ""),
             infrahub_api_token=os.environ.get("INFRAHUB_API_TOKEN", ""),
             infrahub_branch=os.environ.get("INFRAHUB_BRANCH", "main"),
