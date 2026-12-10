@@ -30,6 +30,9 @@ one real system and return it as a normalized Topology.
 - ris_live: RIPE RIS Live real-time BGP stream (announcements and
   withdrawals from one route collector, bounded by duration and a
   max UPDATE count; keyless, needs the optional ``ris-live`` extra)
+- atlas: RIPE Atlas public measurements (traceroute results over
+  REST plus a live ping stream; keyless, read-only; streaming needs
+  the optional ``ris-live`` extra, shared with ``ris_live``)
 - infrahub: Infrahub graph-native source of truth (GraphQL)
 - backstage: Backstage software catalog (Component/API/System/Resource)
 - custom-kg: a custom service graph from a JSON file + a mapping file
@@ -39,6 +42,7 @@ one real system and return it as a normalized Topology.
 
 from __future__ import annotations
 
+from .atlas import AtlasConnector
 from .aws import AWSConnector
 from .azure import AzureConnector
 from .backstage import BackstageConnector
@@ -87,6 +91,7 @@ REGISTRY = {
     "checkpoint": CheckPointConnector,
     "pfsense": PfSenseConnector,
     "ris_live": RISLiveConnector,
+    "atlas": AtlasConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

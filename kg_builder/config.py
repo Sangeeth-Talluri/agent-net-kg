@@ -81,6 +81,19 @@ class Config:
     ris_live_peer: str = ""
     ris_live_duration: int = 60
     ris_live_max_updates: int = 200
+    # RIPE Atlas (keyless REST + websocket). Default measurements
+    # are the canonical always-on ones: 5001 traceroute to
+    # k.root-servers.net, 1001 ping. ATLAS_START / ATLAS_STOP are
+    # optional ISO dates/datetimes; default is the last 24h (the
+    # results API refuses a window over 7 days). ATLAS_STREAM_SECONDS
+    # 0 disables the live ping stream. ATLAS_MAX_RESULTS bounds how
+    # many results are ingested from each half — never unbounded.
+    atlas_measurement: str = "5001"
+    atlas_ping_measurement: str = "1001"
+    atlas_start: str = ""
+    atlas_stop: str = ""
+    atlas_stream_seconds: int = 30
+    atlas_max_results: int = 100
     infrahub_url: str = ""
     infrahub_api_token: str = ""
     infrahub_branch: str = "main"
@@ -169,6 +182,16 @@ class Config:
                                                  "60")),
             ris_live_max_updates=int(os.environ.get(
                 "RIS_LIVE_MAX_UPDATES", "200")),
+            atlas_measurement=os.environ.get("ATLAS_MEASUREMENT",
+                                             "5001"),
+            atlas_ping_measurement=os.environ.get(
+                "ATLAS_PING_MEASUREMENT", "1001"),
+            atlas_start=os.environ.get("ATLAS_START", ""),
+            atlas_stop=os.environ.get("ATLAS_STOP", ""),
+            atlas_stream_seconds=int(os.environ.get(
+                "ATLAS_STREAM_SECONDS", "30")),
+            atlas_max_results=int(os.environ.get(
+                "ATLAS_MAX_RESULTS", "100")),
             infrahub_url=os.environ.get("INFRAHUB_URL", ""),
             infrahub_api_token=os.environ.get("INFRAHUB_API_TOKEN", ""),
             infrahub_branch=os.environ.get("INFRAHUB_BRANCH", "main"),

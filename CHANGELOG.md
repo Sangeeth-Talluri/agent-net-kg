@@ -7,6 +7,53 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- RIPE Atlas connector (`atlas`): the second live-data
+  connector — real traceroute hops + RTTs and a live ping stream
+  from the public RIPE Atlas platform, keyless and read-only on
+  public measurements (creating new measurements needs a free
+  RIPE Atlas account + key, and v1 has no create path). REST:
+  `GET https://atlas.ripe.net/api/v2/measurements/<id>/results/
+  ?format=json&start=<iso>&stop=<iso>` (default measurement
+  `ATLAS_MEASUREMENT` `5001`, the always-on traceroute to
+  k.root-servers.net; `ATLAS_START` / `ATLAS_STOP` optional ISO
+  dates/datetimes, default the last 24h, max 7-day window).
+  Streaming: `wss://atlas-stream.ripe.net/stream/
+  ?client=agent-net-kg`, subscribing to `ATLAS_PING_MEASUREMENT`
+  `1001` for `ATLAS_STREAM_SECONDS` seconds (default 30, 0
+  disables it). Each hop's `from` IP becomes an `IPAddress`
+  (confidence 0.9 — measured, not configured); consecutive hops
+  become `Link`s with the far hop's RTT as `latencyMs` plus a
+  `Metric` per RTT; a whole run becomes a `Trace` attached to the
+  `NetworkPath` it measured. A ping result becomes a `Link`
+  (the measured end-to-end path, not a single physical hop) with
+  the mean RTT and a `Metric` with min/mean/max. `*` hops are
+  skipped, never invented: a run with no identifiable hop is
+  skipped entirely, and a run with fewer than 2 identifiable hops
+  yields its `IPAddress` nodes but no `Link`. Bounded by
+  `ATLAS_MAX_RESULTS` (default 100) per half — and enforced at
+  the network: the REST response is parsed incrementally as it
+  streams and the download stops once enough results are
+  ingested, because a full 24h of measurement 5001 is hundreds
+  of MB (one hour alone is ~24 MB). Streaming shares the
+  `websocket-client` optional extra with `ris_live`
+  (`pip install -e ".[ris-live]"`); without it the streaming half
+  fails cleanly naming the extra. Live-tested 2026-12-10: 100
+  traceroute runs from measurement 5001 parsed into 614 IPs,
+  543 links, 441 metrics, 98 paths and 100 traces, SHACL-clean;
+  the 1001 ping stream delivered 100 results in ~3s (the bound
+  was hit, so the 30s stream ended early), parsed into `Metric`s,
+  SHACL-clean. Two shapes in the research report's sample payload
+  were wrong against the live data and are corrected here: each
+  hop carries three replies (Paris traceroute), not one, and real
+  results carry extra fields (`lts`, `endtime`, `size`,
+  `paris_id`), all ignored. One live run hit a 30s read timeout
+  while the server was still generating the 24h response, so the
+  REST timeout is 120s. No new ontology classes: the first hop's
+  RTT has no link to hang a `Metric` on, so it is kept in the
+  `Trace` description, and the `Trace` -> `NetworkPath` edge is
+  emitted as `net:measures`, not yet declared in `ontology.ttl`.
+  No live vendor device: Atlas is a public measurement platform.
+
 - RIPE RIS Live connector (`ris_live`): the first live-data
   connector — real-time BGP announcements and withdrawals from one
   RIPE route collector over a keyless websocket

@@ -48,9 +48,25 @@ collector, bounded by duration and a max UPDATE count. It adds the
 rrc00 in ~3s, parsed and SHACL-clean. Two shapes in the survey's
 sample payload were wrong against the live stream and are corrected
 in the connector: UPDATEs arrive wrapped in a `ris_message`
-envelope, and `peer_asn` arrives as a string. Next in the survey
-order: RIPE Atlas (traceroute/ping ground truth for `NetworkPath`),
-then the PeeringDB + CAIDA AS Rank + IHR enrichment bundle.
+envelope, and `peer_asn` arrives as a string. **Built:** the
+`atlas` connector reads RIPE Atlas public measurements — traceroute
+results over REST (`https://atlas.ripe.net/api/v2/measurements/5001/results/`,
+keyless) plus a live ping stream (`wss://atlas-stream.ripe.net/stream/`,
+measurement 1001). Each hop's `from` IP becomes an `IPAddress`,
+consecutive hops become `Link`s carrying the far hop's RTT as
+`latencyMs` and as a `Metric`, and each run becomes a `Trace` on
+the `NetworkPath` it measured. Live-tested 2026-12-10: 100
+traceroute runs from measurement 5001 parsed into 614 IPs, 543
+links, 441 metrics and 98 paths, SHACL-clean, and the 1001 ping
+stream delivered 100 results in ~3s. Two shapes in the survey's
+sample payload were wrong against the live data and are corrected
+in the connector: each hop carries three replies (Paris
+traceroute), not one, and real results carry extra fields
+(`lts`, `endtime`, `size`, `paris_id`). A full 24h of measurement
+5001 is hundreds of MB, so the REST fetch parses the response as
+it streams and stops downloading once enough results are ingested.
+No new ontology classes were needed. Next in the survey order:
+the PeeringDB + CAIDA AS Rank + IHR enrichment bundle.
 
 ## Ranked build order
 
