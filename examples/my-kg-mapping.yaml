@@ -1,0 +1,70 @@
+# Mapping for YOUR service graph — fill in the blanks, nothing else changes.
+#
+# This is the file the custom-kg adapter reads (KG_SERVICE_MAPPING).
+# Your graph stays as it is; this file only says what your labels and
+# relationship types mean. Copy it, replace every YOUR_* value, and
+# point the adapter at it:
+#
+#   export KG_SERVICE_GRAPH=./my-service-graph.json
+#   export KG_SERVICE_MAPPING=./my-kg-mapping.yaml
+#   KG_CONNECTORS=custom-kg,file python -m kg_builder.cli load
+#
+# A worked example with these same keys filled in is
+# tests/fixtures/runtime-service-mapping.yaml (the storefront ->
+# checkout -> payment -> inventory-db shape). If a section does not
+# exist in your graph, delete that section instead of guessing.
+
+# 1. What label marks a service node in your graph? List every label
+#    that is a service, each mapped to the closest ontology class.
+#    Database nodes go here too — the bridge needs to tell a service
+#    from the database it calls.
+services:
+  YOUR_SERVICE_LABEL: BusinessService
+  YOUR_MICROSERVICE_LABEL: APIService
+  YOUR_DATABASE_LABEL: Database
+
+# 2. Which relationship types mean "this service depends on that one"?
+#    List the type for a service calling another service, and the type
+#    for a service using a database, if they differ.
+#    DIRECTION MATTERS: list only types that point from the dependent
+#    TO the thing it depends on (caller -> called). If your graph has
+#    the reverse — e.g. a USED_BY edge pointing from the used service
+#    to its caller — do NOT list it here; tell us, and the mapping
+#    handles the flip instead of silently inverting your dependencies.
+dependencies:
+  - YOUR_DEPENDS_ON_TYPE
+  - YOUR_CALLS_TYPE
+
+# 3. Where does a service run? Which label is a runtime platform
+#    (a GKE cluster, a PCF foundation, a cloud region, an on-prem DC),
+#    and which property on it holds the type (gke, pcf, cloud, onprem)?
+platforms:
+  YOUR_PLATFORM_LABEL: YOUR_PLATFORM_TYPE_PROPERTY
+
+# 4. Which relationship type(s) link a service to the platform it
+#    runs on? (Skip if platforms are a property on the service node
+#    rather than nodes of their own — then say which property.)
+host_rels:
+  - YOUR_RUNS_ON_TYPE
+
+# 5. Telemetry: which labels are metrics, logs and traces, and which
+#    relationship type links a service to its telemetry? Delete any
+#    line your graph does not have.
+telemetry:
+  YOUR_METRIC_LABEL: Metric
+  YOUR_LOG_LABEL: Log
+  YOUR_TRACE_LABEL: Trace
+telemetry_rels:
+  - YOUR_HAS_TELEMETRY_TYPE
+
+# 6. Endpoints: which label is a service endpoint (an API), and which
+#    property on it names the device that hosts it? This is the one
+#    the bridge needs most — without a device host, a dependency gets
+#    no network path, only a plain dependsOn. If the host lives on the
+#    service node instead, say which property.
+endpoints:
+  YOUR_ENDPOINT_LABEL: YOUR_HOST_PROPERTY
+
+# 7. If the display name of your nodes lives in a property other than
+#    "name", say which one. Otherwise delete this line.
+name_property: name
