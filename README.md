@@ -128,6 +128,7 @@ both services have a resolvable hosting device. See
 | `suzieq` | Suzieq observed state: devices, interfaces, BGP (timestamped) | `SUZIEQ_URL`, `SUZIEQ_API_KEY` |
 | `librenms` | LibreNMS observed state: devices, interfaces, BGP, active alerts | `LIBRENMS_URL`, `LIBRENMS_TOKEN` |
 | `panos` | Palo Alto PAN-OS firewall: firewall, interfaces, zones, security + NAT rules, IPSec tunnels | `PANOS_URL`, `PANOS_API_KEY`, `PANOS_VSYS` (default `vsys1`) |
+| `fortigate` | Fortinet FortiGate firewall: firewall, interfaces, zones, firewall policies with hit counts, IPSec tunnels | `FORTIGATE_URL`, `FORTIGATE_API_KEY`, `FORTIGATE_VDOM` (default `root`) |
 | `infrahub` | Infrahub graph-native source of truth: devices, interfaces, IPs | `INFRAHUB_URL`, `INFRAHUB_API_TOKEN` |
 | `backstage` | Backstage software catalog: Systems, Components, APIs, Resources → the service graph | `BACKSTAGE_URL`, `BACKSTAGE_TOKEN` (optional) |
 | `custom-kg` | Your own service graph from a JSON file + a mapping file | `KG_SERVICE_GRAPH`, `KG_SERVICE_MAPPING` |

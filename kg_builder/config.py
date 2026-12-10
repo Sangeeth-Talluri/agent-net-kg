@@ -58,6 +58,9 @@ class Config:
     panos_api_key: str = ""
     panos_vsys: str = "vsys1"
     panos_api_version: str = "11.0"
+    fortigate_url: str = ""
+    fortigate_api_key: str = ""
+    fortigate_vdom: str = "root"
     infrahub_url: str = ""
     infrahub_api_token: str = ""
     infrahub_branch: str = "main"
@@ -123,6 +126,9 @@ class Config:
             panos_api_key=os.environ.get("PANOS_API_KEY", ""),
             panos_vsys=os.environ.get("PANOS_VSYS", "vsys1"),
             panos_api_version=os.environ.get("PANOS_API_VERSION", "11.0"),
+            fortigate_url=os.environ.get("FORTIGATE_URL", ""),
+            fortigate_api_key=os.environ.get("FORTIGATE_API_KEY", ""),
+            fortigate_vdom=os.environ.get("FORTIGATE_VDOM", "root"),
             infrahub_url=os.environ.get("INFRAHUB_URL", ""),
             infrahub_api_token=os.environ.get("INFRAHUB_API_TOKEN", ""),
             infrahub_branch=os.environ.get("INFRAHUB_BRANCH", "main"),

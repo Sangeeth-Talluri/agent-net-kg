@@ -16,6 +16,8 @@ one real system and return it as a normalized Topology.
 - librenms: LibreNMS observed state (devices, interfaces, BGP, alerts)
 - panos: Palo Alto PAN-OS firewall (firewall, interfaces, zones,
   security + NAT rules, IPSec tunnels)
+- fortigate: Fortinet FortiGate firewall (firewall, interfaces, zones,
+  firewall policies with hit counts, IPSec tunnels)
 - infrahub: Infrahub graph-native source of truth (GraphQL)
 - backstage: Backstage software catalog (Component/API/System/Resource)
 - custom-kg: a custom service graph from a JSON file + a mapping file
@@ -36,6 +38,7 @@ from .demo import DemoConnector
 from .dna_center import DNACenterConnector
 from .equinix import EquinixConnector
 from .file import FileConnector
+from .fortigate import FortiGateConnector
 from .infrahub import InfrahubConnector
 from .librenms import LibreNMSConnector
 from .meraki import MerakiConnector
@@ -61,6 +64,7 @@ REGISTRY = {
     "suzieq": SuzieqConnector,
     "librenms": LibreNMSConnector,
     "panos": PANOSConnector,
+    "fortigate": FortiGateConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

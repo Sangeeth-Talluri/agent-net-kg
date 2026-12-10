@@ -22,6 +22,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   as a datatype property (the RDF export already emitted it; it was
   previously undeclared). Ontology now 610 triples, 86 classes,
   26 datatype properties.
+- Fortinet FortiGate connector (`fortigate`): the second firewall
+  connector, ranked #2 in the connector map — firewall, interfaces
+  (with IPs and speeds), security zones, firewall policies joined
+  with live hit counts / bytes from the monitor API, and IPSec
+  tunnels from a FortiGate (`FORTIGATE_URL` / `FORTIGATE_API_KEY` /
+  `FORTIGATE_VDOM`, default `root`). Bearer-key auth against the
+  FortiOS REST API (`/api/v2/cmdb` for config, `/api/v2/monitor` for
+  state); tested with a fake transport, like the other connectors —
+  no live device was available, and the monitor stats field names
+  come from secondary sources. No ontology changes needed: it reuses
+  the `Firewall` / `FirewallPolicy` / `FirewallRule` /
+  `SecurityZone` / `VPNTunnel` classes the PAN-OS connector added.
 - Gemini LLM backend for the troubleshooting agent (`agent/llm.py`):
   `LLM_PROVIDER=gemini` (or `--llm-provider gemini`) summarizes the
   same graph evidence with a Gemini model over the REST API
