@@ -13,9 +13,40 @@
                         "null"
                     ]
                 },
-                "runsOn": {
+                "hasTelemetry": {
+                    "description": "A service's telemetry: the metrics, logs, traces and alerts an agent can cite as evidence for or against a hypothesis. The telemetry lives on the service node, so the agent finds it without leaving the service graph.",
                     "items": {
-                        "$ref": "#/$defs/Server"
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/Alert"
+                            },
+                            {
+                                "$ref": "#/$defs/Log"
+                            },
+                            {
+                                "$ref": "#/$defs/Metric"
+                            },
+                            {
+                                "$ref": "#/$defs/Trace"
+                            }
+                        ]
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "description": "An application runs on a server or a runtime platform (a GKE cluster, a PCF foundation, a cloud region, an on-prem data center).",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/RuntimePlatform"
+                            },
+                            {
+                                "$ref": "#/$defs/Server"
+                            }
+                        ]
                     },
                     "type": [
                         "array",
@@ -221,9 +252,40 @@
                         "null"
                     ]
                 },
-                "runsOn": {
+                "hasTelemetry": {
+                    "description": "A service's telemetry: the metrics, logs, traces and alerts an agent can cite as evidence for or against a hypothesis. The telemetry lives on the service node, so the agent finds it without leaving the service graph.",
                     "items": {
-                        "$ref": "#/$defs/Server"
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/Alert"
+                            },
+                            {
+                                "$ref": "#/$defs/Log"
+                            },
+                            {
+                                "$ref": "#/$defs/Metric"
+                            },
+                            {
+                                "$ref": "#/$defs/Trace"
+                            }
+                        ]
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "description": "An application runs on a server or a runtime platform (a GKE cluster, a PCF foundation, a cloud region, an on-prem data center).",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/RuntimePlatform"
+                            },
+                            {
+                                "$ref": "#/$defs/Server"
+                            }
+                        ]
                     },
                     "type": [
                         "array",
@@ -238,6 +300,29 @@
             "additionalProperties": false,
             "description": "A user-facing service composed of applications and network paths, e.g. 'Checkout' or 'Store POS'.",
             "properties": {
+                "hasTelemetry": {
+                    "description": "A service's telemetry: the metrics, logs, traces and alerts an agent can cite as evidence for or against a hypothesis. The telemetry lives on the service node, so the agent finds it without leaving the service graph.",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/Alert"
+                            },
+                            {
+                                "$ref": "#/$defs/Log"
+                            },
+                            {
+                                "$ref": "#/$defs/Metric"
+                            },
+                            {
+                                "$ref": "#/$defs/Trace"
+                            }
+                        ]
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "impactedBy": {
                     "items": {
                         "$ref": "#/$defs/Incident"
@@ -781,9 +866,40 @@
                         "null"
                     ]
                 },
-                "runsOn": {
+                "hasTelemetry": {
+                    "description": "A service's telemetry: the metrics, logs, traces and alerts an agent can cite as evidence for or against a hypothesis. The telemetry lives on the service node, so the agent finds it without leaving the service graph.",
                     "items": {
-                        "$ref": "#/$defs/Server"
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/Alert"
+                            },
+                            {
+                                "$ref": "#/$defs/Log"
+                            },
+                            {
+                                "$ref": "#/$defs/Metric"
+                            },
+                            {
+                                "$ref": "#/$defs/Trace"
+                            }
+                        ]
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "description": "An application runs on a server or a runtime platform (a GKE cluster, a PCF foundation, a cloud region, an on-prem data center).",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/RuntimePlatform"
+                            },
+                            {
+                                "$ref": "#/$defs/Server"
+                            }
+                        ]
                     },
                     "type": [
                         "array",
@@ -885,9 +1001,40 @@
                         "null"
                     ]
                 },
-                "runsOn": {
+                "hasTelemetry": {
+                    "description": "A service's telemetry: the metrics, logs, traces and alerts an agent can cite as evidence for or against a hypothesis. The telemetry lives on the service node, so the agent finds it without leaving the service graph.",
                     "items": {
-                        "$ref": "#/$defs/Server"
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/Alert"
+                            },
+                            {
+                                "$ref": "#/$defs/Log"
+                            },
+                            {
+                                "$ref": "#/$defs/Metric"
+                            },
+                            {
+                                "$ref": "#/$defs/Trace"
+                            }
+                        ]
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "description": "An application runs on a server or a runtime platform (a GKE cluster, a PCF foundation, a cloud region, an on-prem data center).",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/RuntimePlatform"
+                            },
+                            {
+                                "$ref": "#/$defs/Server"
+                            }
+                        ]
                     },
                     "type": [
                         "array",
@@ -1499,9 +1646,40 @@
                         "null"
                     ]
                 },
-                "runsOn": {
+                "hasTelemetry": {
+                    "description": "A service's telemetry: the metrics, logs, traces and alerts an agent can cite as evidence for or against a hypothesis. The telemetry lives on the service node, so the agent finds it without leaving the service graph.",
                     "items": {
-                        "$ref": "#/$defs/Server"
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/Alert"
+                            },
+                            {
+                                "$ref": "#/$defs/Log"
+                            },
+                            {
+                                "$ref": "#/$defs/Metric"
+                            },
+                            {
+                                "$ref": "#/$defs/Trace"
+                            }
+                        ]
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "description": "An application runs on a server or a runtime platform (a GKE cluster, a PCF foundation, a cloud region, an on-prem data center).",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/RuntimePlatform"
+                            },
+                            {
+                                "$ref": "#/$defs/Server"
+                            }
+                        ]
                     },
                     "type": [
                         "array",
@@ -1625,6 +1803,12 @@
                 "hostname"
             ],
             "title": "LoadBalancer",
+            "type": "object"
+        },
+        "Log": {
+            "additionalProperties": false,
+            "description": "A log stream or log entry attached to a service: the text the service wrote. An agent cites a log line the way it cites a metric \u2014 as evidence for or against a hypothesis.",
+            "title": "Log",
             "type": "object"
         },
         "LogicalNetwork": {
@@ -1912,9 +2096,40 @@
                         "null"
                     ]
                 },
-                "runsOn": {
+                "hasTelemetry": {
+                    "description": "A service's telemetry: the metrics, logs, traces and alerts an agent can cite as evidence for or against a hypothesis. The telemetry lives on the service node, so the agent finds it without leaving the service graph.",
                     "items": {
-                        "$ref": "#/$defs/Server"
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/Alert"
+                            },
+                            {
+                                "$ref": "#/$defs/Log"
+                            },
+                            {
+                                "$ref": "#/$defs/Metric"
+                            },
+                            {
+                                "$ref": "#/$defs/Trace"
+                            }
+                        ]
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "description": "An application runs on a server or a runtime platform (a GKE cluster, a PCF foundation, a cloud region, an on-prem data center).",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/RuntimePlatform"
+                            },
+                            {
+                                "$ref": "#/$defs/Server"
+                            }
+                        ]
                     },
                     "type": [
                         "array",
@@ -1938,9 +2153,40 @@
                         "null"
                     ]
                 },
-                "runsOn": {
+                "hasTelemetry": {
+                    "description": "A service's telemetry: the metrics, logs, traces and alerts an agent can cite as evidence for or against a hypothesis. The telemetry lives on the service node, so the agent finds it without leaving the service graph.",
                     "items": {
-                        "$ref": "#/$defs/Server"
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/Alert"
+                            },
+                            {
+                                "$ref": "#/$defs/Log"
+                            },
+                            {
+                                "$ref": "#/$defs/Metric"
+                            },
+                            {
+                                "$ref": "#/$defs/Trace"
+                            }
+                        ]
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "description": "An application runs on a server or a runtime platform (a GKE cluster, a PCF foundation, a cloud region, an on-prem data center).",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/RuntimePlatform"
+                            },
+                            {
+                                "$ref": "#/$defs/Server"
+                            }
+                        ]
                     },
                     "type": [
                         "array",
@@ -2145,6 +2391,21 @@
                 }
             },
             "title": "RoutingDomain",
+            "type": "object"
+        },
+        "RuntimePlatform": {
+            "additionalProperties": false,
+            "description": "Where a service runs: a Kubernetes cluster (GKE, EKS, AKS), a Cloud Foundry foundation (PCF), a cloud region, or an on-prem data center. A service runsOn a RuntimePlatform; the platform is where the service's runtime info lives (metrics, logs, traces), and the agent cites it when the fault is in the platform rather than the network.",
+            "properties": {
+                "platformType": {
+                    "description": "What kind of runtime platform this is: gke, eks, aks, pcf, cloud, onprem. The value is a short lowercase token, not a display name \u2014 agents compare it, they do not read it aloud.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "title": "RuntimePlatform",
             "type": "object"
         },
         "SDWANEdge": {
@@ -2432,6 +2693,12 @@
             "title": "Switch",
             "type": "object"
         },
+        "Trace": {
+            "additionalProperties": false,
+            "description": "A distributed trace: one request's path through services, with a span per hop. The spans show where latency came from when the network path is healthy but the request is slow.",
+            "title": "Trace",
+            "type": "object"
+        },
         "TransitGateway": {
             "additionalProperties": false,
             "description": "AWS Transit Gateway, Azure Virtual WAN hub, GCP Network Connectivity Center hub.",
@@ -2595,9 +2862,40 @@
                         "null"
                     ]
                 },
-                "runsOn": {
+                "hasTelemetry": {
+                    "description": "A service's telemetry: the metrics, logs, traces and alerts an agent can cite as evidence for or against a hypothesis. The telemetry lives on the service node, so the agent finds it without leaving the service graph.",
                     "items": {
-                        "$ref": "#/$defs/Server"
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/Alert"
+                            },
+                            {
+                                "$ref": "#/$defs/Log"
+                            },
+                            {
+                                "$ref": "#/$defs/Metric"
+                            },
+                            {
+                                "$ref": "#/$defs/Trace"
+                            }
+                        ]
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runsOn": {
+                    "description": "An application runs on a server or a runtime platform (a GKE cluster, a PCF foundation, a cloud region, an on-prem data center).",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/RuntimePlatform"
+                            },
+                            {
+                                "$ref": "#/$defs/Server"
+                            }
+                        ]
                     },
                     "type": [
                         "array",

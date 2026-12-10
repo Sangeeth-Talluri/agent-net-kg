@@ -20,6 +20,8 @@ classes:
   APIService:
     is_a: BusinessApplication
     description: A network-reachable API backing a business capability.
+    slots:
+    - hasTelemetry
   AccessPoint:
     is_a: NetworkDevice
   AccessSwitch:
@@ -41,11 +43,13 @@ classes:
     description: 'Software the business runs: POS, WMS, ERP, e-commerce platform.'
     slots:
     - exposesEndpoint
+    - hasTelemetry
     - runsOn
   BusinessService:
     description: A user-facing service composed of applications and network paths, e.g. 'Checkout' or
       'Store POS'.
     slots:
+    - hasTelemetry
     - impactedBy
     - serves
   BusinessUnit:
@@ -93,6 +97,8 @@ classes:
     is_a: BusinessApplication
     description: A database backing a service. Kept in the graph because 'the DB is slow' is often really
       'the path to the DB is slow'.
+    slots:
+    - hasTelemetry
   DirectConnect:
     is_a: CloudInterconnect
   DistributionCenter:
@@ -178,6 +184,9 @@ classes:
         required: true
   LoadBalancer:
     is_a: NetworkDevice
+  Log:
+    description: 'A log stream or log entry attached to a service: the text the service wrote. An agent
+      cites a log line the way it cites a metric — as evidence for or against a hypothesis.'
   LogicalNetwork:
     slots:
     - inZone
@@ -242,6 +251,13 @@ classes:
   RoutingDomain:
     is_a: LogicalNetwork
     description: An OSPF area, BGP AS, or SD-WAN overlay domain.
+  RuntimePlatform:
+    description: 'Where a service runs: a Kubernetes cluster (GKE, EKS, AKS), a Cloud Foundry foundation
+      (PCF), a cloud region, or an on-prem data center. A service runsOn a RuntimePlatform; the platform
+      is where the service''s runtime info lives (metrics, logs, traces), and the agent cites it when
+      the fault is in the platform rather than the network.'
+    slots:
+    - platformType
   SDWANEdge:
     is_a: NetworkDevice
     description: Store / DC edge device building overlays across multiple underlays.
@@ -287,6 +303,9 @@ classes:
     - cidr
   Switch:
     is_a: NetworkDevice
+  Trace:
+    description: 'A distributed trace: one request''s path through services, with a span per hop. The
+      spans show where latency came from when the network path is healthy but the request is slow.'
   TransitGateway:
     description: AWS Transit Gateway, Azure Virtual WAN hub, GCP Network Connectivity Center hub.
   TroubleshootingSession:
@@ -310,6 +329,8 @@ classes:
     description: Equipment or service vendor (Cisco, Palo Alto, Arista, Equinix, AWS...).
   WebApplication:
     is_a: BusinessApplication
+    slots:
+    - hasTelemetry
   WirelessController:
     is_a: NetworkDevice
 slots:
@@ -412,6 +433,16 @@ slots:
     multivalued: false
     description: 'THE bridge: a service dependency is carried by a network path. This is the edge the
       agent crosses instead of escalating.'
+  hasTelemetry:
+    any_of:
+    - range: Alert
+    - range: Log
+    - range: Metric
+    - range: Trace
+    multivalued: true
+    description: 'A service''s telemetry: the metrics, logs, traces and alerts an agent can cite as evidence
+      for or against a hypothesis. The telemetry lives on the service node, so the agent finds it without
+      leaving the service graph.'
   hostname:
     range: string
     multivalued: false
@@ -477,6 +508,11 @@ slots:
     range: Router
     multivalued: true
     description: Backed by a BGPPeer node carrying session state, ASN, and prefix counts.
+  platformType:
+    range: string
+    multivalued: false
+    description: 'What kind of runtime platform this is: gke, eks, aks, pcf, cloud, onprem. The value
+      is a short lowercase token, not a display name — agents compare it, they do not read it aloud.'
   protectedBy:
     range: Firewall
     multivalued: true
@@ -496,8 +532,12 @@ slots:
     description: Traffic for a prefix/application routes via this device or link (from routing tables
       / SD-WAN policy).
   runsOn:
-    range: Server
+    any_of:
+    - range: RuntimePlatform
+    - range: Server
     multivalued: true
+    description: An application runs on a server or a runtime platform (a GKE cluster, a PCF foundation,
+      a cloud region, an on-prem data center).
   serialNumber:
     range: string
     multivalued: false

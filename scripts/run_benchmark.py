@@ -146,6 +146,13 @@ TASKS = [
         "want": {"device:web-01", "link:web-api", "device:api-01"},
     },
     {
+        "name": "bridge_path_runtime_kg",
+        "dataset": "runtime-kg",
+        "run": lambda s: {r["element"] for r in
+                          q.bridge_path(s, "dep:svc-checkout-app-payment")},
+        "want": {"device:ingress-01", "link:ingress-api", "device:api-01"},
+    },
+    {
         "name": "stale_nodes",
         "dataset": "demo",
         "run": lambda s: {r["id"] for r in q.stale_nodes(s, days=7, now=NOW)},
@@ -167,12 +174,26 @@ def _load_custom_kg() -> MemoryStore:
     return store
 
 
+def _load_runtime_kg() -> MemoryStore:
+    fixtures = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
+    cfg = Config(
+        backend="memory", connectors=["custom-kg", "file"],
+        service_graph_file=str(fixtures / "runtime-service-graph.json"),
+        service_mapping_file=str(fixtures / "runtime-service-mapping.yaml"),
+        topology_file=str(fixtures / "runtime-network.json"),
+    )
+    store = MemoryStore(cfg)
+    load_topology(store, run_discovery(cfg))
+    return store
+
+
 def main() -> int:
     stores = {
         "demo": _load("demo"),
         "datacenter": _load("datacenter"),
         "demo+campus+datacenter": _load("demo", "campus", "datacenter"),
         "custom-kg": _load_custom_kg(),
+        "runtime-kg": _load_runtime_kg(),
     }
     print("| task | dataset | exact | F1 |")
     print("|---|---|---|---|")

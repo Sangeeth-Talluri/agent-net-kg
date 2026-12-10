@@ -251,6 +251,10 @@ net:TransitGateway a owl:Class ;
     rdfs:label "Transit Gateway / Hub" ;
     rdfs:comment "AWS Transit Gateway, Azure Virtual WAN hub, GCP Network Connectivity Center hub." .
 
+net:RuntimePlatform a owl:Class ;
+    rdfs:label "Runtime Platform" ;
+    rdfs:comment "Where a service runs: a Kubernetes cluster (GKE, EKS, AKS), a Cloud Foundry foundation (PCF), a cloud region, or an on-prem data center. A service runsOn a RuntimePlatform; the platform is where the service's runtime info lives (metrics, logs, traces), and the agent cites it when the fault is in the platform rather than the network." .
+
 # =====================================================================
 # 5. APPLICATIONS & SERVICES
 # =====================================================================
@@ -307,6 +311,14 @@ net:FirewallRule a owl:Class ;
 net:Metric a owl:Class ;
     rdfs:label "Metric" ;
     rdfs:comment "Time-series observation: interface utilization, latency, packet loss, BGP flap count." .
+
+net:Log a owl:Class ;
+    rdfs:label "Log" ;
+    rdfs:comment "A log stream or log entry attached to a service: the text the service wrote. An agent cites a log line the way it cites a metric — as evidence for or against a hypothesis." .
+
+net:Trace a owl:Class ;
+    rdfs:label "Trace" ;
+    rdfs:comment "A distributed trace: one request's path through services, with a span per hop. The spans show where latency came from when the network path is healthy but the request is slow." .
 
 net:Alert a owl:Class ;
     rdfs:label "Alert" ;
@@ -385,7 +397,8 @@ net:hosts a owl:ObjectProperty ;
 net:runsOn a owl:ObjectProperty ;
     rdfs:label "runs on" ;
     rdfs:domain net:BusinessApplication ;
-    rdfs:range net:Server ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( net:Server net:RuntimePlatform ) ] ;
+    rdfs:comment "An application runs on a server or a runtime platform (a GKE cluster, a PCF foundation, a cloud region, an on-prem data center)." ;
     owl:inverseOf net:hosts .
 
 net:routesVia a owl:ObjectProperty ;
@@ -467,6 +480,12 @@ net:generates a owl:ObjectProperty ;
     rdfs:label "generates" ;
     rdfs:comment "A device or link generates metrics, alerts, and flow records." .
 
+net:hasTelemetry a owl:ObjectProperty ;
+    rdfs:label "has telemetry" ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( net:BusinessService net:BusinessApplication net:APIService net:WebApplication net:Database ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( net:Metric net:Log net:Trace net:Alert ) ] ;
+    rdfs:comment "A service's telemetry: the metrics, logs, traces and alerts an agent can cite as evidence for or against a hypothesis. The telemetry lives on the service node, so the agent finds it without leaving the service graph." .
+
 net:causedBy a owl:ObjectProperty ;
     rdfs:label "caused by" ;
     rdfs:domain net:Incident ;
@@ -537,6 +556,11 @@ net:mtu a owl:DatatypeProperty ;
     rdfs:domain net:Interface ;
     rdfs:range xsd:integer ;
     rdfs:comment "MTU is a classic troubleshooting attribute: mismatches cause silent drops." .
+
+net:platformType a owl:DatatypeProperty ;
+    rdfs:domain net:RuntimePlatform ;
+    rdfs:range xsd:string ;
+    rdfs:comment "What kind of runtime platform this is: gke, eks, aks, pcf, cloud, onprem. The value is a short lowercase token, not a display name — agents compare it, they do not read it aloud." .
 
 net:speedMbps a owl:DatatypeProperty ;
     rdfs:domain net:Interface ;

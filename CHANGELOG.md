@@ -32,7 +32,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
     `dependsOn`.
 - Benchmark task 14 (`bridge_path_custom_kg`): the bridge on a
   custom-KG service graph + a file-loaded network, scored 14/14.
+- Ontology additions for a service-oriented KG's runtime shape:
+  `RuntimePlatform` (where a service runs: a GKE cluster, a PCF
+  foundation, a cloud region, an on-prem data center) with the
+  `platformType` datatype property (gke, pcf, cloud, onprem, ...);
+  `Log` and `Trace` beside `Metric`; `hasTelemetry` from a service
+  to its metrics, logs, traces and alerts; `runsOn` now ranges over
+  a server *or* a runtime platform. The custom-KG adapter's mapping
+  gains `platforms`, `telemetry` and `telemetry_rels` keys, and the
+  bridge only counts a device as a host (a platform is context, not
+  a path element). A worked fixture mirrors that shape
+  (`tests/fixtures/runtime-service-graph.json`,
+  `runtime-service-mapping.yaml`, `runtime-network.json`), with
+  benchmark task 15 scoring it (15/15).
 - `docs/service-graphs.md`: the adapter mappings and the bridge.
+
+### Fixed
+
+- The LinkML generator's union-range handling: `any_of` was emitted
+  as bare class names, which `linkml generate` rejects. It now emits
+  a list of slot expressions (`- range: <Class>`). This was latent
+  until `runsOn` and `hasTelemetry` gained union ranges.
 
 ## [0.3.0] - 2026-12-09
 

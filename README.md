@@ -226,7 +226,7 @@ but not published. See [`docs/mcp-registry.md`](docs/mcp-registry.md).
 
 | Path | What it is |
 |---|---|
-| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (547 triples) |
+| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (594 triples) |
 | [`agent-net-kg.context.jsonld`](agent-net-kg.context.jsonld) | JSON-LD context generated from the ontology — the same facts as JSON |
 | [`shapes/agent-net-kg.shacl.ttl`](shapes/agent-net-kg.shacl.ttl) | SHACL shapes: required properties and valid values, enforced in CI |
 | [`kg_builder/`](kg_builder/) | Config, stores (FalkorDB/Neo4j/memory), loader, queries, discovery, RDF export, MCP server, verification |
@@ -236,7 +236,7 @@ but not published. See [`docs/mcp-registry.md`](docs/mcp-registry.md).
 | [`sample-instances-campus.ttl`](sample-instances-campus.ttl) | Second dataset: a small campus with a ground-truth single point of failure |
 | [`sample-instances-datacenter.ttl`](sample-instances-datacenter.ttl) | Third dataset: two data centers, spine-leaf + MPLS, a branch SPOF |
 | [`sparql/`](sparql/) | SPARQL playground: the 12 queries as `.rq` files + Fuseki setup |
-| [`BENCHMARKS.md`](BENCHMARKS.md) | Scored benchmark — the queries against ground truth across all three datasets plus the custom-KG bridge (14/14) |
+| [`BENCHMARKS.md`](BENCHMARKS.md) | Scored benchmark — the queries against ground truth across all three datasets plus the custom-KG bridge (15/15) |
 | [`docs/service-graphs.md`](docs/service-graphs.md) | The service-graph adapters: Backstage, ServiceNow CMDB, and your own KG — and the bridge builder that joins them to the network |
 | [`linkml/`](linkml/) | LinkML single source of truth, generated from the ontology (schema, JSON Schema, JSON-LD context) |
 | [`docs/yang-mapping.yaml`](docs/yang-mapping.yaml) | Ontology → YANG mapping (IETF NMOP alignment) |
@@ -332,7 +332,12 @@ ontology itself, so the Turtle and the JSON can never drift apart.
   services, applications, `dependsOn`/`runsOn` from `cmdb_rel_ci`),
   and a generic custom-KG adapter (JSON graph + YAML mapping) — plus
   the bridge builder that joins a service dependency to a network
-  path, and a 14th benchmark task scoring it (14/14).
+  path, and benchmark tasks scoring it (15/15). The ontology now
+  covers a service-oriented KG's runtime shape: `RuntimePlatform`
+  (GKE, PCF, cloud, on-prem) with `platformType`, `Log` and `Trace`
+  beside `Metric`, and `hasTelemetry` from a service to its
+  telemetry — so a service's "where it runs" and its metrics, logs
+  and traces are in the graph an agent reasons over.
 - **Next:** publish the package on PyPI, publish the MCP Registry
   entry, contribute the llm-on-a-stick section upstream, refresh the
   demo video for v0.3.0.

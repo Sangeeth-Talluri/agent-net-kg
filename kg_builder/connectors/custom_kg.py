@@ -19,17 +19,28 @@ Mapping file (YAML)::
       - CALLS
     endpoints:
       Endpoint: host               # source label -> property naming the host device
+    platforms:
+      RuntimePlatform: platform    # source label -> property naming the platform type
+    telemetry:
+      Metric: Metric               # source label -> ontology class
+      Log: Log
+      Trace: Trace
+    telemetry_rels:
+      - HAS_TELEMETRY              # source rel types that link a service to its telemetry
     host_rels:
-      - RUNS_ON                    # source rel types that mean "runs on a device"
+      - RUNS_ON                    # source rel types that mean "runs on a device/platform"
 
 Source ids that already contain a ``:`` are used as-is (``svc:checkout``);
 others get the class's conventional prefix (``svc:``, ``app:``,
-``db:``). The connector emits service nodes, ``dependsOn``
-relationships, and ServiceEndpoint nodes with ``endpointHostedOn``
-where the host is known. It does not create ServiceDependency or
-NetworkPath nodes — ``kg_builder/bridge.py`` builds those after
-discovery, when both services have a resolvable hosting device and a
-network path exists between them.
+``db:``, ``endpoint:``, ``platform:``, ``metric:``, ``log:``,
+``trace:``). The connector emits service nodes, ``dependsOn``
+relationships, ServiceEndpoint nodes with ``endpointHostedOn`` where
+the host is known, RuntimePlatform nodes with ``platformType`` (gke,
+pcf, cloud, onprem, ...) where the service runs, and telemetry nodes
+(Metric, Log, Trace) linked by ``hasTelemetry``. It does not create
+ServiceDependency or NetworkPath nodes — ``kg_builder/bridge.py``
+builds those after discovery, when both services have a resolvable
+hosting device and a network path exists between them.
 """
 
 from __future__ import annotations
@@ -47,6 +58,11 @@ _PREFIX = {
     "BusinessApplication": "app",
     "Database": "db",
     "ServiceEndpoint": "endpoint",
+    "RuntimePlatform": "platform",
+    "Metric": "metric",
+    "Log": "log",
+    "Trace": "trace",
+    "Alert": "alert",
 }
 
 
@@ -93,10 +109,13 @@ def _build(graph: dict, mapping: dict) -> Topology:
     services = mapping.get("services") or {}
     dependencies = set(mapping.get("dependencies") or [])
     endpoints = mapping.get("endpoints") or {}
+    platforms = mapping.get("platforms") or {}
+    telemetry = mapping.get("telemetry") or {}
+    telemetry_rels = set(mapping.get("telemetry_rels") or ["HAS_TELEMETRY"])
     host_rels = set(mapping.get("host_rels") or ["RUNS_ON"])
     name_prop = mapping.get("name_property", "name")
     t = Topology()
-    # First pass: service and endpoint nodes.
+    # First pass: service, platform, endpoint and telemetry nodes.
     node_ids: dict[str, str] = {}
     for node in graph.get("nodes", []):
         labels = node.get("labels") or []
@@ -111,6 +130,20 @@ def _build(graph: dict, mapping: dict) -> Topology:
                        discoverySource="Custom KG", confidence=0.9)
             node_ids[source_id] = node_id
             continue
+        matched_platform = [l for l in labels if l in platforms]
+        if matched_platform:
+            node_id = _node_id(source_id, "RuntimePlatform")
+            platform_props = {
+                "name": props.get(name_prop, source_id),
+                "discoverySource": "Custom KG",
+                "confidence": 0.9,
+            }
+            platform_type = props.get(platforms[matched_platform[0]])
+            if platform_type:
+                platform_props["platformType"] = platform_type
+            t.add_node("RuntimePlatform", node_id, **platform_props)
+            node_ids[source_id] = node_id
+            continue
         matched_endpoint = [l for l in labels if l in endpoints]
         if matched_endpoint:
             node_id = _node_id(source_id, "ServiceEndpoint")
@@ -123,6 +156,16 @@ def _build(graph: dict, mapping: dict) -> Topology:
             if host:
                 t.add_rel("ENDPOINT_HOSTED_ON", node_id,
                           _node_id(str(host), "Router"))
+            continue
+        matched_telemetry = [telemetry[l] for l in labels if l in telemetry]
+        if matched_telemetry:
+            label = matched_telemetry[0]
+            node_id = _node_id(source_id, label)
+            t.add_node(label, node_id,
+                       name=props.get(name_prop, source_id),
+                       discoverySource="Custom KG", confidence=0.9)
+            node_ids[source_id] = node_id
+            continue
     # Second pass: relationships.
     for rel in graph.get("rels", []):
         rel_type = rel.get("type", "")
@@ -132,8 +175,13 @@ def _build(graph: dict, mapping: dict) -> Topology:
                 t.add_rel("DEPENDS_ON", node_ids[start], node_ids[end])
         elif rel_type in host_rels:
             if start in node_ids:
-                t.add_rel("RUNS_ON", node_ids[start],
-                          _node_id(end, "Router"))
+                # The target is a known node (a platform or a device)
+                # when it is in the graph; otherwise it is a device id.
+                target = node_ids.get(end) or _node_id(end, "Router")
+                t.add_rel("RUNS_ON", node_ids[start], target)
+        elif rel_type in telemetry_rels:
+            if start in node_ids and end in node_ids:
+                t.add_rel("HAS_TELEMETRY", node_ids[start], node_ids[end])
         elif (rel_type == "EXPOSES_ENDPOINT" and start in node_ids
                 and end in node_ids):
             t.add_rel("EXPOSES_ENDPOINT", node_ids[start],

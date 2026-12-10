@@ -1,0 +1,28 @@
+# Mapping for the runtime service graph fixture: a service-oriented KG
+# where each service carries its runtime platform, its telemetry, and
+# its upstream / downstream / database dependencies.
+services:
+  Service: BusinessService
+  Microservice: APIService
+  WebApp: WebApplication
+  Database: Database
+# A dependency is a dependency whatever the source calls it.
+dependencies:
+  - DEPENDS_ON
+  - CALLS
+# Where the service runs: the source label -> the property holding the
+# platform type (gke, pcf, cloud, onprem, ...).
+platforms:
+  RuntimePlatform: platform
+# The service's telemetry: the source label -> the ontology class.
+telemetry:
+  Metric: Metric
+  Log: Log
+  Trace: Trace
+# The source rel type that links a service to its telemetry.
+telemetry_rels:
+  - HAS_TELEMETRY
+endpoints:
+  Endpoint: host
+host_rels:
+  - RUNS_ON

@@ -57,16 +57,29 @@ def _is_service(node) -> bool:
 
 
 def _host_device(topo: Topology, service_id: str) -> str | None:
-    """The device hosting a service, if the graph says so."""
+    """The device hosting a service, if the graph says so.
+
+    A service can run on a RuntimePlatform (GKE, PCF, on-prem) and
+    still be hosted on a device (its endpoint's host). Only a device
+    counts here: the bridge needs a network element to path from.
+    """
+    by_id = {n.id: n for n in topo.nodes}
+
+    def _is_device(node_id: str) -> bool:
+        node = by_id.get(node_id)
+        return node is not None and _is_network(node)
+
     for rel in topo.rels:
-        if rel.type == "RUNS_ON" and rel.start_id == service_id:
+        if rel.type == "RUNS_ON" and rel.start_id == service_id \
+                and _is_device(rel.end_id):
             return rel.end_id
     for rel in topo.rels:
         if rel.type == "EXPOSES_ENDPOINT" and rel.start_id == service_id:
             endpoint = rel.end_id
             for host_rel in topo.rels:
                 if (host_rel.type == "ENDPOINT_HOSTED_ON"
-                        and host_rel.start_id == endpoint):
+                        and host_rel.start_id == endpoint
+                        and _is_device(host_rel.end_id)):
                     return host_rel.end_id
     return None
 

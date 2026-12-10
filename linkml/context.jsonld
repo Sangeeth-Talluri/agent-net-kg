@@ -115,6 +115,10 @@
          "@type": "@id",
          "@id": "hasNetworkPath"
       },
+      "hasTelemetry": {
+         "@type": "@id",
+         "@id": "hasTelemetry"
+      },
       "hostname": {
          "@id": "hostname"
       },
@@ -180,6 +184,9 @@
       "peersWith": {
          "@type": "@id",
          "@id": "peersWith"
+      },
+      "platformType": {
+         "@id": "platformType"
       },
       "protectedBy": {
          "@type": "@id",
@@ -396,6 +403,9 @@
       "LoadBalancer": {
          "@id": "LoadBalancer"
       },
+      "Log": {
+         "@id": "Log"
+      },
       "LogicalNetwork": {
          "@id": "LogicalNetwork"
       },
@@ -444,6 +454,9 @@
       "RoutingDomain": {
          "@id": "RoutingDomain"
       },
+      "RuntimePlatform": {
+         "@id": "RuntimePlatform"
+      },
       "SDWANEdge": {
          "@id": "SDWANEdge"
       },
@@ -470,6 +483,9 @@
       },
       "Switch": {
          "@id": "Switch"
+      },
+      "Trace": {
+         "@id": "Trace"
       },
       "TransitGateway": {
          "@id": "TransitGateway"

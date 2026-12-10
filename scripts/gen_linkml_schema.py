@@ -80,13 +80,16 @@ def _range(graph, prop):
         if uri.startswith(str(XSD)):
             return XSD_TO_LINKML.get(uri, "string")
         return _name(ranges[0])
-    # Union range (an anonymous owl:unionOf collection).
+    # Union range (an anonymous owl:unionOf collection). LinkML's
+    # any_of needs a list of slot expressions (each with a range),
+    # not bare class names.
     members = []
     for r in ranges:
         if isinstance(r, rdflib.BNode):
             for union in graph.objects(r, OWL.unionOf):
                 members.extend(_name(m) for m in rdflib.collection.Collection(graph, union))
-    return {"any_of": sorted(set(members))} if members else None
+    return ({"any_of": [{"range": m} for m in sorted(set(members))]}
+            if members else None)
 
 
 def _domain_classes(graph, prop):

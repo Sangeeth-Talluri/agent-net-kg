@@ -17,7 +17,7 @@ padding:.4rem .6rem;text-align:left;font-size:.9rem} th{background:#f6f8fa}
 a{color:#0969da}
 </style></head><body>
 <h1>Network Topology Ontology for Agent-Driven Troubleshooting</h1>
-<p><strong>Version 0.3.0</strong> · 547 triples ·
+<p><strong>Version 0.3.0</strong> · 594 triples ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg">GitHub</a> ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/ontology.ttl">ontology.ttl</a> ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/docs/comparison.md">comparison</a></p>
@@ -31,7 +31,7 @@ document.getElementById('search').addEventListener('input', e => {
   });
 });
 </script>
-<h2>Classes (82)</h2>
+<h2>Classes (85)</h2>
 <section><h2>BusinessApplication</h2>
 <article class=term data-name='apiservice'><h3><code>net:APIService</code> <span class=kind>class</span></h3><p class=label>API Service</p><p>A network-reachable API backing a business capability.</p><p class=meta>Subclass of: BusinessApplication</p></article>
 <article class=term data-name='database'><h3><code>net:Database</code> <span class=kind>class</span></h3><p class=label>Database</p><p>A database backing a service. Kept in the graph because &#x27;the DB is slow&#x27; is often really &#x27;the path to the DB is slow&#x27;.</p><p class=meta>Subclass of: BusinessApplication</p></article>
@@ -118,6 +118,7 @@ document.getElementById('search').addEventListener('input', e => {
 <article class=term data-name='incident'><h3><code>net:Incident</code> <span class=kind>class</span></h3><p class=label>Incident</p><p>A troubleshooting ticket / outage record.</p></article>
 <article class=term data-name='interface'><h3><code>net:Interface</code> <span class=kind>class</span></h3><p class=label>Network Interface / Port</p><p>Physical or logical interface on a device (incl. sub-interfaces, SVIs, loopbacks, tunnel interfaces).</p></article>
 <article class=term data-name='link'><h3><code>net:Link</code> <span class=kind>class</span></h3><p class=label>Link</p><p>A connection between two interfaces. Subclasses distinguish underlay vs overlay.</p></article>
+<article class=term data-name='log'><h3><code>net:Log</code> <span class=kind>class</span></h3><p class=label>Log</p><p>A log stream or log entry attached to a service: the text the service wrote. An agent cites a log line the way it cites a metric — as evidence for or against a hypothesis.</p></article>
 <article class=term data-name='logicalnetwork'><h3><code>net:LogicalNetwork</code> <span class=kind>class</span></h3><p class=label>Logical Network</p></article>
 <article class=term data-name='metric'><h3><code>net:Metric</code> <span class=kind>class</span></h3><p class=label>Metric</p><p>Time-series observation: interface utilization, latency, packet loss, BGP flap count.</p></article>
 <article class=term data-name='networkdevice'><h3><code>net:NetworkDevice</code> <span class=kind>class</span></h3><p class=label>Network Device</p></article>
@@ -126,18 +127,20 @@ document.getElementById('search').addEventListener('input', e => {
 <article class=term data-name='region'><h3><code>net:Region</code> <span class=kind>class</span></h3><p class=label>Geographic Region</p><p>e.g. US-East, US-Central. Groups sites for blast-radius analysis.</p></article>
 <article class=term data-name='remediationaction'><h3><code>net:RemediationAction</code> <span class=kind>class</span></h3><p class=label>Remediation Action</p><p>A fix the agent can propose or execute: fail over a circuit, roll back a change, open a ticket.</p></article>
 <article class=term data-name='rootcause'><h3><code>net:RootCause</code> <span class=kind>class</span></h3><p class=label>Root Cause</p><p>The confirmed underlying cause of an incident, linked to the failing element and the fix.</p></article>
+<article class=term data-name='runtimeplatform'><h3><code>net:RuntimePlatform</code> <span class=kind>class</span></h3><p class=label>Runtime Platform</p><p>Where a service runs: a Kubernetes cluster (GKE, EKS, AKS), a Cloud Foundry foundation (PCF), a cloud region, or an on-prem data center. A service runsOn a RuntimePlatform; the platform is where the service&#x27;s runtime info lives (metrics, logs, traces), and the agent cites it when the fault is in the platform rather than the network.</p></article>
 <article class=term data-name='securityzone'><h3><code>net:SecurityZone</code> <span class=kind>class</span></h3><p class=label>Security Zone</p><p>Trust zone: e.g. PCI-CDE, store-LAN, DMZ, cloud-prod, guest.</p></article>
 <article class=term data-name='server'><h3><code>net:Server</code> <span class=kind>class</span></h3><p class=label>Server</p><p>Physical or virtual compute host.</p></article>
 <article class=term data-name='servicedependency'><h3><code>net:ServiceDependency</code> <span class=kind>class</span></h3><p class=label>Service Dependency</p><p>A directed dependency between two services (checkout calls payment), reified as a node so it can carry its own network path, latency/error budgets, and history.</p></article>
 <article class=term data-name='serviceendpoint'><h3><code>net:ServiceEndpoint</code> <span class=kind>class</span></h3><p class=label>Service Endpoint</p><p>A network-reachable endpoint of a service (host:port, URL, queue). The hinge between the service graph and the network graph: an agent starts at the failing service, follows its endpoint, and lands on the network path.</p></article>
 <article class=term data-name='site'><h3><code>net:Site</code> <span class=kind>class</span></h3><p class=label>Site</p><p>Any physical location with network presence.</p></article>
+<article class=term data-name='trace'><h3><code>net:Trace</code> <span class=kind>class</span></h3><p class=label>Trace</p><p>A distributed trace: one request&#x27;s path through services, with a span per hop. The spans show where latency came from when the network path is healthy but the request is slow.</p></article>
 <article class=term data-name='transitgateway'><h3><code>net:TransitGateway</code> <span class=kind>class</span></h3><p class=label>Transit Gateway / Hub</p><p>AWS Transit Gateway, Azure Virtual WAN hub, GCP Network Connectivity Center hub.</p></article>
 <article class=term data-name='troubleshootingsession'><h3><code>net:TroubleshootingSession</code> <span class=kind>class</span></h3><p class=label>Troubleshooting Session</p><p>One agent investigation: symptom, hypotheses tried, evidence gathered, root cause found. Sessions accumulate into organizational memory — the next agent starts from the last answer.</p></article>
 <article class=term data-name='vpc'><h3><code>net:VPC</code> <span class=kind>class</span></h3><p class=label>VPC / Virtual Network</p><p>AWS VPC, Azure VNet, GCP VPC.</p></article>
 <article class=term data-name='vendor'><h3><code>net:Vendor</code> <span class=kind>class</span></h3><p class=label>Vendor</p><p>Equipment or service vendor (Cisco, Palo Alto, Arista, Equinix, AWS...).</p></article>
 </section>
 
-<h2>Object properties (45)</h2>
+<h2>Object properties (46)</h2>
 <table><tr><th>Property</th><th>Label</th><th>Domain</th><th>Range</th></tr>
 <tr><td><code>net:advertises</code></td><td>advertises prefix</td><td>Router</td><td>IPPrefix</td></tr>
 <tr><td><code>net:appliesTo</code></td><td>applies to</td><td>FirewallPolicy</td><td>Firewall</td></tr>
@@ -159,6 +162,7 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:hasIPAddress</code></td><td>has IP address</td><td>Interface</td><td>IPAddress</td></tr>
 <tr><td><code>net:hasInterface</code></td><td>has interface</td><td>NetworkDevice</td><td>Interface</td></tr>
 <tr><td><code>net:hasNetworkPath</code></td><td>has network path</td><td>ServiceDependency</td><td>NetworkPath</td></tr>
+<tr><td><code>net:hasTelemetry</code></td><td>has telemetry</td><td></td><td>nd409a7e9b64e48e89b16437f99c9b27bb10</td></tr>
 <tr><td><code>net:hosts</code></td><td>hosts</td><td>Server</td><td>BusinessApplication</td></tr>
 <tr><td><code>net:identifiesRootCause</code></td><td>identifies root cause</td><td>Hypothesis</td><td>RootCause</td></tr>
 <tr><td><code>net:impactedBy</code></td><td>impacted by</td><td>BusinessService</td><td>Incident</td></tr>
@@ -176,7 +180,7 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:refutedBy</code></td><td>refuted by</td><td>Hypothesis</td><td>Evidence</td></tr>
 <tr><td><code>net:resolvedBy</code></td><td>resolved by</td><td>Incident</td><td>RemediationAction</td></tr>
 <tr><td><code>net:routesVia</code></td><td>routes via</td><td></td><td></td></tr>
-<tr><td><code>net:runsOn</code></td><td>runs on</td><td>BusinessApplication</td><td>Server</td></tr>
+<tr><td><code>net:runsOn</code></td><td>runs on</td><td>BusinessApplication</td><td>nd409a7e9b64e48e89b16437f99c9b27bb1</td></tr>
 <tr><td><code>net:serves</code></td><td>serves</td><td>BusinessService</td><td>Site</td></tr>
 <tr><td><code>net:supportedBy</code></td><td>supported by</td><td>Hypothesis</td><td>Evidence</td></tr>
 <tr><td><code>net:terminatesAt</code></td><td>terminates at</td><td>Link</td><td>Interface</td></tr>
@@ -184,7 +188,7 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:traverses</code></td><td>traverses</td><td></td><td></td></tr>
 <tr><td><code>net:upstreamOf</code></td><td>upstream of</td><td></td><td></td></tr>
 <tr><td><code>net:usesCircuit</code></td><td>uses circuit</td><td>Site</td><td>Link</td></tr></table>
-<h2>Datatype properties (22)</h2>
+<h2>Datatype properties (23)</h2>
 <table><tr><th>Property</th><th>Label</th><th>Domain</th><th>Range</th></tr>
 <tr><td><code>net:asn</code></td><td>asn</td><td>Router</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
 <tr><td><code>net:bandwidthMbps</code></td><td>bandwidthMbps</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
@@ -201,6 +205,7 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:model</code></td><td>model</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:mtu</code></td><td>mtu</td><td>Interface</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
 <tr><td><code>net:name</code></td><td>name</td><td></td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:platformType</code></td><td>platformType</td><td>RuntimePlatform</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:serialNumber</code></td><td>serialNumber</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:slaTier</code></td><td>slaTier</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:speedMbps</code></td><td>speedMbps</td><td>Interface</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>

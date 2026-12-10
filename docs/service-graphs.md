@@ -132,6 +132,37 @@ the JSON shape first — the adapter is deliberately file-based so the
 mapping is explicit and testable. A live-query adapter is the
 follow-up, not the first step.
 
+### A service-oriented KG: runtime, telemetry, dependencies
+
+The shape this adapter was built for: each service is a node, and it
+carries its runtime info — where it runs, its telemetry, and its
+dependencies.
+
+- **Where it runs.** A service `runsOn` a `RuntimePlatform` — a GKE
+  cluster, a PCF foundation, a cloud region, an on-prem data center —
+  with `platformType` set to a short token (`gke`, `pcf`, `cloud`,
+  `onprem`). In the mapping file, `platforms` says which source label
+  is a platform and which property holds the type:
+  `platforms: {RuntimePlatform: platform}`.
+- **Telemetry.** A service `hasTelemetry` to its `Metric`, `Log` and
+  `Trace` nodes — the metrics, logs and traces an agent cites as
+  evidence for or against a hypothesis. In the mapping file,
+  `telemetry` maps source labels to ontology classes and
+  `telemetry_rels` names the source relationship types that link a
+  service to its telemetry.
+- **Dependencies.** Upstream (who calls it), downstream (what it
+  calls), and database dependencies are all `dependsOn` relationships
+  in the ontology's terms. A service that runs on a platform still
+  needs a device host for the bridge to join it to a network path —
+  that comes from its endpoint's `endpointHostedOn`, or from a
+  `runsOn` to a device. A dependency whose services have no device
+  host keeps its plain `dependsOn`: known, but with no invented path.
+
+A worked fixture mirrors this shape in `tests/fixtures/`
+(`runtime-service-graph.json`, `runtime-service-mapping.yaml`,
+`runtime-network.json`), with a test (`tests/test_runtime_kg.py`) and
+benchmark task 15 scoring the bridge on it.
+
 ## The bridge builder
 
 `kg_builder/bridge.py` runs at the end of discovery, on the merged

@@ -49,6 +49,7 @@ PROP_MAP = {
     "action": NET.action,
     "name": NET.name,
     "description": NET.description,
+    "platformType": NET.platformType,
     "storeNumber": NET.storeNumber,
     "confidence": NET.confidence,
     "discoverySource": NET.discoverySource,
