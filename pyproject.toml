@@ -12,6 +12,7 @@ license = { text = "MIT" }
 dependencies = [
     "requests>=2.31",
     "rdflib>=7.0",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
@@ -24,7 +25,7 @@ mcp = ["mcp>=2.0"]
 batfish = ["pybatfish>=0.36"]
 linkml = ["linkml>=1.8"]
 all = ["agent-net-kg[falkor,neo4j,aws,azure,llm,mcp,batfish]"]
-dev = ["pytest>=8.0", "ruff>=0.4", "rdflib>=7.0", "pyshacl>=0.25", "pillow>=10.0", "mcp>=2.0", "pyyaml>=6.0"]
+dev = ["pytest>=8.0", "ruff>=0.4", "rdflib>=7.0", "pyshacl>=0.25", "pillow>=10.0", "mcp>=2.0"]
 
 [project.scripts]
 kg-load = "kg_builder.cli:main"

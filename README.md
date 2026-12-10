@@ -102,6 +102,17 @@ into the graph every run, so it converges on reality instead of
 duplicating it. Every fact carries a confidence score, a discovery source,
 and a `lastSeen` timestamp.
 
+**Service graphs.** The network is half the story; the other half is
+which services depend on which. The `backstage`, `servicenow` and
+`custom-kg` connectors bring the service graph — from the Backstage
+catalog, from ServiceNow CMDB business services and relationships, or
+from a knowledge graph you built yourself (a JSON export plus a
+mapping file that says what your labels mean). All three produce the
+same thing (service nodes + `dependsOn`), and the bridge builder
+(`kg_builder/bridge.py`) joins each dependency to a network path when
+both services have a resolvable hosting device. See
+[`docs/service-graphs.md`](docs/service-graphs.md).
+
 | Connector | Source | Needs |
 |---|---|---|
 | `demo` | Built-in fictional enterprise | Nothing — always works |
@@ -116,6 +127,8 @@ and a `lastSeen` timestamp.
 | `netbox` | NetBox source of truth: sites, devices, circuits, prefixes | `NETBOX_URL`, `NETBOX_TOKEN` (read-only) |
 | `suzieq` | Suzieq observed state: devices, interfaces, BGP (timestamped) | `SUZIEQ_URL`, `SUZIEQ_API_KEY` |
 | `infrahub` | Infrahub graph-native source of truth: devices, interfaces, IPs | `INFRAHUB_URL`, `INFRAHUB_API_TOKEN` |
+| `backstage` | Backstage software catalog: Systems, Components, APIs, Resources → the service graph | `BACKSTAGE_URL`, `BACKSTAGE_TOKEN` (optional) |
+| `custom-kg` | Your own service graph from a JSON file + a mapping file | `KG_SERVICE_GRAPH`, `KG_SERVICE_MAPPING` |
 | `campus` | Built-in second dataset: a small campus with a known SPOF | Nothing — always works |
 | `datacenter` | Built-in third dataset: two DCs, spine-leaf + MPLS, a branch SPOF | Nothing — always works |
 | `file` | A topology from a JSON file (fixtures, one-off imports, canaries) | `KG_TOPOLOGY_FILE` |
@@ -223,7 +236,8 @@ but not published. See [`docs/mcp-registry.md`](docs/mcp-registry.md).
 | [`sample-instances-campus.ttl`](sample-instances-campus.ttl) | Second dataset: a small campus with a ground-truth single point of failure |
 | [`sample-instances-datacenter.ttl`](sample-instances-datacenter.ttl) | Third dataset: two data centers, spine-leaf + MPLS, a branch SPOF |
 | [`sparql/`](sparql/) | SPARQL playground: the 12 queries as `.rq` files + Fuseki setup |
-| [`BENCHMARKS.md`](BENCHMARKS.md) | Scored benchmark — the queries against ground truth across all three datasets (13/13) |
+| [`BENCHMARKS.md`](BENCHMARKS.md) | Scored benchmark — the queries against ground truth across all three datasets plus the custom-KG bridge (14/14) |
+| [`docs/service-graphs.md`](docs/service-graphs.md) | The service-graph adapters: Backstage, ServiceNow CMDB, and your own KG — and the bridge builder that joins them to the network |
 | [`linkml/`](linkml/) | LinkML single source of truth, generated from the ontology (schema, JSON Schema, JSON-LD context) |
 | [`docs/yang-mapping.yaml`](docs/yang-mapping.yaml) | Ontology → YANG mapping (IETF NMOP alignment) |
 | [`llm-on-a-stick/`](llm-on-a-stick/) | Benchmark entry: 4 tasks for llm-on-a-stick, against the MCP server |
@@ -243,10 +257,11 @@ agent-net-kg/
 ├── pyproject.toml            # pip install -e ".[falkor|neo4j|aws|azure|llm|mcp|batfish|linkml]"
 ├── server.json               # MCP Registry entry for kg-mcp
 ├── ontology.ttl              # the ontology
-├── kg_builder/               # config, store, loader, queries, discovery, MCP, verify
+├── kg_builder/               # config, store, loader, queries, discovery, MCP, verify, bridge
 │   └── connectors/           # demo, campus, datacenter, netbox, suzieq,
-│                             # infrahub, meraki, dna_center, aws, azure,
-│                             # equinix, snmp_lldp, servicenow, bgp, file
+│                             # infrahub, backstage, custom-kg, meraki,
+│                             # dna_center, aws, azure, equinix, snmp_lldp,
+│                             # servicenow, bgp, file
 ├── agent/                    # troubleshoot.py (rule-based) + llm.py (Replicate)
 ├── sparql/                   # playground: 12 .rq queries + Fuseki setup
 ├── linkml/                   # LinkML schema + generated JSON Schema/context
@@ -312,6 +327,12 @@ ontology itself, so the Turtle and the JSON can never drift apart.
   Suzieq and Infrahub connectors, data-center dataset, YANG/NMOP
   mapping, LinkML single source of truth, SECURITY.md + hardening,
   llm-on-a-stick entry, MCP Registry entry prepared, benchmark 13/13.
+- **Unreleased:** service-graph adapters — a Backstage catalog
+  connector, a ServiceNow CMDB service-graph mapping (business
+  services, applications, `dependsOn`/`runsOn` from `cmdb_rel_ci`),
+  and a generic custom-KG adapter (JSON graph + YAML mapping) — plus
+  the bridge builder that joins a service dependency to a network
+  path, and a 14th benchmark task scoring it (14/14).
 - **Next:** publish the package on PyPI, publish the MCP Registry
   entry, contribute the llm-on-a-stick section upstream, refresh the
   demo video for v0.3.0.

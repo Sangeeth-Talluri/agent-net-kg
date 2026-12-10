@@ -242,7 +242,32 @@ by their NetBox role (router, switch, firewall, ...); circuits become
 `providesConnectivityTo` the site; circuit terminations wire up
 `usesCircuit` and `terminatesAt`.
 
-### Suzieq: the observed state
+### Service graphs: Backstage, ServiceNow CMDB, and your own KG
+
+The network connectors bring devices and links. The service graph —
+which services exist and which depends on which — comes from the
+system that already knows it:
+
+- **Backstage** (`backstage`): the software catalog. Systems become
+  `BusinessService`, Components become service nodes by type, APIs
+  become `ServiceEndpoint`s, and `dependsOn` / `consumesApis`
+  (resolved through the providing Component) become `dependsOn`
+  relationships.
+- **ServiceNow CMDB** (`servicenow`): `cmdb_ci_service` and
+  `cmdb_ci_appl` become `BusinessService` / `BusinessApplication`,
+  and `cmdb_rel_ci` relationships become `dependsOn` (direction from
+  the relationship type name) or `runsOn` (an application on a
+  server — the hosting the bridge uses).
+- **Your own KG** (`custom-kg`): a JSON export of your graph plus a
+  YAML mapping file that says what your labels and relationship types
+  mean. This is the adapter for a service graph you built yourself.
+
+All three produce the same thing, and the bridge builder
+(`kg_builder/bridge.py`, which runs at the end of discovery) joins
+each dependency to a network path when both services have a resolvable
+hosting device and a path exists between them. See
+`docs/service-graphs.md` for the full mapping tables and the worked
+example in `tests/fixtures/`.
 
 NetBox says what the network should look like; Suzieq says what it
 does look like, right now, timestamped. The `suzieq` connector reads

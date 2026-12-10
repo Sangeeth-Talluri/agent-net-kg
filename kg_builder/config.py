@@ -56,6 +56,10 @@ class Config:
     infrahub_api_token: str = ""
     infrahub_branch: str = "main"
     topology_file: str = ""
+    backstage_url: str = ""
+    backstage_token: str = ""
+    service_graph_file: str = ""
+    service_mapping_file: str = ""
     batfish_host: str = "localhost"
     batfish_network: str = "agent-net-kg"
     snmp_community: str = "public"
@@ -107,6 +111,10 @@ class Config:
             infrahub_api_token=os.environ.get("INFRAHUB_API_TOKEN", ""),
             infrahub_branch=os.environ.get("INFRAHUB_BRANCH", "main"),
             topology_file=os.environ.get("KG_TOPOLOGY_FILE", ""),
+            backstage_url=os.environ.get("BACKSTAGE_URL", ""),
+            backstage_token=os.environ.get("BACKSTAGE_TOKEN", ""),
+            service_graph_file=os.environ.get("KG_SERVICE_GRAPH", ""),
+            service_mapping_file=os.environ.get("KG_SERVICE_MAPPING", ""),
             batfish_host=os.environ.get("BATFISH_HOST", "localhost"),
             batfish_network=os.environ.get("BATFISH_NETWORK",
                                            "agent-net-kg"),

@@ -9,6 +9,7 @@ device seen by Meraki *and* by LLDP appears once.
 
 from __future__ import annotations
 
+from .bridge import build_bridge
 from .config import Config
 from .connectors import REGISTRY
 from .model import Topology
@@ -24,4 +25,4 @@ def run_discovery(config: Config) -> Topology:
         connector = REGISTRY[name]()
         discovered = connector.discover(config)
         topology.merge(discovered)
-    return topology
+    return build_bridge(topology)

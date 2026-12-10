@@ -20,6 +20,7 @@ expected set.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from pathlib import Path
 
 from kg_builder import queries as q
 from kg_builder.config import Config
@@ -138,6 +139,13 @@ TASKS = [
         "want": {("hyp:bgp-flap", "root:dx-bgp")},
     },
     {
+        "name": "bridge_path_custom_kg",
+        "dataset": "custom-kg",
+        "run": lambda s: {r["element"] for r in
+                          q.bridge_path(s, "dep:svc-checkout-app-payment")},
+        "want": {"device:web-01", "link:web-api", "device:api-01"},
+    },
+    {
         "name": "stale_nodes",
         "dataset": "demo",
         "run": lambda s: {r["id"] for r in q.stale_nodes(s, days=7, now=NOW)},
@@ -146,11 +154,25 @@ TASKS = [
 ]
 
 
+def _load_custom_kg() -> MemoryStore:
+    fixtures = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
+    cfg = Config(
+        backend="memory", connectors=["custom-kg", "file"],
+        service_graph_file=str(fixtures / "custom-service-graph.json"),
+        service_mapping_file=str(fixtures / "custom-service-mapping.yaml"),
+        topology_file=str(fixtures / "custom-network.json"),
+    )
+    store = MemoryStore(cfg)
+    load_topology(store, run_discovery(cfg))
+    return store
+
+
 def main() -> int:
     stores = {
         "demo": _load("demo"),
         "datacenter": _load("datacenter"),
         "demo+campus+datacenter": _load("demo", "campus", "datacenter"),
+        "custom-kg": _load_custom_kg(),
     }
     print("| task | dataset | exact | F1 |")
     print("|---|---|---|---|")

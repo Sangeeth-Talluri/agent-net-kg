@@ -1,7 +1,8 @@
 # Benchmarks
 
 The 10 troubleshooting queries, scored against ground truth on the three
-built-in datasets. This is a retrieval benchmark, not an LLM benchmark:
+built-in datasets, plus the bridge on a custom service graph. This is a
+retrieval benchmark, not an LLM benchmark:
 it measures whether the pipeline (connectors → loader → graph → query)
 returns the right answers. The agent's hypotheses stand on these
 queries, so a wrong answer here is a wrong root cause downstream.
@@ -16,7 +17,7 @@ Score is exact-set match per task (1 point) plus an F1 column for
 near-misses. Exit code is 0 only when every task scores 1.0. CI runs
 it on every push.
 
-Current score: **13/13 exact** (v0.3.0).
+Current score: **14/14 exact** (unreleased: v0.3.0 + service-graph adapters).
 
 ## Tasks
 
@@ -35,6 +36,7 @@ Current score: **13/13 exact** (v0.3.0).
 | 11 | `mtu_mismatch` | demo | `{}` (the demo has no interfaces) | Same: empty is correct |
 | 12 | `agent_session` | demo | `{(hyp:bgp-flap, root:dx-bgp)}` | The agent's memory of what it concluded |
 | 13 | `stale_nodes` | demo | `{device:ap-101-01}` | Only the AP is older than 7 days |
+| 14 | `bridge_path_custom_kg` | custom-kg (fixture) | the 3 elements of `dep:svc-checkout-app-payment` (`device:web-01`, `link:web-api`, `device:api-01`) | The bridge builder joins a custom service graph to a file-loaded network — the adapter story, scored |
 
 Ground truth was established by running the queries and reading the
 data, not by guessing. Task 4 is deliberately cross-dataset: the SPOF
@@ -42,7 +44,11 @@ query must return the campus and the branch and *not* any Acme site or
 either data center (each DC has two circuits: MPLS + DCI). Task 13 pins
 the clock to 2026-12-09T12:00:00Z (the `now` parameter on `stale_nodes`),
 because `lastSeen` values are fixed dates and staleness would otherwise
-drift with the real date.
+drift with the real date. Task 14 loads the custom-KG fixture
+(`tests/fixtures/custom-service-graph.json` +
+`custom-service-mapping.yaml`) together with the network fixture
+(`custom-network.json`) and scores the bridge the builder materializes
+for the checkout → payment dependency.
 
 ## Adding a task
 

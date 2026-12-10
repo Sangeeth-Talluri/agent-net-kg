@@ -14,6 +14,8 @@ one real system and return it as a normalized Topology.
 - campus: built-in second dataset, a small campus with a known SPOF
 - suzieq: Suzieq evidence feed (devices, interfaces, BGP state)
 - infrahub: Infrahub graph-native source of truth (GraphQL)
+- backstage: Backstage software catalog (Component/API/System/Resource)
+- custom-kg: a custom service graph from a JSON file + a mapping file
 - file: load a topology from a JSON file (fixtures, canaries)
 - datacenter: built-in third dataset, two DCs with spine-leaf + MPLS
 """
@@ -22,8 +24,10 @@ from __future__ import annotations
 
 from .aws import AWSConnector
 from .azure import AzureConnector
+from .backstage import BackstageConnector
 from .bgp import BGPConnector
 from .campus import CampusConnector
+from .custom_kg import CustomKGConnector
 from .datacenter import DataCenterConnector
 from .demo import DemoConnector
 from .dna_center import DNACenterConnector
@@ -52,4 +56,6 @@ REGISTRY = {
     "suzieq": SuzieqConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
+    "backstage": BackstageConnector,
+    "custom-kg": CustomKGConnector,
 }

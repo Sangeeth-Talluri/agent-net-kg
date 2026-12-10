@@ -3,6 +3,37 @@
 All notable changes to agent-net-kg are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Service-graph adapters, so the bridge layer maps onto the service
+  graph you already have instead of asking you to adopt a new one:
+  - Backstage connector (`backstage`): the software catalog API
+    (Systems, Components, APIs, Resources) mapped onto the bridge
+    layer — `dependsOn` from catalog `dependsOn` and `consumesApis`
+    (resolved through the providing Component), `exposesEndpoint`
+    from `providesApis`.
+  - ServiceNow CMDB service-graph mapping: `cmdb_ci_service` and
+    `cmdb_ci_appl` become `BusinessService` / `BusinessApplication`,
+    and `cmdb_rel_ci` relationships become `dependsOn` or `runsOn`
+    (direction from the `cmdb_rel_type` name). A CI's management IP
+    is now a proper `Interface` + `IPAddress` instead of a bare
+    property on the device.
+  - Custom-KG adapter (`custom-kg`): bring your own service graph as
+    a JSON export plus a YAML mapping file (source labels ->
+    ontology classes, source rel types -> dependencies, endpoint
+    host property).
+  - Bridge builder (`kg_builder/bridge.py`): runs after discovery on
+    the merged topology and materializes a `ServiceDependency` +
+    `NetworkPath` for each dependency whose services have a
+    resolvable hosting device and a network path between them.
+    Dependencies without a host or a path keep their plain
+    `dependsOn`.
+- Benchmark task 14 (`bridge_path_custom_kg`): the bridge on a
+  custom-KG service graph + a file-loaded network, scored 14/14.
+- `docs/service-graphs.md`: the adapter mappings and the bridge.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added

@@ -1,0 +1,16 @@
+# Mapping for the custom service graph fixture.
+# Source labels -> ontology classes for services.
+services:
+  Service: BusinessService
+  Microservice: APIService
+  Database: Database
+# Source relationship types that are dependencies (from -> to).
+dependencies:
+  - DEPENDS_ON
+  - CALLS
+# Source labels that are endpoints -> the property naming the host device.
+endpoints:
+  Endpoint: host
+# Source relationship types that mean "runs on a device".
+host_rels:
+  - RUNS_ON
