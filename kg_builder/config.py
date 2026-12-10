@@ -83,7 +83,7 @@ class Config:
     replicate_api_token: str = ""
     replicate_model: str = "meta/meta-llama-3-70b-instruct"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.0-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     @classmethod
     def from_env(cls) -> Config:
@@ -156,6 +156,6 @@ class Config:
                 "GEMINI_API_KEY", os.environ.get("GOOGLE_API_KEY", "")
             ),
             gemini_model=os.environ.get(
-                "GEMINI_MODEL", "gemini-2.0-flash"
+                "GEMINI_MODEL", "gemini-3.5-flash-lite"
             ),
         )

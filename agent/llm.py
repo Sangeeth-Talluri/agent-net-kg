@@ -9,7 +9,7 @@ default ``replicate``). Replicate needs ``REPLICATE_API_TOKEN`` (model
 overridable with ``REPLICATE_MODEL``). Gemini needs ``GEMINI_API_KEY``
 (or ``GOOGLE_API_KEY``) and is called over the REST API directly — no
 extra dependency beyond ``requests`` — with the model overridable via
-``GEMINI_MODEL`` (default ``gemini-2.0-flash``).
+``GEMINI_MODEL`` (default ``gemini-3.5-flash-lite``).
 """
 
 from __future__ import annotations

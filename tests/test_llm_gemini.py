@@ -35,7 +35,7 @@ def _gemini_config(**overrides):
     kwargs = {
         "llm_provider": "gemini",
         "gemini_api_key": "fake-key-for-test",
-        "gemini_model": "gemini-2.0-flash",
+        "gemini_model": "gemini-3.5-flash-lite",
     }
     kwargs.update(overrides)
     return Config(**kwargs)
@@ -66,7 +66,7 @@ def test_gemini_posts_prompt_and_returns_text(monkeypatch):
     )
     assert seen["url"] == (
         "https://generativelanguage.googleapis.com/v1beta/models/"
-        "gemini-2.0-flash:generateContent"
+        "gemini-3.5-flash-lite:generateContent"
     )
     assert seen["headers"]["x-goog-api-key"] == "fake-key-for-test"
     prompt = seen["body"]["contents"][0]["parts"][0]["text"]

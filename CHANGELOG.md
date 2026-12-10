@@ -38,9 +38,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `LLM_PROVIDER=gemini` (or `--llm-provider gemini`) summarizes the
   same graph evidence with a Gemini model over the REST API
   (`GEMINI_API_KEY` or `GOOGLE_API_KEY`, `GEMINI_MODEL` default
-  `gemini-2.0-flash`; no extra dependency beyond `requests`). Tested
-  against a fake HTTP transport — no live key or network. Replicate
-  remains the default.
+  `gemini-3.5-flash-lite` (2.0-flash and 2.5-flash are not available
+  to new keys — 2.5-flash returns 404 for them; the live test used
+  3.5-flash-lite); no extra dependency beyond `requests`). Tested
+  against a fake HTTP transport and live-tested with a real key via
+  the custom Gemini connector: the summary correctly cites the
+  degraded link, the maintenance change and the failover, without
+  inventing facts. Replicate remains the default.
 
 ## [0.3.1] - 2026-12-10
 
