@@ -127,6 +127,7 @@ both services have a resolvable hosting device. See
 | `netbox` | NetBox source of truth: sites, devices, circuits, prefixes | `NETBOX_URL`, `NETBOX_TOKEN` (read-only) |
 | `suzieq` | Suzieq observed state: devices, interfaces, BGP (timestamped) | `SUZIEQ_URL`, `SUZIEQ_API_KEY` |
 | `librenms` | LibreNMS observed state: devices, interfaces, BGP, active alerts | `LIBRENMS_URL`, `LIBRENMS_TOKEN` |
+| `panos` | Palo Alto PAN-OS firewall: firewall, interfaces, zones, security + NAT rules, IPSec tunnels | `PANOS_URL`, `PANOS_API_KEY`, `PANOS_VSYS` (default `vsys1`) |
 | `infrahub` | Infrahub graph-native source of truth: devices, interfaces, IPs | `INFRAHUB_URL`, `INFRAHUB_API_TOKEN` |
 | `backstage` | Backstage software catalog: Systems, Components, APIs, Resources → the service graph | `BACKSTAGE_URL`, `BACKSTAGE_TOKEN` (optional) |
 | `custom-kg` | Your own service graph from a JSON file + a mapping file | `KG_SERVICE_GRAPH`, `KG_SERVICE_MAPPING` |
@@ -231,11 +232,11 @@ but not published. See [`docs/mcp-registry.md`](docs/mcp-registry.md).
 
 | Path | What it is |
 |---|---|
-| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (594 triples) |
+| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (610 triples) |
 | [`agent-net-kg.context.jsonld`](agent-net-kg.context.jsonld) | JSON-LD context generated from the ontology — the same facts as JSON |
 | [`shapes/agent-net-kg.shacl.ttl`](shapes/agent-net-kg.shacl.ttl) | SHACL shapes: required properties and valid values, enforced in CI |
 | [`kg_builder/`](kg_builder/) | Config, stores (FalkorDB/Neo4j/memory), loader, queries, discovery, RDF export, MCP server, verification |
-| [`kg_builder/connectors/`](kg_builder/connectors/) | One connector per source system — now including NetBox, Suzieq, Infrahub, LibreNMS |
+| [`kg_builder/connectors/`](kg_builder/connectors/) | One connector per source system — now including NetBox, Suzieq, Infrahub, LibreNMS, PAN-OS |
 | [`agent/`](agent/) | Rule-based troubleshooting agent + optional Replicate LLM |
 | [`sample-instances.ttl`](sample-instances.ttl) | The demo enterprise as RDF (same data the demo connector builds) |
 | [`sample-instances-campus.ttl`](sample-instances-campus.ttl) | Second dataset: a small campus with a ground-truth single point of failure |

@@ -308,6 +308,11 @@ net:FirewallRule a owl:Class ;
     rdfs:label "Firewall Rule" ;
     rdfs:comment "One allow/deny rule: source zone/address, destination, port, action." .
 
+net:NATRule a owl:Class ;
+    rdfs:subClassOf net:FirewallRule ;
+    rdfs:label "NAT Rule" ;
+    rdfs:comment "A firewall policy rule that translates addresses/ports instead of allowing or denying: source NAT, destination NAT, or both. A subclass of FirewallRule because PAN-OS (and most NGFWs) keep NAT rules in the same Policies tree as security rules, enforced by the same policy." .
+
 net:Metric a owl:Class ;
     rdfs:label "Metric" ;
     rdfs:comment "Time-series observation: interface utilization, latency, packet loss, BGP flap count." .
@@ -613,6 +618,21 @@ net:slaTier a owl:DatatypeProperty ;
     rdfs:domain net:Link ;
     rdfs:range xsd:string ;
     rdfs:comment "e.g. gold / silver / best-effort. Drives failover priority." .
+
+net:action a owl:DatatypeProperty ;
+    rdfs:domain net:FirewallRule ;
+    rdfs:range xsd:string ;
+    rdfs:comment "What a firewall rule does: allow, deny, drop, reset — or nat for a NATRule. Declared here because the RDF export already emits it; it was previously undeclared in the ontology." .
+
+net:sourceTranslation a owl:DatatypeProperty ;
+    rdfs:domain net:NATRule ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Source translation of a NAT rule: what the source address/port is rewritten to, e.g. dynamic-ip-and-port to 203.0.113.10." .
+
+net:destinationTranslation a owl:DatatypeProperty ;
+    rdfs:domain net:NATRule ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Destination translation of a NAT rule: the translated address (and port, when set) a packet is rewritten to." .
 
 # =====================================================================
 # 9. AGENT BRIDGE LAYER — the network layer joins the service graph

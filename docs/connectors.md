@@ -174,6 +174,10 @@ on-box API reference before the field mapping is coded.
 
 ### 1. Palo Alto PAN-OS / Panorama — [V-live] + [V]
 
+**Built:** the `panos` connector reads this API into the graph
+(firewall, interfaces, zones, security + NAT rules, IPSec tunnels).
+Unreleased — in the next release after v0.3.1.
+
 **Auth.** (1) Enable API access for the admin (Device > Setup >
 Management / Panorama > Admin Roles — set REST API resources to Read
 Only for a least-privilege role, e.g. `Superuser (read-only)` [S]).

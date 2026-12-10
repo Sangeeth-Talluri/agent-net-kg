@@ -54,6 +54,10 @@ class Config:
     suzieq_api_key: str = ""
     librenms_url: str = ""
     librenms_token: str = ""
+    panos_url: str = ""
+    panos_api_key: str = ""
+    panos_vsys: str = "vsys1"
+    panos_api_version: str = "11.0"
     infrahub_url: str = ""
     infrahub_api_token: str = ""
     infrahub_branch: str = "main"
@@ -111,6 +115,10 @@ class Config:
             suzieq_api_key=os.environ.get("SUZIEQ_API_KEY", ""),
             librenms_url=os.environ.get("LIBRENMS_URL", ""),
             librenms_token=os.environ.get("LIBRENMS_TOKEN", ""),
+            panos_url=os.environ.get("PANOS_URL", ""),
+            panos_api_key=os.environ.get("PANOS_API_KEY", ""),
+            panos_vsys=os.environ.get("PANOS_VSYS", "vsys1"),
+            panos_api_version=os.environ.get("PANOS_API_VERSION", "11.0"),
             infrahub_url=os.environ.get("INFRAHUB_URL", ""),
             infrahub_api_token=os.environ.get("INFRAHUB_API_TOKEN", ""),
             infrahub_branch=os.environ.get("INFRAHUB_BRANCH", "main"),

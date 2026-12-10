@@ -47,6 +47,8 @@ PROP_MAP = {
     "cidr": NET.cidr,
     "asn": NET.asn,
     "action": NET.action,
+    "sourceTranslation": NET.sourceTranslation,
+    "destinationTranslation": NET.destinationTranslation,
     "name": NET.name,
     "description": NET.description,
     "platformType": NET.platformType,

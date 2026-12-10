@@ -12,6 +12,9 @@
       "net": "https://example.org/ontology/network#",
       "owl": "http://www.w3.org/2002/07/owl#",
       "@vocab": "https://example.org/ontology/network/",
+      "action": {
+         "@id": "action"
+      },
       "advertises": {
          "@type": "@id",
          "@id": "advertises"
@@ -66,6 +69,9 @@
       },
       "description": {
          "@id": "description"
+      },
+      "destinationTranslation": {
+         "@id": "destinationTranslation"
       },
       "discoverySource": {
          "@id": "discoverySource"
@@ -220,6 +226,9 @@
       },
       "slaTier": {
          "@id": "slaTier"
+      },
+      "sourceTranslation": {
+         "@id": "sourceTranslation"
       },
       "speedMbps": {
          "@type": "xsd:integer",
@@ -414,6 +423,9 @@
       },
       "MPLSLink": {
          "@id": "MPLSLink"
+      },
+      "NATRule": {
+         "@id": "NATRule"
       },
       "NetworkDevice": {
          "@id": "NetworkDevice"

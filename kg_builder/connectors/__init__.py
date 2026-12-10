@@ -14,6 +14,8 @@ one real system and return it as a normalized Topology.
 - campus: built-in second dataset, a small campus with a known SPOF
 - suzieq: Suzieq evidence feed (devices, interfaces, BGP state)
 - librenms: LibreNMS observed state (devices, interfaces, BGP, alerts)
+- panos: Palo Alto PAN-OS firewall (firewall, interfaces, zones,
+  security + NAT rules, IPSec tunnels)
 - infrahub: Infrahub graph-native source of truth (GraphQL)
 - backstage: Backstage software catalog (Component/API/System/Resource)
 - custom-kg: a custom service graph from a JSON file + a mapping file
@@ -38,6 +40,7 @@ from .infrahub import InfrahubConnector
 from .librenms import LibreNMSConnector
 from .meraki import MerakiConnector
 from .netbox import NetBoxConnector
+from .panos import PANOSConnector
 from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
 from .suzieq import SuzieqConnector
@@ -57,6 +60,7 @@ REGISTRY = {
     "datacenter": DataCenterConnector,
     "suzieq": SuzieqConnector,
     "librenms": LibreNMSConnector,
+    "panos": PANOSConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

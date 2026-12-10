@@ -1366,6 +1366,13 @@
             "additionalProperties": false,
             "description": "One allow/deny rule: source zone/address, destination, port, action.",
             "properties": {
+                "action": {
+                    "description": "What a firewall rule does: allow, deny, drop, reset \u2014 or nat for a NATRule. Declared here because the RDF export already emits it; it was previously undeclared in the ontology.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
                 "enforcedBy": {
                     "items": {
                         "$ref": "#/$defs/FirewallPolicy"
@@ -1893,6 +1900,44 @@
             "additionalProperties": false,
             "description": "Time-series observation: interface utilization, latency, packet loss, BGP flap count.",
             "title": "Metric",
+            "type": "object"
+        },
+        "NATRule": {
+            "additionalProperties": false,
+            "description": "A firewall policy rule that translates addresses/ports instead of allowing or denying: source NAT, destination NAT, or both. A subclass of FirewallRule because PAN-OS (and most NGFWs) keep NAT rules in the same Policies tree as security rules, enforced by the same policy.",
+            "properties": {
+                "action": {
+                    "description": "What a firewall rule does: allow, deny, drop, reset \u2014 or nat for a NATRule. Declared here because the RDF export already emits it; it was previously undeclared in the ontology.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "destinationTranslation": {
+                    "description": "Destination translation of a NAT rule: the translated address (and port, when set) a packet is rewritten to.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "enforcedBy": {
+                    "items": {
+                        "$ref": "#/$defs/FirewallPolicy"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "sourceTranslation": {
+                    "description": "Source translation of a NAT rule: what the source address/port is rewritten to, e.g. dynamic-ip-and-port to 203.0.113.10.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "title": "NATRule",
             "type": "object"
         },
         "NetworkDevice": {

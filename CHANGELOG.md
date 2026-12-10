@@ -5,6 +5,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Palo Alto PAN-OS connector (`panos`): the first firewall connector,
+  ranked #1 in the connector map — firewall, interfaces (with IPs),
+  security zones, security rules, NAT rules, and IPSec tunnels from a
+  PAN-OS firewall or Panorama (`PANOS_URL` / `PANOS_API_KEY` /
+  `PANOS_VSYS`, default `vsys1`; `PANOS_API_VERSION`, default `11.0`).
+  REST API for config plus the XML API for device identity
+  (`show system info`); tested with a fake transport, like the other
+  connectors — no live device was available.
+- Ontology additions for the PAN-OS connector: `NATRule` (a
+  `FirewallRule` subclass — PAN-OS keeps NAT rules in the same Policies
+  tree as security rules) with `sourceTranslation` and
+  `destinationTranslation` datatype properties, and `action` declared
+  as a datatype property (the RDF export already emitted it; it was
+  previously undeclared). Ontology now 610 triples, 86 classes,
+  26 datatype properties.
+
 ## [0.3.1] - 2026-12-10
 
 ### Added

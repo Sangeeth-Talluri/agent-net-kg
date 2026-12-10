@@ -57,6 +57,7 @@
     "LogicalNetwork": "net:LogicalNetwork",
     "MPLSLink": "net:MPLSLink",
     "Metric": "net:Metric",
+    "NATRule": "net:NATRule",
     "NetworkDevice": "net:NetworkDevice",
     "NetworkPath": "net:NetworkPath",
     "Office": "net:Office",
@@ -136,6 +137,7 @@
     "traverses": "net:traverses",
     "upstreamOf": "net:upstreamOf",
     "usesCircuit": "net:usesCircuit",
+    "action": "net:action",
     "asn": {
       "@id": "net:asn",
       "@type": "xsd:integer"
@@ -151,6 +153,7 @@
       "@type": "xsd:decimal"
     },
     "description": "net:description",
+    "destinationTranslation": "net:destinationTranslation",
     "discoverySource": "net:discoverySource",
     "firmwareVersion": "net:firmwareVersion",
     "hostname": "net:hostname",
@@ -169,6 +172,7 @@
     "platformType": "net:platformType",
     "serialNumber": "net:serialNumber",
     "slaTier": "net:slaTier",
+    "sourceTranslation": "net:sourceTranslation",
     "speedMbps": "net:speedMbps",
     "status": "net:status",
     "storeNumber": "net:storeNumber",
