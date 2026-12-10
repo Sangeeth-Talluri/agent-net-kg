@@ -86,6 +86,18 @@ def create_server(store: GraphStore) -> MCPServer:
 
         return _verify(store, failing_id, target_id)
 
+    @mcp.tool()
+    def change_impact(node_ids: list[str]) -> dict:
+        """What breaks if these nodes change (go down, get
+        reconfigured, get replaced)? Returns the affected services,
+        the service dependencies whose network path runs through a
+        changed node, the failover candidate for each, and a verdict:
+        no service impact, mitigated, blocking, or service impact
+        with no modeled path."""
+        from .impact import change_impact as _impact
+
+        return _impact(store, node_ids)
+
     return mcp
 
 

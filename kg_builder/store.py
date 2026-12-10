@@ -172,6 +172,25 @@ class MemoryStore:
         if "MATCH p = (a {id: $from_id})" in c:  # service_path
             path = self._bfs_path(p["from_id"], p["to_id"], "DEPENDS_ON")
             return [{"path": path}] if path else []
+        if "AS dependency" in c:  # dependencies_using (before the
+            # _dependency_chain branch: "d.id AS dependency" contains
+            # "d.id AS dep" as a substring)
+            out = []
+            for d in self.rels:
+                if d["type"] != "HAS_NETWORK_PATH":
+                    continue
+                dep, path_id = d["start"], d["end"]
+                fs = next((x["end"] for x in self.rels
+                           if x["type"] == "FROM_SERVICE"
+                           and x["start"] == dep), None)
+                ts = next((x["end"] for x in self.rels
+                           if x["type"] == "TO_SERVICE"
+                           and x["start"] == dep), None)
+                for el in self._out(path_id, "CONSISTS_OF"):
+                    if el in p["ids"]:
+                        out.append({"dependency": dep, "fromService": fs,
+                                    "toService": ts, "changedNode": el})
+            return out
         if "RETURN d.id AS dep" in c:  # _dependency_chain
             return [
                 {"dep": d, "status": self.nodes[d]["props"].get("status"),

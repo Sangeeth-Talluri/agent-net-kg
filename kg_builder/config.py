@@ -52,6 +52,8 @@ class Config:
     netbox_site: str = ""
     suzieq_url: str = ""
     suzieq_api_key: str = ""
+    librenms_url: str = ""
+    librenms_token: str = ""
     infrahub_url: str = ""
     infrahub_api_token: str = ""
     infrahub_branch: str = "main"
@@ -107,6 +109,8 @@ class Config:
             netbox_site=os.environ.get("NETBOX_SITE", ""),
             suzieq_url=os.environ.get("SUZIEQ_URL", ""),
             suzieq_api_key=os.environ.get("SUZIEQ_API_KEY", ""),
+            librenms_url=os.environ.get("LIBRENMS_URL", ""),
+            librenms_token=os.environ.get("LIBRENMS_TOKEN", ""),
             infrahub_url=os.environ.get("INFRAHUB_URL", ""),
             infrahub_api_token=os.environ.get("INFRAHUB_API_TOKEN", ""),
             infrahub_branch=os.environ.get("INFRAHUB_BRANCH", "main"),

@@ -126,6 +126,7 @@ both services have a resolvable hosting device. See
 | `bgp` | BGP sessions from a JSON file | `KG_BGP_FILE` |
 | `netbox` | NetBox source of truth: sites, devices, circuits, prefixes | `NETBOX_URL`, `NETBOX_TOKEN` (read-only) |
 | `suzieq` | Suzieq observed state: devices, interfaces, BGP (timestamped) | `SUZIEQ_URL`, `SUZIEQ_API_KEY` |
+| `librenms` | LibreNMS observed state: devices, interfaces, BGP, active alerts | `LIBRENMS_URL`, `LIBRENMS_TOKEN` |
 | `infrahub` | Infrahub graph-native source of truth: devices, interfaces, IPs | `INFRAHUB_URL`, `INFRAHUB_API_TOKEN` |
 | `backstage` | Backstage software catalog: Systems, Components, APIs, Resources → the service graph | `BACKSTAGE_URL`, `BACKSTAGE_TOKEN` (optional) |
 | `custom-kg` | Your own service graph from a JSON file + a mapping file | `KG_SERVICE_GRAPH`, `KG_SERVICE_MAPPING` |
@@ -204,7 +205,8 @@ See [`sparql/README.md`](sparql/README.md) for curl examples.
 
 Give your AI assistant the graph directly. The MCP server exposes the
 queries as tools (`blast_radius`, `bridge_path`, `bgp_flaps`, `spof`,
-`what_changed`, `troubleshoot`, `verify_failover`) over stdio:
+`what_changed`, `troubleshoot`, `verify_failover`, `change_impact`)
+over stdio:
 
 ```bash
 pip install -e ".[mcp]"
@@ -230,13 +232,14 @@ but not published. See [`docs/mcp-registry.md`](docs/mcp-registry.md).
 | [`agent-net-kg.context.jsonld`](agent-net-kg.context.jsonld) | JSON-LD context generated from the ontology — the same facts as JSON |
 | [`shapes/agent-net-kg.shacl.ttl`](shapes/agent-net-kg.shacl.ttl) | SHACL shapes: required properties and valid values, enforced in CI |
 | [`kg_builder/`](kg_builder/) | Config, stores (FalkorDB/Neo4j/memory), loader, queries, discovery, RDF export, MCP server, verification |
-| [`kg_builder/connectors/`](kg_builder/connectors/) | One connector per source system — now including NetBox, Suzieq, Infrahub |
+| [`kg_builder/connectors/`](kg_builder/connectors/) | One connector per source system — now including NetBox, Suzieq, Infrahub, LibreNMS |
 | [`agent/`](agent/) | Rule-based troubleshooting agent + optional Replicate LLM |
 | [`sample-instances.ttl`](sample-instances.ttl) | The demo enterprise as RDF (same data the demo connector builds) |
 | [`sample-instances-campus.ttl`](sample-instances-campus.ttl) | Second dataset: a small campus with a ground-truth single point of failure |
 | [`sample-instances-datacenter.ttl`](sample-instances-datacenter.ttl) | Third dataset: two data centers, spine-leaf + MPLS, a branch SPOF |
 | [`sparql/`](sparql/) | SPARQL playground: the 12 queries as `.rq` files + Fuseki setup |
-| [`BENCHMARKS.md`](BENCHMARKS.md) | Scored benchmark — the queries against ground truth across all three datasets plus the custom-KG bridge (15/15) |
+| [`BENCHMARKS.md`](BENCHMARKS.md) | Scored benchmark — the queries against ground truth across all three datasets plus the custom-KG bridge and change impact (16/16) |
+| [`docs/tiers.md`](docs/tiers.md) | Which tools large, medium, and small companies use, which telemetry each kind produces, and what the graph is for beyond troubleshooting (change impact, isolation, drift) |
 | [`docs/service-graphs.md`](docs/service-graphs.md) | The service-graph adapters: Backstage, ServiceNow CMDB, and your own KG — and the bridge builder that joins them to the network |
 | [`linkml/`](linkml/) | LinkML single source of truth, generated from the ontology (schema, JSON Schema, JSON-LD context) |
 | [`docs/yang-mapping.yaml`](docs/yang-mapping.yaml) | Ontology → YANG mapping (IETF NMOP alignment) |
@@ -337,7 +340,13 @@ ontology itself, so the Turtle and the JSON can never drift apart.
   (GKE, PCF, cloud, on-prem) with `platformType`, `Log` and `Trace`
   beside `Metric`, and `hasTelemetry` from a service to its
   telemetry — so a service's "where it runs" and its metrics, logs
-  and traces are in the graph an agent reasons over.
+  and traces are in the graph an agent reasons over. And the value
+  beyond troubleshooting: a change-impact query (`change_impact` —
+  what breaks if this node goes down, and is there a failover?) with
+  benchmark task 16 (16/16), a LibreNMS connector for the small and
+  medium networks that run it, and a tier map
+  ([`docs/tiers.md`](docs/tiers.md)) of which tools large, medium,
+  and small companies use and which telemetry each produces.
 - **Next:** publish the package on PyPI, publish the MCP Registry
   entry, contribute the llm-on-a-stick section upstream, refresh the
   demo video for v0.3.0.

@@ -137,6 +137,32 @@ def get_node(store: GraphStore, node_id: str) -> dict | None:
     return rows[0] if rows else None
 
 
+def dependencies_using(store: GraphStore, node_ids: list[str]) -> list[dict]:
+    """Service dependencies whose network path runs through any of the
+    given nodes — the dependencies a change to those nodes would hit.
+    One row per (dependency, changed node)."""
+    return store.run(
+        "MATCH (d:ServiceDependency)-[:HAS_NETWORK_PATH]->"
+        "(p:NetworkPath)-[:CONSISTS_OF]->(n) "
+        "WHERE n.id IN $ids "
+        "MATCH (d)-[:FROM_SERVICE]->(fs) "
+        "MATCH (d)-[:TO_SERVICE]->(ts) "
+        "RETURN d.id AS dependency, fs.id AS fromService, "
+        "ts.id AS toService, n.id AS changedNode",
+        {"ids": node_ids},
+        columns=["dependency", "fromService", "toService", "changedNode"],
+    )
+
+
+def healthy_interconnects(store: GraphStore) -> list[dict]:
+    """Cloud interconnects that are up — the failover candidates."""
+    return store.run(
+        "MATCH (l:CloudInterconnect) WHERE l.status = 'up' "
+        "RETURN l.id AS link",
+        columns=["link"],
+    )
+
+
 def stale_nodes(store: GraphStore, days: int = 7, now: datetime | None = None) -> list[dict]:
     """Nodes whose ``lastSeen`` is older than ``days`` — decommissioned
     devices, dead discovery feeds, or links that no longer exist.

@@ -46,6 +46,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `runtime-service-mapping.yaml`, `runtime-network.json`), with
   benchmark task 15 scoring it (15/15).
 - `docs/service-graphs.md`: the adapter mappings and the bridge.
+- Change impact (`kg_builder/impact.py`): what breaks if a node
+  changes — the blast radius of the changed nodes, the service
+  dependencies whose network path runs through them, and a failover
+  candidate for each (a healthy cloud interconnect that does not
+  depend on the change). Verdicts: `no service impact`, `mitigated`,
+  `blocking`, or `service impact, no modeled path`. Exposed as the
+  `change-impact` query type and the 8th MCP tool
+  (`change_impact`), with benchmark task 16 scoring it (16/16).
+- LibreNMS connector (`librenms`): observed device, interface, BGP
+  and active-alert state from the LibreNMS REST API v0
+  (`LIBRENMS_URL` / `LIBRENMS_TOKEN`) — the telemetry source for the
+  small and medium networks that run it. Port speed comes from
+  `ifHighSpeed` with an `ifSpeed` fallback; LibreNMS reports no
+  device role, so devices land as plain `NetworkDevice`.
+- `docs/tiers.md`: which tools large, medium, and small companies
+  use, which telemetry each kind produces and which connector reads
+  it, the gaps that remain (flows, interface error rates, logs,
+  traces, routing state, config backup), and the value beyond
+  troubleshooting (change impact, fault isolation, drift, capacity,
+  compliance).
 
 ### Fixed
 
@@ -53,6 +73,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   as bare class names, which `linkml generate` rejects. It now emits
   a list of slot expressions (`- range: <Class>`). This was latent
   until `runsOn` and `hasTelemetry` gained union ranges.
+- The memory backend's query dispatch: the `dependencies_using`
+  query (`d.id AS dependency`) was caught by the `_dependency_chain`
+  branch (`d.id AS dep` is a substring of it). The dispatch now
+  checks for `AS dependency` first, with a comment saying why.
 
 ## [0.3.0] - 2026-12-09
 

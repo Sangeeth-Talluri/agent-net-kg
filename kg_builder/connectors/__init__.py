@@ -13,6 +13,7 @@ one real system and return it as a normalized Topology.
 - netbox: NetBox source of truth (sites, devices, circuits, prefixes)
 - campus: built-in second dataset, a small campus with a known SPOF
 - suzieq: Suzieq evidence feed (devices, interfaces, BGP state)
+- librenms: LibreNMS observed state (devices, interfaces, BGP, alerts)
 - infrahub: Infrahub graph-native source of truth (GraphQL)
 - backstage: Backstage software catalog (Component/API/System/Resource)
 - custom-kg: a custom service graph from a JSON file + a mapping file
@@ -34,6 +35,7 @@ from .dna_center import DNACenterConnector
 from .equinix import EquinixConnector
 from .file import FileConnector
 from .infrahub import InfrahubConnector
+from .librenms import LibreNMSConnector
 from .meraki import MerakiConnector
 from .netbox import NetBoxConnector
 from .servicenow import ServiceNowConnector
@@ -54,6 +56,7 @@ REGISTRY = {
     "campus": CampusConnector,
     "datacenter": DataCenterConnector,
     "suzieq": SuzieqConnector,
+    "librenms": LibreNMSConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

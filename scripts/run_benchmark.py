@@ -158,7 +158,25 @@ TASKS = [
         "run": lambda s: {r["id"] for r in q.stale_nodes(s, days=7, now=NOW)},
         "want": {"device:ap-101-01"},
     },
+    {
+        "name": "change_impact_demo",
+        "dataset": "demo",
+        # (dependency hit, failover candidate) pairs for taking down
+        # the degraded Direct Connect: the checkout -> payment
+        # dependency is hit, and ExpressRoute is the way around.
+        "run": lambda s: {
+            (d["dependency"], c)
+            for d in _impact(s, ["link:dx-ash-10g"])["affected_dependencies"]
+            for c in d["failover_candidates"]},
+        "want": {("dep:checkout-payment", "link:er-ash-10g")},
+    },
 ]
+
+
+def _impact(store, node_ids):
+    from kg_builder.impact import change_impact
+
+    return change_impact(store, node_ids)
 
 
 def _load_custom_kg() -> MemoryStore:

@@ -63,6 +63,11 @@ def cmd_query(args, config: Config) -> int:
             from .verify import verify_failover
 
             result = verify_failover(store, args.id, args.target)
+        elif args.type == "change-impact":
+            from .impact import change_impact
+
+            result = change_impact(
+                store, [x for x in args.id.split(",") if x])
         else:  # pragma: no cover - argparse restricts choices
             raise ValueError(args.type)
         print(json.dumps(result, indent=2, default=str))
@@ -100,9 +105,11 @@ def main(argv: list[str] | None = None) -> int:
         "--type",
         required=True,
         choices=["blast-radius", "bridge", "bgp-flaps", "spof", "session",
-                 "verify"],
+                 "verify", "change-impact"],
     )
-    p_query.add_argument("--id", default="")
+    p_query.add_argument("--id", default="",
+                         help="change-impact: one node id, or several "
+                         "comma-separated")
     p_query.add_argument("--target", default="",
                          help="verify: the proposed failover target")
     p_query.set_defaults(func=cmd_query)

@@ -17,7 +17,7 @@ Score is exact-set match per task (1 point) plus an F1 column for
 near-misses. Exit code is 0 only when every task scores 1.0. CI runs
 it on every push.
 
-Current score: **15/15 exact** (unreleased: v0.3.0 + service-graph adapters + runtime shape).
+Current score: **16/16 exact** (unreleased: v0.3.0 + service-graph adapters + runtime shape + change impact).
 
 ## Tasks
 
@@ -38,6 +38,7 @@ Current score: **15/15 exact** (unreleased: v0.3.0 + service-graph adapters + ru
 | 13 | `stale_nodes` | demo | `{device:ap-101-01}` | Only the AP is older than 7 days |
 | 14 | `bridge_path_custom_kg` | custom-kg (fixture) | the 3 elements of `dep:svc-checkout-app-payment` (`device:web-01`, `link:web-api`, `device:api-01`) | The bridge builder joins a custom service graph to a file-loaded network — the adapter story, scored |
 | 15 | `bridge_path_runtime_kg` | runtime-kg (fixture) | the 3 elements of `dep:svc-checkout-app-payment` (`device:ingress-01`, `link:ingress-api`, `device:api-01`) | The same bridge on a service-oriented KG with runtime platforms and telemetry — the runtime shape, scored |
+| 16 | `change_impact_demo` | demo | the (`dep:checkout-payment`, `link:er-ash-10g`) pair | Change impact: taking down the degraded Direct Connect hits the checkout → payment dependency, and ExpressRoute is the failover — the value beyond troubleshooting, scored |
 
 Ground truth was established by running the queries and reading the
 data, not by guessing. Task 4 is deliberately cross-dataset: the SPOF

@@ -280,6 +280,23 @@ in the graph — the same fact the agent's BGP-flap hypothesis cites.
 That is the drift check in practice: NetBox says the circuit exists,
 Suzieq says the session is down.
 
+### LibreNMS: the small and medium network's observer
+
+LibreNMS is the open-source monitoring most small and medium networks
+already run: it polls devices over SNMP and keeps device state,
+interface state, BGP sessions, and active alerts. The `librenms`
+connector reads its REST API v0 (`LIBRENMS_URL`, `LIBRENMS_TOKEN`,
+created in the LibreNMS web UI under `/api-access/`) — `GET
+/api/v0/devices`, `GET /api/v0/ports`, `GET /api/v0/bgp`, `GET
+/api/v0/alerts?state=1` — and turns them into `NetworkDevice`,
+`Interface`, `BGPPeer`, and `Alert` nodes with `discoverySource
+"LibreNMS API"`. Port speed comes from `ifHighSpeed` (Mbps) with a
+fallback to `ifSpeed` in bps; a BGP session that is not
+`established` is a `down` peer. LibreNMS does not report a device
+role, so devices land as plain `NetworkDevice`. See
+[`docs/tiers.md`](tiers.md) for where LibreNMS fits and which
+telemetry types are still missing a connector.
+
 ### Infrahub: the graph-native source of truth
 
 The `infrahub` connector reads Infrahub's GraphQL API
@@ -325,6 +342,25 @@ before anyone acts on it. Two layers, in `kg_builder/verify.py`:
    state — it will not catch a flapping link or a dying optic, and a
    Batfish pass is never proof the network is healthy.
 
+### Change impact: what breaks if we change this
+
+Verification checks a proposed fix. Change impact asks the question
+*before* the change: if we take this link, device, or circuit down —
+maintenance, a migration, a decommission — what breaks, and is there
+another way? `kg_builder/impact.py` reads the blast radius of the
+changed nodes (the affected services), finds the service dependencies
+whose network path runs through a changed node, and checks each
+against the healthy cloud interconnects that do not depend on the
+change. Run it from the CLI — `python -m kg_builder.cli query
+--type change-impact --id link:dx-ash-10g` (several nodes,
+comma-separated) — or as the `change_impact` MCP tool. Verdicts:
+`no service impact`, `mitigated` (every affected dependency has a
+failover candidate), `blocking` (a service is affected and some
+dependency has no way around), or `service impact, no modeled path`
+(services are affected but the bridge has no path to check — the
+impact is real, the route is not modeled, and the answer says so
+instead of guessing). The benchmark scores it as task 16 (16/16).
+
 ### SPARQL playground
 
 Prefer RDF tooling? `docker compose --profile sparql up -d fuseki`
@@ -343,7 +379,8 @@ data-center dataset (`sample-instances-datacenter.ttl`, connector
 backbone between them, and a branch on a single MPLS circuit — the only
 SPOF. The scored benchmark (`scripts/run_benchmark.py`,
 `BENCHMARKS.md`) runs the queries against ground truth on all three
-datasets — 13/13 exact in v0.3.0.
+datasets — 16/16 exact (unreleased: v0.3.0 + service-graph adapters +
+runtime shape + change impact).
 
 ### LinkML, YANG, and security
 
