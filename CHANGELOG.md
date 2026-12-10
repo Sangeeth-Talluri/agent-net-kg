@@ -22,6 +22,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   as a datatype property (the RDF export already emitted it; it was
   previously undeclared). Ontology now 610 triples, 86 classes,
   26 datatype properties.
+- Gemini LLM backend for the troubleshooting agent (`agent/llm.py`):
+  `LLM_PROVIDER=gemini` (or `--llm-provider gemini`) summarizes the
+  same graph evidence with a Gemini model over the REST API
+  (`GEMINI_API_KEY` or `GOOGLE_API_KEY`, `GEMINI_MODEL` default
+  `gemini-2.0-flash`; no extra dependency beyond `requests`). Tested
+  against a fake HTTP transport — no live key or network. Replicate
+  remains the default.
 
 ## [0.3.1] - 2026-12-10
 

@@ -425,8 +425,10 @@ carrier blast radius, MTU mismatch, stale nodes, agent sessions.
 **Agent** (`agent/troubleshoot.py`) is rule-based: symptom → service →
 dependency chain → bridge → hop health → what changed → hypotheses →
 recommended action. Every conclusion cites the graph rows behind it.
-`agent/llm.py` adds an optional Replicate-hosted LLM summary on top
-(`REPLICATE_API_TOKEN`); the agent works without it.
+`agent/llm.py` adds an optional hosted-LLM summary on top — Replicate
+by default (`REPLICATE_API_TOKEN`), or Gemini (`GEMINI_API_KEY`, via
+`LLM_PROVIDER=gemini` or `--llm-provider gemini`); the agent works
+without it.
 
 **Tests** (`tests/`) run with no database at all — an in-memory fake
 store proves the mapping, the loader's Cypher, and the agent's

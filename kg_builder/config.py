@@ -72,11 +72,15 @@ class Config:
     snmp_hosts: list[str] = field(default_factory=list)
     bgp_file: str = ""
 
-    # Optional LLM reasoning (Replicate). The rule-based agent works
-    # without this; with it, the agent also writes a natural-language
-    # summary of the evidence.
+    # Optional LLM reasoning (Replicate or Gemini). The rule-based agent
+    # works without this; with it, the agent also writes a
+    # natural-language summary of the evidence. LLM_PROVIDER picks the
+    # backend ("replicate" or "gemini", default "replicate").
+    llm_provider: str = "replicate"
     replicate_api_token: str = ""
     replicate_model: str = "meta/meta-llama-3-70b-instruct"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.0-flash"
 
     @classmethod
     def from_env(cls) -> Config:
@@ -137,8 +141,15 @@ class Config:
                 if h.strip()
             ],
             bgp_file=os.environ.get("KG_BGP_FILE", ""),
+            llm_provider=os.environ.get("LLM_PROVIDER", "replicate"),
             replicate_api_token=os.environ.get("REPLICATE_API_TOKEN", ""),
             replicate_model=os.environ.get(
                 "REPLICATE_MODEL", "meta/meta-llama-3-70b-instruct"
+            ),
+            gemini_api_key=os.environ.get(
+                "GEMINI_API_KEY", os.environ.get("GOOGLE_API_KEY", "")
+            ),
+            gemini_model=os.environ.get(
+                "GEMINI_MODEL", "gemini-2.0-flash"
             ),
         )

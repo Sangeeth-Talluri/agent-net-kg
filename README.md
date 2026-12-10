@@ -167,8 +167,10 @@ flowchart LR
 Every step is a graph traversal. The session — hypotheses, evidence, root
 cause, fix — is stored back in the graph, so the next agent facing the same
 symptom starts from the last answer instead of from zero. Add `--llm` to
-`kg-troubleshoot` for a natural-language summary from a Replicate-hosted
-model (`REPLICATE_API_TOKEN`); the rule-based agent works without it.
+`kg-troubleshoot` for a natural-language summary from a hosted LLM —
+Replicate by default (`REPLICATE_API_TOKEN`), or Gemini with
+`--llm-provider gemini` (`GEMINI_API_KEY`); the rule-based agent
+works without it.
 
 Add `--verify` and the agent checks its failover recommendation against
 the graph before trusting it. For a proposed config change, the Batfish
@@ -237,7 +239,7 @@ but not published. See [`docs/mcp-registry.md`](docs/mcp-registry.md).
 | [`shapes/agent-net-kg.shacl.ttl`](shapes/agent-net-kg.shacl.ttl) | SHACL shapes: required properties and valid values, enforced in CI |
 | [`kg_builder/`](kg_builder/) | Config, stores (FalkorDB/Neo4j/memory), loader, queries, discovery, RDF export, MCP server, verification |
 | [`kg_builder/connectors/`](kg_builder/connectors/) | One connector per source system — now including NetBox, Suzieq, Infrahub, LibreNMS, PAN-OS |
-| [`agent/`](agent/) | Rule-based troubleshooting agent + optional Replicate LLM |
+| [`agent/`](agent/) | Rule-based troubleshooting agent + optional Replicate/Gemini LLM |
 | [`sample-instances.ttl`](sample-instances.ttl) | The demo enterprise as RDF (same data the demo connector builds) |
 | [`sample-instances-campus.ttl`](sample-instances-campus.ttl) | Second dataset: a small campus with a ground-truth single point of failure |
 | [`sample-instances-datacenter.ttl`](sample-instances-datacenter.ttl) | Third dataset: two data centers, spine-leaf + MPLS, a branch SPOF |
@@ -270,7 +272,7 @@ agent-net-kg/
 │                             # infrahub, backstage, custom-kg, meraki,
 │                             # dna_center, aws, azure, equinix, snmp_lldp,
 │                             # servicenow, bgp, file
-├── agent/                    # troubleshoot.py (rule-based) + llm.py (Replicate)
+├── agent/                    # troubleshoot.py (rule-based) + llm.py (Replicate/Gemini)
 ├── sparql/                   # playground: 12 .rq queries + Fuseki setup
 ├── linkml/                   # LinkML schema + generated JSON Schema/context
 ├── llm-on-a-stick/           # benchmark entry: 4 tasks + service definition

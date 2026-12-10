@@ -12,8 +12,9 @@ the agent:
 6. forms hypotheses from the evidence and recommends an action.
 
 No LLM is involved: every conclusion cites the graph rows behind it.
-Add ``--llm`` to also get a natural-language summary from a
-Replicate-hosted model (needs REPLICATE_API_TOKEN).
+Add ``--llm`` to also get a natural-language summary from a hosted
+model — Replicate by default (needs REPLICATE_API_TOKEN), or Gemini
+with ``--llm-provider gemini`` (needs GEMINI_API_KEY).
 """
 
 from __future__ import annotations
@@ -158,13 +159,20 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="kg-troubleshoot")
     parser.add_argument("symptom", help='e.g. "checkout latency"')
     parser.add_argument("--llm", action="store_true",
-                        help="also summarize with a Replicate LLM")
+                        help="also summarize with a hosted LLM "
+                             "(see --llm-provider)")
+    parser.add_argument("--llm-provider", default=None,
+                        choices=["replicate", "gemini"],
+                        help="LLM backend for --llm (default: LLM_PROVIDER "
+                             "env, or replicate)")
     parser.add_argument("--verify", action="store_true",
                         help="verify a failover recommendation against "
                              "the graph before trusting it")
     args = parser.parse_args(argv)
 
     config = Config.from_env()
+    if args.llm_provider:
+        config.llm_provider = args.llm_provider
     store = get_store(config)
     ensure_memory_loaded(config, store)
     try:
@@ -198,7 +206,11 @@ def main(argv: list[str] | None = None) -> int:
         from .llm import summarize
 
         print()
-        print(summarize(report, config))
+        try:
+            print(summarize(report, config))
+        except RuntimeError as exc:
+            print(f"error: {exc}")
+            return 1
     print()
     print(json.dumps(report, indent=2, default=str))
     return 0
