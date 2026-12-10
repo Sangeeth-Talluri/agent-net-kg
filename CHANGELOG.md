@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-10
+
 ### Added
 
 - OPNsense connector (`opnsense`): the third firewall connector,
@@ -25,17 +27,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Cisco Firepower Management Center connector (`fmc`): the fourth
   firewall connector, ranked #4 in the connector map — managed FTD
   firewalls, interfaces (with IPs), security zones, access policies
-  and rules (with hit counts), and NAT rules from an FMC
+  and rules (with hit counts), NAT rules, static routes, BGP peers,
+  and site-to-site VPN topologies from an FMC
   (`FMC_URL` / `FMC_USERNAME` / `FMC_PASSWORD`; token auth — the
-  connector exchanges the credentials for a 30-minute token, so use
-  a dedicated API user). Tested with a fake transport, like the other
-  connectors — no live device was available. Routing/BGP, VPN
-  policies, health alerts and deployment status are not carried, and
-  policy-to-device assignment is not carried; standalone FTD (FDM)
-  and legacy ASA are separate APIs and are not covered. No ontology
-  changes needed: it reuses the `Firewall` / `FirewallPolicy` /
-  `FirewallRule` / `NATRule` / `SecurityZone` classes the PAN-OS
-  connector added.
+  connector exchanges the credentials for a 30-minute token and
+  revokes it when discovery finishes, so use a dedicated API user).
+  The first version's caveats are fixed: the token is now revoked
+  (`POST /api/fmc_platform/v1/auth/revokeaccess`, best-effort), the
+  access policy assigned to each device is carried (`APPLIES_TO`,
+  from the device record's `accessPolicy` reference), static routes
+  come from the device-level `.../routing/staticroutes` endpoint
+  (new `Route` class with `destination` / `nextHop` / `metric`,
+  `HAS_ROUTE` from the device and `ROUTES_VIA` to the egress
+  interface), BGP peers come from `.../routing/bgp` with the local
+  AS from `.../routing/bgpgeneralsettings`, and VPN topologies come
+  from `/policy/ftds2svpns` with their endpoints. Tested with a fake
+  transport, like the other connectors — no live device was
+  available. FMC reports configuration, not live state, so a BGP
+  peer or VPN tunnel carried here is configured, with status "up"
+  when enabled and "down" when explicitly disabled; the BGP
+  neighbour field shape was verified only from Cisco's docs, so a
+  neighbour the connector cannot positively identify is skipped,
+  never invented. Health alerts and deployment status are not
+  carried; standalone FTD (FDM) and legacy ASA are separate APIs
+  and are not covered.
 
 ## [0.3.2] - 2026-12-10
 

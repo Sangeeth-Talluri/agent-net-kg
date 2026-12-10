@@ -56,7 +56,7 @@ def test_service_and_scripts_are_well_formed():
         (ROOT / "services" / "agent-net-kg" / "service.yaml").read_text())
     assert service["name"] == "agent-net-kg"
     assert service["mcp"]["server"] == "agent-net-kg"
-    assert service["mcp"]["version"] == "0.3.2"
+    assert service["mcp"]["version"] == "0.3.3"
     assert set(service["mcp"]["allow"]) == {
         "blast_radius", "bridge_path", "bgp_flaps", "spof",
         "what_changed", "troubleshoot", "verify_failover"}

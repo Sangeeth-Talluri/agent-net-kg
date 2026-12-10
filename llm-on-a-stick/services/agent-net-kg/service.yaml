@@ -18,7 +18,7 @@ project: ${STICK_NAME:-stick}-agent-net-kg
 
 mcp:
   server: agent-net-kg
-  version: 0.3.2
+  version: 0.3.3
   env:
     KG_BACKEND: memory
     KG_CONNECTORS: demo,file

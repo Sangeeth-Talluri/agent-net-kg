@@ -4,7 +4,7 @@ name: agent-net-kg
 title: Network Topology Ontology for Agent-Driven Troubleshooting
 description: The ontology for agent-net-kg, as a LinkML schema. Generated from ontology.ttl by scripts/gen_linkml_schema.py
   — do not edit by hand.
-version: 0.3.2
+version: 0.3.3
 license: https://opensource.org/licenses/MIT
 imports:
 - linkml:types
@@ -209,6 +209,7 @@ classes:
     slots:
     - firmwareVersion
     - hasInterface
+    - hasRoute
     - hostname
     - locatedAt
     - model
@@ -250,6 +251,14 @@ classes:
   RootCause:
     description: The confirmed underlying cause of an incident, linked to the failing element and the
       fix.
+  Route:
+    description: 'A static route in a device''s routing table: a destination prefix forwarded via a next
+      hop and an egress interface. Reported per device by firewalls (FMC) and routers; agents use it to
+      explain why traffic for a prefix takes a particular path, and to spot a missing or wrong route.'
+    slots:
+    - destination
+    - metric
+    - nextHop
   Router:
     is_a: NetworkDevice
     slots:
@@ -405,6 +414,10 @@ slots:
     multivalued: false
     description: Human-readable description, for incidents, changes, evidence, root causes, and remediation
       actions — the text an agent shows a human when it explains what it found.
+  destination:
+    range: string
+    multivalued: false
+    description: Destination prefix of a static route, e.g. 0.0.0.0/0 or 10.2.0.0/16.
   destinationTranslation:
     range: string
     multivalued: false
@@ -452,6 +465,10 @@ slots:
     multivalued: false
     description: 'THE bridge: a service dependency is carried by a network path. This is the edge the
       agent crosses instead of escalating.'
+  hasRoute:
+    range: Route
+    multivalued: true
+    description: A device's routing table contains this static route.
   hasTelemetry:
     any_of:
     - range: Alert
@@ -505,6 +522,10 @@ slots:
   memberOf:
     multivalued: true
     description: Subnet member of VRF; device member of routing domain; interface member of VLAN.
+  metric:
+    range: integer
+    multivalued: false
+    description: Administrative distance / metric of a static route; lower wins.
   model:
     range: string
     multivalued: false
@@ -520,6 +541,10 @@ slots:
     multivalued: false
     description: Human-readable name. Used for organizations, business units, services, carriers, and
       anything else that needs a display name distinct from its hostname or id.
+  nextHop:
+    range: string
+    multivalued: false
+    description: Next-hop address (or gateway) a static route forwards to.
   partOf:
     multivalued: true
     description: 'Generic containment: interface part of device, device part of site, site part of region.'

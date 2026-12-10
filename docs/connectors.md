@@ -291,7 +291,8 @@ document the gap [S].
 
 **Built:** the `fmc` connector reads this API into the graph
 (managed FTD firewalls, interfaces, zones, access policies and
-rules, NAT rules). Unreleased — in the next release after v0.3.2.
+rules, NAT rules, static routes, BGP peers, site-to-site VPN
+topologies). Unreleased — in the next release after v0.3.2.
 
 **Auth.** Enable REST API (System > Configuration > REST API
 Preferences). `POST https://<fmc>/api/fmc_platform/v1/auth/generatetoken`
@@ -301,8 +302,12 @@ blank) [V]. Send `X-auth-access-token: <token>` on every call; use
 `DOMAIN_UUID` in every config path [V]. Token valid **30 min,
 refreshable up to 3×** via
 `POST /api/fmc_platform/v1/auth/refreshtoken` with both tokens [V].
+Log out with `POST /api/fmc_platform/v1/auth/revokeaccess` (204) [S —
+Net::Cisco::FMC client library, two versions]. The connector revokes
+the token when discovery finishes, so the session does not linger.
 One session per user — a script logging in as a GUI user logs that
-user out [S]. Rate limit **120 req/min, 10 simultaneous connections
+user out [S]. Use a dedicated API user — Cisco's own recommendation.
+Rate limit **120 req/min, 10 simultaneous connections
 per source IP** (429 beyond) [S]. API Explorer on-box:
 `https://<fmc>/api/api-explorer` [S].
 
@@ -317,8 +322,9 @@ per source IP** (429 beyond) [S]. API Explorer on-box:
 | `/policy/accesspolicies` (+ `/{uuid}/accessrules?limit=1000&expanded=true`) | P — rule `name`, `action` (ALLOW/BLOCK/TRUST/MONITOR), `sourceNetworks`, `destinationNetworks`, `sourcePorts`, `destinationPorts`, `sourceZones`, `destinationZones`, `enabled`, `rulePosition`, `hitCounts` (via `?includeHitCounts` on FDM; on FMC via expanded rules [U]) |
 | `/policy/natpolicies/{uuid}/natmanualrules`, `/policy/natpolicies/{uuid}/autonatrules` | N — manual/auto NAT rules |
 | `/object/networks`, `/object/networkgroups`, `/object/securityzones`, `/object/ports`, `/object/applications` | IP/Z — `value` (CIDR), `name`, `type`; zones `name`, `interfaceMode` |
-| `/devices/devicerecords/{uuid}/routing/virtualrouters` (+ `/staticroutes`, `/bgp`) | B — virtual routers, static routes, BGP neighbours [U for exact BGP sub-path] |
-| `/policy/vpn/...` (site-to-site / remote-access VPN policies) | V — [U for exact paths; FMC VPN policy endpoints exist in the Objects guide] |
+| `/devices/devicerecords/{uuid}/routing/staticroutes?expanded=true` | B — static routes (ipv4+ipv6, Global VR in multi-VR mode): `interfaceName`, `selectedNetworks`, `gateway`, `metric` [V — Cisco 7.6/7.7 Quick Start Guide + DevNet FMC Ansible `getStaticRouteModel`]. Per-VR: `.../routing/virtualrouters/{vr}/ipv4staticroutes`, `.../ipv6staticroutes` [V] |
+| `/devices/devicerecords/{uuid}/routing/bgp` (+ `.../routing/bgpgeneralsettings`) | B — BGP ipv4/ipv6 address-family models with `neighbors`; general settings carry the local `asNumber` [V — Cisco 7.6 Quick Start Guide + DevNet FMC Ansible `getBGPIPvAddressFamilyModel` + `fmc_openapi` operation table]. Neighbour field names (`ipAddress` / `remoteAs` / `enabled`) are the documented shape, not confirmed against a live device. |
+| `/policy/ftds2svpns` (+ `/{uuid}/endpoints?expanded=true`) | V — site-to-site VPN topologies and their endpoints (each endpoint references a `device` and an interface) [V — DevNet FMC Ansible `getAllVpnEndpoint` + cdFMC API docs]. Remote-access VPN objects are GET-only in 7.1 and were not carried. |
 | `/health/alerts`, `/deployment/...` | A/C — health alerts, deployment status |
 
 **Response shape [V]:** paginated

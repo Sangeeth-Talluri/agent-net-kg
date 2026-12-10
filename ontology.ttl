@@ -13,9 +13,9 @@
     dct:license <https://opensource.org/licenses/MIT> ;
     dct:created "2026-12-09"^^xsd:date ;
     dct:modified "2026-12-10"^^xsd:date ;
-    dct:version "0.3.2" ;
-    owl:versionIRI <https://example.org/ontology/network/0.3.2> ;
-    owl:versionInfo "0.3.2" .
+    dct:version "0.3.3" ;
+    owl:versionIRI <https://example.org/ontology/network/0.3.3> ;
+    owl:versionInfo "0.3.3" .
 
 # =====================================================================
 # 1. ORGANIZATION & PLACES
@@ -224,6 +224,10 @@ net:BGPPeer a owl:Class ;
     rdfs:label "BGP Peering Session" ;
     rdfs:comment "A BGP session between two routers (eBGP to ISP/cloud, iBGP inside)." .
 
+net:Route a owl:Class ;
+    rdfs:label "Static Route" ;
+    rdfs:comment "A static route in a device's routing table: a destination prefix forwarded via a next hop and an egress interface. Reported per device by firewalls (FMC) and routers; agents use it to explain why traffic for a prefix takes a particular path, and to spot a missing or wrong route." .
+
 # =====================================================================
 # 4. CLOUD
 # =====================================================================
@@ -421,6 +425,12 @@ net:hasBGPSession a owl:ObjectProperty ;
     rdfs:domain net:Router ;
     rdfs:range net:BGPPeer .
 
+net:hasRoute a owl:ObjectProperty ;
+    rdfs:label "has route" ;
+    rdfs:domain net:NetworkDevice ;
+    rdfs:range net:Route ;
+    rdfs:comment "A device's routing table contains this static route." .
+
 net:traverses a owl:ObjectProperty ;
     rdfs:label "traverses" ;
     rdfs:comment "A flow / service path traverses this device or link. Derived from traceroute, flow records, and SD-WAN path data." .
@@ -548,6 +558,21 @@ net:asn a owl:DatatypeProperty ;
     rdfs:domain net:Router ;
     rdfs:range xsd:integer ;
     rdfs:comment "BGP Autonomous System Number." .
+
+net:destination a owl:DatatypeProperty ;
+    rdfs:domain net:Route ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Destination prefix of a static route, e.g. 0.0.0.0/0 or 10.2.0.0/16." .
+
+net:nextHop a owl:DatatypeProperty ;
+    rdfs:domain net:Route ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Next-hop address (or gateway) a static route forwards to." .
+
+net:metric a owl:DatatypeProperty ;
+    rdfs:domain net:Route ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "Administrative distance / metric of a static route; lower wins." .
 
 net:bandwidthMbps a owl:DatatypeProperty ;
     rdfs:domain net:Link ;

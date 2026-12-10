@@ -76,6 +76,16 @@
                         "null"
                     ]
                 },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "hostname": {
                     "type": "string"
                 },
@@ -134,6 +144,16 @@
                 "hasInterface": {
                     "items": {
                         "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
                     },
                     "type": [
                         "array",
@@ -517,6 +537,16 @@
                         "null"
                     ]
                 },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "hostname": {
                     "type": "string"
                 },
@@ -650,6 +680,16 @@
                         "null"
                     ]
                 },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "hostname": {
                     "type": "string"
                 },
@@ -718,6 +758,16 @@
                 "hasInterface": {
                     "items": {
                         "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
                     },
                     "type": [
                         "array",
@@ -1090,6 +1140,16 @@
                         "null"
                     ]
                 },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "hostname": {
                     "type": "string"
                 },
@@ -1293,6 +1353,16 @@
                 "hasInterface": {
                     "items": {
                         "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
                     },
                     "type": [
                         "array",
@@ -1767,6 +1837,16 @@
                         "null"
                     ]
                 },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "hostname": {
                     "type": "string"
                 },
@@ -1959,6 +2039,16 @@
                         "null"
                     ]
                 },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "hostname": {
                     "type": "string"
                 },
@@ -2071,6 +2161,16 @@
                 "hasInterface": {
                     "items": {
                         "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
                     },
                     "type": [
                         "array",
@@ -2311,6 +2411,35 @@
             "title": "RootCause",
             "type": "object"
         },
+        "Route": {
+            "additionalProperties": false,
+            "description": "A static route in a device's routing table: a destination prefix forwarded via a next hop and an egress interface. Reported per device by firewalls (FMC) and routers; agents use it to explain why traffic for a prefix takes a particular path, and to spot a missing or wrong route.",
+            "properties": {
+                "destination": {
+                    "description": "Destination prefix of a static route, e.g. 0.0.0.0/0 or 10.2.0.0/16.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "metric": {
+                    "description": "Administrative distance / metric of a static route; lower wins.",
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "nextHop": {
+                    "description": "Next-hop address (or gateway) a static route forwards to.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "title": "Route",
+            "type": "object"
+        },
         "Router": {
             "additionalProperties": false,
             "description": "",
@@ -2350,6 +2479,16 @@
                 "hasInterface": {
                     "items": {
                         "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
                     },
                     "type": [
                         "array",
@@ -2466,6 +2605,16 @@
                 "hasInterface": {
                     "items": {
                         "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
                     },
                     "type": [
                         "array",
@@ -2687,6 +2836,16 @@
                 "hasInterface": {
                     "items": {
                         "$ref": "#/$defs/Interface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
                     },
                     "type": [
                         "array",
@@ -2970,6 +3129,16 @@
                         "null"
                     ]
                 },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "hostname": {
                     "type": "string"
                 },
@@ -3022,6 +3191,6 @@
     "metamodel_version": "1.12.0",
     "title": "agent-net-kg",
     "type": "object",
-    "version": "0.3.2"
+    "version": "0.3.3"
 }
 

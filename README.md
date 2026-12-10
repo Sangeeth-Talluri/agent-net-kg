@@ -130,7 +130,7 @@ both services have a resolvable hosting device. See
 | `panos` | Palo Alto PAN-OS firewall: firewall, interfaces, zones, security + NAT rules, IPSec tunnels | `PANOS_URL`, `PANOS_API_KEY`, `PANOS_VSYS` (default `vsys1`) |
 | `fortigate` | Fortinet FortiGate firewall: firewall, interfaces, zones, firewall policies with hit counts, IPSec tunnels | `FORTIGATE_URL`, `FORTIGATE_API_KEY`, `FORTIGATE_VDOM` (default `root`) |
 | `opnsense` | OPNsense firewall: firewall, interfaces, filter rules, outbound NAT rules, WireGuard peers | `OPNSENSE_URL`, `OPNSENSE_API_KEY`, `OPNSENSE_API_SECRET` |
-| `fmc` | Cisco Firepower Management Center: managed FTD firewalls, interfaces, zones, access policies and rules, NAT rules | `FMC_URL`, `FMC_USERNAME`, `FMC_PASSWORD` |
+| `fmc` | Cisco Firepower Management Center: managed FTD firewalls, interfaces, zones, access policies and rules, NAT rules, static routes, BGP peers, site-to-site VPN topologies | `FMC_URL`, `FMC_USERNAME`, `FMC_PASSWORD` |
 | `infrahub` | Infrahub graph-native source of truth: devices, interfaces, IPs | `INFRAHUB_URL`, `INFRAHUB_API_TOKEN` |
 | `backstage` | Backstage software catalog: Systems, Components, APIs, Resources → the service graph | `BACKSTAGE_URL`, `BACKSTAGE_TOKEN` (optional) |
 | `custom-kg` | Your own service graph from a JSON file + a mapping file | `KG_SERVICE_GRAPH`, `KG_SERVICE_MAPPING` |
@@ -361,14 +361,19 @@ ontology itself, so the Turtle and the JSON can never drift apart.
   network and firewall tools with each one's read-only API and
   telemetry, a ranked build order, and deep API detail for the top 6
   firewalls.
-- **v0.3.2 (now):** the first two firewall connectors from the
+- **v0.3.2:** the first two firewall connectors from the
   connector map's ranked build order — Palo Alto PAN-OS and Fortinet
   FortiGate (firewall, interfaces, zones, rules, IPSec tunnels) —
   plus a Gemini LLM backend for the troubleshooting agent,
   live-tested with a real key.
+- **v0.3.3 (now):** the next two firewall connectors — OPNsense and
+  Cisco FMC (managed FTD firewalls, interfaces, zones, access
+  policies and rules, NAT rules, static routes, BGP peers, VPN
+  topologies) — with the FMC token revoked at the end of discovery
+  and a new `Route` class in the ontology.
 - **Next:** publish the package on PyPI, publish the MCP Registry
   entry, contribute the llm-on-a-stick section upstream, refresh the
-  demo video for v0.3.2.
+  demo video for v0.3.3.
 - **Later:** live Docker verification of the full stack, a second
   real-world dataset from a contributor, w3id namespace migration once
   the registration PR merges.

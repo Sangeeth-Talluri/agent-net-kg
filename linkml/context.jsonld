@@ -70,6 +70,9 @@
       "description": {
          "@id": "description"
       },
+      "destination": {
+         "@id": "destination"
+      },
       "destinationTranslation": {
          "@id": "destinationTranslation"
       },
@@ -121,6 +124,10 @@
          "@type": "@id",
          "@id": "hasNetworkPath"
       },
+      "hasRoute": {
+         "@type": "@id",
+         "@id": "hasRoute"
+      },
       "hasTelemetry": {
          "@type": "@id",
          "@id": "hasTelemetry"
@@ -171,6 +178,10 @@
       "memberOf": {
          "@id": "memberOf"
       },
+      "metric": {
+         "@type": "xsd:integer",
+         "@id": "metric"
+      },
       "model": {
          "@id": "model"
       },
@@ -183,6 +194,9 @@
       },
       "name": {
          "@id": "name"
+      },
+      "nextHop": {
+         "@id": "nextHop"
       },
       "partOf": {
          "@id": "partOf"
@@ -459,6 +473,9 @@
       },
       "RootCause": {
          "@id": "RootCause"
+      },
+      "Route": {
+         "@id": "Route"
       },
       "Router": {
          "@id": "Router"

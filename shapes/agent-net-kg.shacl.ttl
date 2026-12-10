@@ -83,6 +83,15 @@ net:BGPPeerShape a sh:NodeShape ;
         sh:message "Every BGPPeer needs a status" ;
     ] .
 
+# Every static route needs a destination prefix.
+net:RouteShape a sh:NodeShape ;
+    sh:targetClass net:Route ;
+    sh:property [
+        sh:path net:destination ;
+        sh:minCount 1 ;
+        sh:message "Every route needs a destination" ;
+    ] .
+
 # A hypothesis the agent cannot verify is a guess, not a hypothesis.
 net:HypothesisShape a sh:NodeShape ;
     sh:targetClass net:Hypothesis ;

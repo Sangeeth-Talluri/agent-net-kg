@@ -26,19 +26,30 @@ class _FakeResponse:
 class _FakeSession:
     """Fake FMC API. Payloads are keyed by path suffix; a payload
     that is a list is a sequence of pages, picked by the ``offset``
-    request param. ``fail`` is (suffix, status) for one endpoint."""
+    request param. ``fail`` is (suffix, status) for one endpoint.
+    ``posts`` records every POST url, so tests can check the token
+    was revoked; ``revoke_fails`` makes the revoke raise, which must
+    never fail discovery."""
 
-    def __init__(self, payloads, status=200, fail=None):
+    def __init__(self, payloads, status=200, fail=None,
+                 revoke_fails=False):
         self._payloads = payloads
         self._status = status
         self._fail = fail
+        self._revoke_fails = revoke_fails
+        self.posts: list[str] = []
 
-    def post(self, url, auth=None, data=None, timeout=None):
+    def post(self, url, auth=None, data=None, headers=None, timeout=None):
+        self.posts.append(url)
         if url.endswith("/auth/generatetoken"):
             return _FakeResponse(
                 None, self._status,
                 headers={"X-auth-access-token": "token-abc",
                          "DOMAIN_UUID": "domain-uuid-1"})
+        if url.endswith("/auth/revokeaccess"):
+            if self._revoke_fails:
+                raise RuntimeError("revoke failed")
+            return _FakeResponse(None, 204)
         return _FakeResponse({}, status=404)
 
     def get(self, url, headers=None, params=None, timeout=None):
@@ -65,7 +76,10 @@ def _payloads():
     dev1 = {"id": "dev-uuid-1", "name": "FTD-01",
             "hostName": "ftd-01.example", "model": "Firepower 1120",
             "sw_version": "7.4.0", "healthStatus": "green",
-            "deviceGroup": "branch"}
+            "deviceGroup": "branch",
+            "accessPolicy": {"id": "pol-uuid-1",
+                             "name": "Branch-Access",
+                             "type": "AccessPolicy"}}
     dev2 = {"id": "dev-uuid-2", "name": "FTD-02",
             "hostName": "ftd-02.example", "model": "Firepower 1120",
             "sw_version": "7.4.0", "healthStatus": "yellow",
@@ -103,6 +117,38 @@ def _payloads():
         "/devices/devicerecords/dev-uuid-2/subinterfaces": _page([], 0),
         "/devices/devicerecords/dev-uuid-2/etherchannelinterfaces":
             _page([], 0),
+        "/devices/devicerecords/dev-uuid-1/routing/staticroutes": _page([
+            {"id": "route-uuid-1", "name": "default-route",
+             "interfaceName": "outside",
+             "selectedNetworks": [{"name": "any-ipv4",
+                                   "value": "0.0.0.0/0"}],
+             "gateway": {"name": "isp-gw", "value": "203.0.113.254"},
+             "metric": 1},
+            {"id": "route-uuid-2", "name": "lan-route",
+             "interfaceName": "inside",
+             "selectedNetworks": [{"name": "lan-net",
+                                   "value": "10.2.0.0/16"}],
+             "gateway": {"name": "lan-gw", "value": "10.0.0.254"},
+             "metric": 1},
+            {"id": "route-uuid-3", "name": "no-destination",
+             "interfaceName": "outside", "selectedNetworks": []},
+        ], 3),
+        "/devices/devicerecords/dev-uuid-2/routing/staticroutes":
+            _page([], 0),
+        "/devices/devicerecords/dev-uuid-1/routing/bgpgeneralsettings":
+            _page([{"asNumber": 65001}], 1),
+        "/devices/devicerecords/dev-uuid-2/routing/bgpgeneralsettings":
+            _page([], 0),
+        "/devices/devicerecords/dev-uuid-1/routing/bgp": _page([
+            {"neighbors": [
+                {"ipAddress": "203.0.113.2", "remoteAs": 65002,
+                 "enabled": True},
+                {"ipAddress": "203.0.113.3", "remoteAs": 65003,
+                 "enabled": False},
+                {"enabled": True},  # no address: skipped, not invented
+            ]},
+        ], 1),
+        "/devices/devicerecords/dev-uuid-2/routing/bgp": _page([], 0),
         "/policy/accesspolicies": _page([
             {"id": "pol-uuid-1", "name": "Branch-Access"},
         ], 1),
@@ -134,6 +180,15 @@ def _payloads():
              "enabled": True},
         ], 1),
         "/policy/natpolicies/nat-uuid-1/autonatrules": _page([], 0),
+        "/policy/ftds2svpns": _page([
+            {"id": "vpn-uuid-1", "name": "Branch-DC-VPN"},
+        ], 1),
+        "/policy/ftds2svpns/vpn-uuid-1/endpoints": _page([
+            {"device": {"name": "FTD-01"},
+             "interface": {"name": "outside"}},
+            {"device": {"name": "FTD-02"},
+             "interface": {"name": "outside"}},
+        ], 2),
     }
 
 
@@ -143,7 +198,8 @@ def _config():
 
 
 def test_fmc_maps_devices_interfaces_zones_policies_rules_nat():
-    t = FMCConnector(_FakeSession(_payloads())).discover(_config())
+    session = _FakeSession(_payloads())
+    t = FMCConnector(session).discover(_config())
     by_id = {n.id: n for n in t.nodes}
     # Pagination: both devices fetched across two pages.
     fw1 = by_id["device:ftd-01.example"]
@@ -187,6 +243,9 @@ def test_fmc_maps_devices_interfaces_zones_policies_rules_nat():
     assert "originalSource: LAN-net" in nat.props["description"]
     assert "translatedSource: outside-ip" in nat.props["description"]
 
+    # The token is revoked when discovery finishes.
+    assert any(u.endswith("/auth/revokeaccess") for u in session.posts)
+
     rels = {(r.type, r.start_id, r.end_id) for r in t.rels}
     assert ("HAS_INTERFACE", "device:ftd-01.example",
             "interface:ftd-01.example:outside") in rels
@@ -202,6 +261,68 @@ def test_fmc_maps_devices_interfaces_zones_policies_rules_nat():
             "policy:Branch-NAT") in rels
     assert all(n.props.get("discoverySource") == "FMC API"
                for n in t.nodes)
+
+
+def test_fmc_policy_assignment_routes_bgp_vpn():
+    t = FMCConnector(_FakeSession(_payloads())).discover(_config())
+    by_id = {n.id: n for n in t.nodes}
+    rels = {(r.type, r.start_id, r.end_id) for r in t.rels}
+
+    # Policy-to-device assignment from the device accessPolicy ref.
+    assert ("APPLIES_TO", "policy:Branch-Access",
+            "device:ftd-01.example") in rels
+    assert not any(r[0] == "APPLIES_TO"
+                   and r[2] == "device:ftd-02.example" for r in rels)
+
+    # Static routes: destination is the prefix value, not the label.
+    default = by_id["route:ftd-01.example:default-route"]
+    assert default.label == "Route"
+    assert default.props["destination"] == "0.0.0.0/0"
+    assert default.props["nextHop"] == "203.0.113.254"
+    assert default.props["metric"] == 1
+    lan = by_id["route:ftd-01.example:lan-route"]
+    assert lan.props["destination"] == "10.2.0.0/16"
+    assert lan.props["nextHop"] == "10.0.0.254"
+    # A route with no destination is skipped, not invented.
+    assert "route:ftd-01.example:no-destination" not in by_id
+    assert ("HAS_ROUTE", "device:ftd-01.example",
+            "route:ftd-01.example:default-route") in rels
+    assert ("ROUTES_VIA", "route:ftd-01.example:default-route",
+            "interface:ftd-01.example:outside") in rels
+    assert ("ROUTES_VIA", "route:ftd-01.example:lan-route",
+            "interface:ftd-01.example:inside") in rels
+
+    # BGP peers from the address-family model.
+    up = by_id["bgp:ftd-01.example:203.0.113.2"]
+    assert up.label == "BGPPeer"
+    assert up.props["status"] == "up"
+    assert up.props["asn"] == 65002
+    assert "local AS 65001" in up.props["description"]
+    assert "remote AS 65002" in up.props["description"]
+    down = by_id["bgp:ftd-01.example:203.0.113.3"]
+    assert down.props["status"] == "down"
+    assert down.props["asn"] == 65003
+    # A neighbour with no address is skipped, not invented.
+    assert len([n for n in t.nodes if n.label == "BGPPeer"]) == 2
+    assert ("HAS_BGP_SESSION", "device:ftd-01.example",
+            "bgp:ftd-01.example:203.0.113.2") in rels
+
+    # Site-to-site VPN topology with both endpoints resolved.
+    vpn = by_id["vpn:Branch-DC-VPN"]
+    assert vpn.label == "VPNTunnel"
+    assert vpn.props["status"] == "up"
+    assert "FTD-01 (outside)" in vpn.props["description"]
+    assert "FTD-02 (outside)" in vpn.props["description"]
+    assert ("TERMINATES_AT", "vpn:Branch-DC-VPN",
+            "device:ftd-01.example") in rels
+    assert ("TERMINATES_AT", "vpn:Branch-DC-VPN",
+            "device:ftd-02.example") in rels
+
+
+def test_fmc_revoke_failure_does_not_fail_discovery():
+    t = FMCConnector(
+        _FakeSession(_payloads(), revoke_fails=True)).discover(_config())
+    assert any(n.label == "Firewall" for n in t.nodes)
 
 
 def test_fmc_export_conforms():
