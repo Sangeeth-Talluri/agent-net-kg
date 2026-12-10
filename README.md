@@ -135,7 +135,10 @@ both services have a resolvable hosting device. See
 | `file` | A topology from a JSON file (fixtures, one-off imports, canaries) | `KG_TOPOLOGY_FILE` |
 
 Enable them with `KG_CONNECTORS=demo,meraki,aws,equinix`. Each connector is
-independent — start with one, add the rest as you go.
+independent — start with one, add the rest as you go. The full market
+map — 50 network and firewall tools, what read-only API each exposes,
+and the order to build the next connectors in — is in
+[`docs/connectors.md`](docs/connectors.md).
 
 ## Backends
 
@@ -240,6 +243,7 @@ but not published. See [`docs/mcp-registry.md`](docs/mcp-registry.md).
 | [`sparql/`](sparql/) | SPARQL playground: the 12 queries as `.rq` files + Fuseki setup |
 | [`BENCHMARKS.md`](BENCHMARKS.md) | Scored benchmark — the queries against ground truth across all three datasets plus the custom-KG bridge and change impact (16/16) |
 | [`docs/tiers.md`](docs/tiers.md) | Which tools large, medium, and small companies use, which telemetry each kind produces, and what the graph is for beyond troubleshooting (change impact, isolation, drift) |
+| [`docs/connectors.md`](docs/connectors.md) | The full connector map: 50 network and firewall tools, each one's read-only API and telemetry, the ranked build order, and deep API detail for the top 6 firewalls |
 | [`docs/service-graphs.md`](docs/service-graphs.md) | The service-graph adapters: Backstage, ServiceNow CMDB, and your own KG — and the bridge builder that joins them to the network |
 | [`linkml/`](linkml/) | LinkML single source of truth, generated from the ontology (schema, JSON Schema, JSON-LD context) |
 | [`docs/yang-mapping.yaml`](docs/yang-mapping.yaml) | Ontology → YANG mapping (IETF NMOP alignment) |

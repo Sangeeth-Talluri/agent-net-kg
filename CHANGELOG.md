@@ -66,6 +66,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   traces, routing state, config backup), and the value beyond
   troubleshooting (change impact, fault isolation, drift, capacity,
   compliance).
+- `docs/connectors.md`: the full connector map for the next builds —
+  50 network and firewall tools across 10 categories with licence,
+  read-only API and telemetry per tool, a ranked build order
+  (firewalls first: Palo Alto, Fortinet, OPNsense, Cisco FMC,
+  Check Point, pfSense), deep API detail (exact endpoints + auth
+  flows) for the top 6 firewalls, the tools not worth a connector,
+  and what could not be verified. Only the Palo Alto vendor docs
+  were verified live; the rest is vendor docs and secondary
+  sources, and no API was tested against a live device.
 
 ### Fixed
 
