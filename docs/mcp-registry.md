@@ -11,7 +11,7 @@ only on an explicit go-ahead.
 - [`server.json`](../server.json) — the registry entry, validated
   against the official schema
   (`https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json`).
-  Name `io.github.Sangeeth-Talluri/agent-net-kg`, version `0.3.1`, a
+  Name `io.github.Sangeeth-Talluri/agent-net-kg`, version `0.3.2`, a
   PyPI package (`agent-net-kg`, run with `uvx --from
   agent-net-kg[mcp] kg-mcp` over stdio), `KG_BACKEND`/`KG_CONNECTORS`
   as environment variables (defaults: `memory` / `demo`), and the
@@ -28,13 +28,13 @@ only on an explicit go-ahead.
 
 ## What has to happen first
 
-1. **Publish `agent-net-kg` 0.3.1 to PyPI.** The registry entry
+1. **Publish `agent-net-kg` 0.3.2 to PyPI.** The registry entry
    points at the PyPI package, so the package must exist there first
    (and its README must carry the `mcp-name:` marker). Publishing to
    PyPI is a separate, public step; it needs a PyPI account/token and
    an explicit go-ahead. The registry cannot be published before it.
 2. **Run the publish workflow** (Actions → Publish to MCP Registry →
-   Run workflow). It publishes `server.json` as version 0.3.1.
+   Run workflow). It publishes `server.json` as version 0.3.2.
 3. **Check the listing** at
    `https://registry.modelcontextprotocol.io/v0/servers/io.github.Sangeeth-Talluri/agent-net-kg`
    (and that directories that ingest the registry pick it up).

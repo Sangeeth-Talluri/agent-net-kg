@@ -338,7 +338,7 @@ ontology itself, so the Turtle and the JSON can never drift apart.
   Suzieq and Infrahub connectors, data-center dataset, YANG/NMOP
   mapping, LinkML single source of truth, SECURITY.md + hardening,
   llm-on-a-stick entry, MCP Registry entry prepared, benchmark 13/13.
-- **v0.3.1 (now):** service-graph adapters — a Backstage catalog
+- **v0.3.1:** service-graph adapters — a Backstage catalog
   connector, a ServiceNow CMDB service-graph mapping (business
   services, applications, `dependsOn`/`runsOn` from `cmdb_rel_ci`),
   and a generic custom-KG adapter (JSON graph + YAML mapping) — plus
@@ -359,9 +359,14 @@ ontology itself, so the Turtle and the JSON can never drift apart.
   network and firewall tools with each one's read-only API and
   telemetry, a ranked build order, and deep API detail for the top 6
   firewalls.
+- **v0.3.2 (now):** the first two firewall connectors from the
+  connector map's ranked build order — Palo Alto PAN-OS and Fortinet
+  FortiGate (firewall, interfaces, zones, rules, IPSec tunnels) —
+  plus a Gemini LLM backend for the troubleshooting agent,
+  live-tested with a real key.
 - **Next:** publish the package on PyPI, publish the MCP Registry
   entry, contribute the llm-on-a-stick section upstream, refresh the
-  demo video for v0.3.0.
+  demo video for v0.3.2.
 - **Later:** live Docker verification of the full stack, a second
   real-world dataset from a contributor, w3id namespace migration once
   the registration PR merges.

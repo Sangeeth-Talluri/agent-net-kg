@@ -87,7 +87,7 @@ What is verified locally (2026-12-09) and what is not:
   use published MCP servers at pinned versions, run from the
   framework's own MCP image. agent-net-kg is not on PyPI yet, so
   upstreaming needs either a PyPI release (then `pip install
-  agent-net-kg==0.3.1` gives the `kg-mcp` script) or a local/container
+  agent-net-kg==0.3.2` gives the `kg-mcp` script) or a local/container
   server path in the framework. The service here is written for the
   published-server shape; the Dockerfile + compose file are the local
   run path.

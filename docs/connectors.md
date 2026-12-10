@@ -176,7 +176,7 @@ on-box API reference before the field mapping is coded.
 
 **Built:** the `panos` connector reads this API into the graph
 (firewall, interfaces, zones, security + NAT rules, IPSec tunnels).
-Unreleased — in the next release after v0.3.1.
+Released in v0.3.2.
 
 **Auth.** (1) Enable API access for the admin (Device > Setup >
 Management / Panorama > Admin Roles — set REST API resources to Read
@@ -213,6 +213,10 @@ retrieval require the XML API [V-live]. Panorama pre/post rules differ
 from firewall rules — handle both locations [V-live].
 
 ### 2. Fortinet FortiGate / FortiManager — [S] (Fortinet Community + Axonius adapter docs; vendor schema not opened live)
+
+**Built:** the `fortigate` connector reads this API into the graph
+(firewall, interfaces, zones, policies with hit counts, IPSec
+tunnels). Released in v0.3.2.
 
 **Auth.** Create a **REST API Admin** (System > Administrators >
 Create New > REST API Admin), assign a read-only admin profile
