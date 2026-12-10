@@ -4,7 +4,7 @@ name: agent-net-kg
 title: Network Topology Ontology for Agent-Driven Troubleshooting
 description: The ontology for agent-net-kg, as a LinkML schema. Generated from ontology.ttl by scripts/gen_linkml_schema.py
   — do not edit by hand.
-version: 0.3.0
+version: 0.3.1
 license: https://opensource.org/licenses/MIT
 imports:
 - linkml:types

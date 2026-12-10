@@ -330,11 +330,11 @@ ontology itself, so the Turtle and the JSON can never drift apart.
   Discussions + good first issues.
 - **v0.2.0:** NetBox connector, MCP server, SPARQL playground,
   campus dataset, scored benchmark (11/11).
-- **v0.3.0 (now):** Batfish + graph verification of proposed fixes,
+- **v0.3.0:** Batfish + graph verification of proposed fixes,
   Suzieq and Infrahub connectors, data-center dataset, YANG/NMOP
   mapping, LinkML single source of truth, SECURITY.md + hardening,
   llm-on-a-stick entry, MCP Registry entry prepared, benchmark 13/13.
-- **Unreleased:** service-graph adapters — a Backstage catalog
+- **v0.3.1 (now):** service-graph adapters — a Backstage catalog
   connector, a ServiceNow CMDB service-graph mapping (business
   services, applications, `dependsOn`/`runsOn` from `cmdb_rel_ci`),
   and a generic custom-KG adapter (JSON graph + YAML mapping) — plus
@@ -350,7 +350,11 @@ ontology itself, so the Turtle and the JSON can never drift apart.
   benchmark task 16 (16/16), a LibreNMS connector for the small and
   medium networks that run it, and a tier map
   ([`docs/tiers.md`](docs/tiers.md)) of which tools large, medium,
-  and small companies use and which telemetry each produces.
+  and small companies use and which telemetry each produces. Plus a
+  connector map ([`docs/connectors.md`](docs/connectors.md)): 50
+  network and firewall tools with each one's read-only API and
+  telemetry, a ranked build order, and deep API detail for the top 6
+  firewalls.
 - **Next:** publish the package on PyPI, publish the MCP Registry
   entry, contribute the llm-on-a-stick section upstream, refresh the
   demo video for v0.3.0.

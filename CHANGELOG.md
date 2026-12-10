@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-10
+
 ### Added
 
 - Service-graph adapters, so the bridge layer maps onto the service
