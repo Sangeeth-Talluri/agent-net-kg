@@ -27,6 +27,7 @@ EX = Namespace("https://example.org/instances/")
 # The mechanical camelCase rule covers everything except acronyms.
 REL_OVERRIDES = {
     "HAS_BGP_SESSION": "hasBGPSession",
+    "HAS_BGP_PEER": "hasBGPPeer",
 }
 
 # Node properties -> ontology data properties. Unknown properties are
@@ -48,6 +49,10 @@ PROP_MAP = {
     "asn": NET.asn,
     "destination": NET.destination,
     "nextHop": NET.nextHop,
+    "timestamp": NET.timestamp,
+    "type": NET.type,
+    "asPath": NET.asPath,
+    "prefixes": NET.prefixes,
     "metric": NET.metric,
     "action": NET.action,
     "sourceTranslation": NET.sourceTranslation,

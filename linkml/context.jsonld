@@ -27,6 +27,9 @@
          "@type": "xsd:integer",
          "@id": "asn"
       },
+      "asPath": {
+         "@id": "asPath"
+      },
       "assignedTo": {
          "@type": "@id",
          "@id": "assignedTo"
@@ -103,6 +106,10 @@
       },
       "generates": {
          "@id": "generates"
+      },
+      "hasBGPPeer": {
+         "@type": "@id",
+         "@id": "hasBGPPeer"
       },
       "hasBGPSession": {
          "@type": "@id",
@@ -208,6 +215,9 @@
       "platformType": {
          "@id": "platformType"
       },
+      "prefixes": {
+         "@id": "prefixes"
+      },
       "protectedBy": {
          "@type": "@id",
          "@id": "protectedBy"
@@ -262,12 +272,19 @@
          "@type": "@id",
          "@id": "terminatesAt"
       },
+      "timestamp": {
+         "@type": "xsd:decimal",
+         "@id": "timestamp"
+      },
       "toService": {
          "@type": "@id",
          "@id": "toService"
       },
       "traverses": {
          "@id": "traverses"
+      },
+      "type": {
+         "@id": "type"
       },
       "upstreamOf": {
          "@id": "upstreamOf"
@@ -299,6 +316,9 @@
       },
       "BGPPeer": {
          "@id": "BGPPeer"
+      },
+      "BGPUpdate": {
+         "@id": "BGPUpdate"
       },
       "BranchOffice": {
          "@id": "BranchOffice"

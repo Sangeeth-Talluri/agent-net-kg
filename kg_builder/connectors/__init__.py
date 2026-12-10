@@ -27,6 +27,9 @@ one real system and return it as a normalized Topology.
 - pfsense: pfSense firewall via the community REST API v2 (firewall,
   interfaces, gateways, firewall rules, NAT rules, static routes,
   IPsec SAs, WireGuard tunnels)
+- ris_live: RIPE RIS Live real-time BGP stream (announcements and
+  withdrawals from one route collector, bounded by duration and a
+  max UPDATE count; keyless, needs the optional ``ris-live`` extra)
 - infrahub: Infrahub graph-native source of truth (GraphQL)
 - backstage: Backstage software catalog (Component/API/System/Resource)
 - custom-kg: a custom service graph from a JSON file + a mapping file
@@ -57,6 +60,7 @@ from .netbox import NetBoxConnector
 from .opnsense import OPNsenseConnector
 from .panos import PANOSConnector
 from .pfsense import PfSenseConnector
+from .ris_live import RISLiveConnector
 from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
 from .suzieq import SuzieqConnector
@@ -82,6 +86,7 @@ REGISTRY = {
     "fmc": FMCConnector,
     "checkpoint": CheckPointConnector,
     "pfsense": PfSenseConnector,
+    "ris_live": RISLiveConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

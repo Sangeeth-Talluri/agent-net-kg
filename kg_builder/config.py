@@ -74,6 +74,13 @@ class Config:
     checkpoint_layer: str = "Network"
     pfsense_url: str = ""
     pfsense_api_key: str = ""
+    # RIPE RIS Live (keyless websocket). One RRC, bounded duration and
+    # max UPDATEs — never the unbounded firehose.
+    ris_live_rrc: str = "rrc00"
+    ris_live_prefix: str = ""
+    ris_live_peer: str = ""
+    ris_live_duration: int = 60
+    ris_live_max_updates: int = 200
     infrahub_url: str = ""
     infrahub_api_token: str = ""
     infrahub_branch: str = "main"
@@ -155,6 +162,13 @@ class Config:
             checkpoint_layer=os.environ.get("CHECKPOINT_LAYER", "Network"),
             pfsense_url=os.environ.get("PFSENSE_URL", ""),
             pfsense_api_key=os.environ.get("PFSENSE_API_KEY", ""),
+            ris_live_rrc=os.environ.get("RIS_LIVE_RRC", "rrc00"),
+            ris_live_prefix=os.environ.get("RIS_LIVE_PREFIX", ""),
+            ris_live_peer=os.environ.get("RIS_LIVE_PEER", ""),
+            ris_live_duration=int(os.environ.get("RIS_LIVE_DURATION",
+                                                 "60")),
+            ris_live_max_updates=int(os.environ.get(
+                "RIS_LIVE_MAX_UPDATES", "200")),
             infrahub_url=os.environ.get("INFRAHUB_URL", ""),
             infrahub_api_token=os.environ.get("INFRAHUB_API_TOKEN", ""),
             infrahub_branch=os.environ.get("INFRAHUB_BRANCH", "main"),

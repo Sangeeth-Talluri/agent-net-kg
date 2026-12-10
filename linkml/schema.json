@@ -77,7 +77,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -151,7 +151,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -230,6 +230,69 @@
                 "status"
             ],
             "title": "BGPPeer",
+            "type": "object"
+        },
+        "BGPUpdate": {
+            "additionalProperties": false,
+            "description": "One BGP UPDATE message as observed live on the Internet (RIPE RIS Live): an announcement or a withdrawal, with its AS path, prefixes, and next hop, linked to the BGPPeer that sent it and the Route(s) it announced. The event class is the foundation for time-based reasoning (flaps, hijacks, leaks) \u2014 v1 records the events only; no flap logic lives here.",
+            "properties": {
+                "asPath": {
+                    "description": "The AS path of a BGP UPDATE as a space-separated string of ASNs in path order, e.g. '57821 12586 3257'. The ontology has no ordered-list convention, so the ordered path is stored as a string; agents split on spaces to walk it.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "hasBGPPeer": {
+                    "description": "A BGP UPDATE was sent by this peer. The peer is the source of the announcement or withdrawal, so the agent can ask 'who announced this prefix?' without leaving the event.",
+                    "items": {
+                        "$ref": "#/$defs/BGPPeer"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasRoute": {
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
+                    "items": {
+                        "$ref": "#/$defs/Route"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "nextHop": {
+                    "description": "Next-hop address (or gateway) a static route forwards to, or the next hop of a BGP UPDATE's announcement.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "prefixes": {
+                    "description": "The prefixes a BGP UPDATE announced or withdrew, as a comma-separated string. Individual prefixes also become Route nodes (announcements only), so this is the event's own record, not the only copy.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "timestamp": {
+                    "description": "Epoch seconds (with fraction) when a BGP UPDATE was observed, as reported by RIPE RIS Live. A decimal, not a dateTime, because the source reports epoch time.",
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "type": {
+                    "description": "What a BGP UPDATE did: 'announce' (prefixes announced) or 'withdraw' (prefixes withdrawn).",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "title": "BGPUpdate",
             "type": "object"
         },
         "BranchOffice": {
@@ -538,7 +601,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -681,7 +744,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -765,7 +828,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -1141,7 +1204,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -1360,7 +1423,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -1838,7 +1901,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -2040,7 +2103,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -2168,7 +2231,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -2430,7 +2493,7 @@
                     ]
                 },
                 "nextHop": {
-                    "description": "Next-hop address (or gateway) a static route forwards to.",
+                    "description": "Next-hop address (or gateway) a static route forwards to, or the next hop of a BGP UPDATE's announcement.",
                     "type": [
                         "string",
                         "null"
@@ -2486,7 +2549,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -2612,7 +2675,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -2843,7 +2906,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },
@@ -3130,7 +3193,7 @@
                     ]
                 },
                 "hasRoute": {
-                    "description": "A device's routing table contains this static route.",
+                    "description": "A device's routing table contains this static route, or a BGP UPDATE announced this route.",
                     "items": {
                         "$ref": "#/$defs/Route"
                     },

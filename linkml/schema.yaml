@@ -36,6 +36,19 @@ classes:
     slot_usage:
       status:
         required: true
+  BGPUpdate:
+    description: 'One BGP UPDATE message as observed live on the Internet (RIPE RIS Live): an announcement
+      or a withdrawal, with its AS path, prefixes, and next hop, linked to the BGPPeer that sent it and
+      the Route(s) it announced. The event class is the foundation for time-based reasoning (flaps, hijacks,
+      leaks) — v1 records the events only; no flap logic lives here.'
+    slots:
+    - asPath
+    - hasBGPPeer
+    - hasRoute
+    - nextHop
+    - prefixes
+    - timestamp
+    - type
   BranchOffice:
     is_a: Site
     description: 'Generic edge site: office, branch, clinic, or retail store.'
@@ -365,6 +378,12 @@ slots:
     range: Firewall
     multivalued: true
     description: A firewall policy applies to a firewall.
+  asPath:
+    range: string
+    multivalued: false
+    description: The AS path of a BGP UPDATE as a space-separated string of ASNs in path order, e.g. '57821
+      12586 3257'. The ontology has no ordered-list convention, so the ordered path is stored as a string;
+      agents split on spaces to walk it.
   asn:
     range: integer
     multivalued: false
@@ -448,6 +467,11 @@ slots:
   generates:
     multivalued: true
     description: A device or link generates metrics, alerts, and flow records.
+  hasBGPPeer:
+    range: BGPPeer
+    multivalued: true
+    description: A BGP UPDATE was sent by this peer. The peer is the source of the announcement or withdrawal,
+      so the agent can ask 'who announced this prefix?' without leaving the event.
   hasBGPSession:
     range: BGPPeer
     multivalued: true
@@ -468,7 +492,7 @@ slots:
   hasRoute:
     range: Route
     multivalued: true
-    description: A device's routing table contains this static route.
+    description: A device's routing table contains this static route, or a BGP UPDATE announced this route.
   hasTelemetry:
     any_of:
     - range: Alert
@@ -544,7 +568,8 @@ slots:
   nextHop:
     range: string
     multivalued: false
-    description: Next-hop address (or gateway) a static route forwards to.
+    description: Next-hop address (or gateway) a static route forwards to, or the next hop of a BGP UPDATE's
+      announcement.
   partOf:
     multivalued: true
     description: 'Generic containment: interface part of device, device part of site, site part of region.'
@@ -557,6 +582,12 @@ slots:
     multivalued: false
     description: 'What kind of runtime platform this is: gke, eks, aks, pcf, cloud, onprem. The value
       is a short lowercase token, not a display name — agents compare it, they do not read it aloud.'
+  prefixes:
+    range: string
+    multivalued: false
+    description: The prefixes a BGP UPDATE announced or withdrew, as a comma-separated string. Individual
+      prefixes also become Route nodes (announcements only), so this is the event's own record, not the
+      only copy.
   protectedBy:
     range: Firewall
     multivalued: true
@@ -618,6 +649,11 @@ slots:
     range: Interface
     multivalued: true
     description: A link terminates at two interfaces (use twice per link).
+  timestamp:
+    range: decimal
+    multivalued: false
+    description: Epoch seconds (with fraction) when a BGP UPDATE was observed, as reported by RIPE RIS
+      Live. A decimal, not a dateTime, because the source reports epoch time.
   toService:
     range: BusinessApplication
     multivalued: false
@@ -625,6 +661,10 @@ slots:
     multivalued: true
     description: A flow / service path traverses this device or link. Derived from traceroute, flow records,
       and SD-WAN path data.
+  type:
+    range: string
+    multivalued: false
+    description: 'What a BGP UPDATE did: ''announce'' (prefixes announced) or ''withdraw'' (prefixes withdrawn).'
   upstreamOf:
     multivalued: true
     description: Toward the core/cloud. The inverse of downstreamOf. Use for path tracing toward the data

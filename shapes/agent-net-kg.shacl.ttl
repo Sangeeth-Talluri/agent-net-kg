@@ -92,6 +92,28 @@ net:RouteShape a sh:NodeShape ;
         sh:message "Every route needs a destination" ;
     ] .
 
+# A BGP UPDATE event needs its type and observation time; the type
+# is announce or withdraw, never anything else.
+net:BGPUpdateShape a sh:NodeShape ;
+    sh:targetClass net:BGPUpdate ;
+    sh:property [
+        sh:path net:type ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( "announce" "withdraw" ) ;
+        sh:message "Every BGPUpdate needs a type: announce or withdraw" ;
+    ] ;
+    sh:property [
+        sh:path net:timestamp ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:message "Every BGPUpdate needs a timestamp (epoch seconds)" ;
+    ] ;
+    sh:property [
+        sh:path net:prefixes ;
+        sh:minCount 1 ;
+        sh:message "Every BGPUpdate needs at least one prefix" ;
+    ] .
+
 # A hypothesis the agent cannot verify is a guess, not a hypothesis.
 net:HypothesisShape a sh:NodeShape ;
     sh:targetClass net:Hypothesis ;

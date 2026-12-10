@@ -33,6 +33,25 @@ tunnels · **N** NAT rules · **F** flows · **B** BGP sessions ·
 See the README's connector table for what each needs. Everything
 below is *not* built yet — it is the map of what to build next.
 
+## Live observability data
+
+Separately from the firewall map, the repo now reads live public
+network-observability streams — the first live-data connectors,
+surveyed 2026-12-10 in
+`../../research_notes/live-observability-data-20261210/report.md`
+(not in this repo). **Built:** the `ris_live` connector subscribes
+to RIPE RIS Live (`wss://ris-live.ripe.net/v1/ws/?client=agent-net-kg`,
+keyless) for real-time BGP announcements/withdrawals from one route
+collector, bounded by duration and a max UPDATE count. It adds the
+`BGPUpdate` event class to the ontology and maps each UPDATE to its
+`BGPPeer` and `Route`s. Live-tested 2026-12-10: 200 UPDATEs from
+rrc00 in ~3s, parsed and SHACL-clean. Two shapes in the survey's
+sample payload were wrong against the live stream and are corrected
+in the connector: UPDATEs arrive wrapped in a `ris_message`
+envelope, and `peer_asn` arrives as a string. Next in the survey
+order: RIPE Atlas (traceroute/ping ground truth for `NetworkPath`),
+then the PeeringDB + CAIDA AS Rank + IHR enrichment bundle.
+
 ## Ranked build order
 
 | Rank | Connector | Why |

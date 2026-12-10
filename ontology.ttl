@@ -228,6 +228,10 @@ net:Route a owl:Class ;
     rdfs:label "Static Route" ;
     rdfs:comment "A static route in a device's routing table: a destination prefix forwarded via a next hop and an egress interface. Reported per device by firewalls (FMC) and routers; agents use it to explain why traffic for a prefix takes a particular path, and to spot a missing or wrong route." .
 
+net:BGPUpdate a owl:Class ;
+    rdfs:label "BGP Update" ;
+    rdfs:comment "One BGP UPDATE message as observed live on the Internet (RIPE RIS Live): an announcement or a withdrawal, with its AS path, prefixes, and next hop, linked to the BGPPeer that sent it and the Route(s) it announced. The event class is the foundation for time-based reasoning (flaps, hijacks, leaks) — v1 records the events only; no flap logic lives here." .
+
 # =====================================================================
 # 4. CLOUD
 # =====================================================================
@@ -425,11 +429,17 @@ net:hasBGPSession a owl:ObjectProperty ;
     rdfs:domain net:Router ;
     rdfs:range net:BGPPeer .
 
+net:hasBGPPeer a owl:ObjectProperty ;
+    rdfs:label "has BGP peer" ;
+    rdfs:domain net:BGPUpdate ;
+    rdfs:range net:BGPPeer ;
+    rdfs:comment "A BGP UPDATE was sent by this peer. The peer is the source of the announcement or withdrawal, so the agent can ask 'who announced this prefix?' without leaving the event." .
+
 net:hasRoute a owl:ObjectProperty ;
     rdfs:label "has route" ;
-    rdfs:domain net:NetworkDevice ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( net:NetworkDevice net:BGPUpdate ) ] ;
     rdfs:range net:Route ;
-    rdfs:comment "A device's routing table contains this static route." .
+    rdfs:comment "A device's routing table contains this static route, or a BGP UPDATE announced this route." .
 
 net:traverses a owl:ObjectProperty ;
     rdfs:label "traverses" ;
@@ -565,14 +575,34 @@ net:destination a owl:DatatypeProperty ;
     rdfs:comment "Destination prefix of a static route, e.g. 0.0.0.0/0 or 10.2.0.0/16." .
 
 net:nextHop a owl:DatatypeProperty ;
-    rdfs:domain net:Route ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( net:Route net:BGPUpdate ) ] ;
     rdfs:range xsd:string ;
-    rdfs:comment "Next-hop address (or gateway) a static route forwards to." .
+    rdfs:comment "Next-hop address (or gateway) a static route forwards to, or the next hop of a BGP UPDATE's announcement." .
 
 net:metric a owl:DatatypeProperty ;
     rdfs:domain net:Route ;
     rdfs:range xsd:integer ;
     rdfs:comment "Administrative distance / metric of a static route; lower wins." .
+
+net:timestamp a owl:DatatypeProperty ;
+    rdfs:domain net:BGPUpdate ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "Epoch seconds (with fraction) when a BGP UPDATE was observed, as reported by RIPE RIS Live. A decimal, not a dateTime, because the source reports epoch time." .
+
+net:type a owl:DatatypeProperty ;
+    rdfs:domain net:BGPUpdate ;
+    rdfs:range xsd:string ;
+    rdfs:comment "What a BGP UPDATE did: 'announce' (prefixes announced) or 'withdraw' (prefixes withdrawn)." .
+
+net:asPath a owl:DatatypeProperty ;
+    rdfs:domain net:BGPUpdate ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The AS path of a BGP UPDATE as a space-separated string of ASNs in path order, e.g. '57821 12586 3257'. The ontology has no ordered-list convention, so the ordered path is stored as a string; agents split on spaces to walk it." .
+
+net:prefixes a owl:DatatypeProperty ;
+    rdfs:domain net:BGPUpdate ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The prefixes a BGP UPDATE announced or withdrew, as a comma-separated string. Individual prefixes also become Route nodes (announcements only), so this is the event's own record, not the only copy." .
 
 net:bandwidthMbps a owl:DatatypeProperty ;
     rdfs:domain net:Link ;

@@ -133,6 +133,7 @@ both services have a resolvable hosting device. See
 | `fmc` | Cisco Firepower Management Center: managed FTD firewalls, interfaces, zones, access policies and rules, NAT rules, static routes, BGP peers, site-to-site VPN topologies | `FMC_URL`, `FMC_USERNAME`, `FMC_PASSWORD` |
 | `checkpoint` | Check Point Management API: gateways, interfaces, access + NAT rulebases, VPN communities | `CHECKPOINT_URL`, `CHECKPOINT_USER`, `CHECKPOINT_PASSWORD`, `CHECKPOINT_PACKAGE` (optional), `CHECKPOINT_LAYER` (default `Network`) |
 | `pfsense` | pfSense firewall via the community REST API v2: firewall, interfaces, gateways, firewall rules, NAT rules, static routes, IPsec SAs, WireGuard tunnels | `PFSENSE_URL`, `PFSENSE_API_KEY` |
+| `ris_live` | RIPE RIS Live real-time BGP stream: announcements/withdrawals from one route collector, bounded by duration and a max UPDATE count | Nothing — keyless; `RIS_LIVE_RRC` (default `rrc00`), `RIS_LIVE_PREFIX` / `RIS_LIVE_PEER` (optional), `RIS_LIVE_DURATION` (default `60`), `RIS_LIVE_MAX_UPDATES` (default `200`); needs the optional `ris-live` extra (`websocket-client`) |
 | `infrahub` | Infrahub graph-native source of truth: devices, interfaces, IPs | `INFRAHUB_URL`, `INFRAHUB_API_TOKEN` |
 | `backstage` | Backstage software catalog: Systems, Components, APIs, Resources → the service graph | `BACKSTAGE_URL`, `BACKSTAGE_TOKEN` (optional) |
 | `custom-kg` | Your own service graph from a JSON file + a mapping file | `KG_SERVICE_GRAPH`, `KG_SERVICE_MAPPING` |

@@ -11,6 +11,7 @@
     "Alert": "net:Alert",
     "AvailabilityZone": "net:AvailabilityZone",
     "BGPPeer": "net:BGPPeer",
+    "BGPUpdate": "net:BGPUpdate",
     "BranchOffice": "net:BranchOffice",
     "BusinessApplication": "net:BusinessApplication",
     "BusinessService": "net:BusinessService",
@@ -107,6 +108,7 @@
     "exposesEndpoint": "net:exposesEndpoint",
     "fromService": "net:fromService",
     "generates": "net:generates",
+    "hasBGPPeer": "net:hasBGPPeer",
     "hasBGPSession": "net:hasBGPSession",
     "hasHypothesis": "net:hasHypothesis",
     "hasIPAddress": "net:hasIPAddress",
@@ -140,6 +142,7 @@
     "upstreamOf": "net:upstreamOf",
     "usesCircuit": "net:usesCircuit",
     "action": "net:action",
+    "asPath": "net:asPath",
     "asn": {
       "@id": "net:asn",
       "@type": "xsd:integer"
@@ -175,12 +178,15 @@
     "name": "net:name",
     "nextHop": "net:nextHop",
     "platformType": "net:platformType",
+    "prefixes": "net:prefixes",
     "serialNumber": "net:serialNumber",
     "slaTier": "net:slaTier",
     "sourceTranslation": "net:sourceTranslation",
     "speedMbps": "net:speedMbps",
     "status": "net:status",
     "storeNumber": "net:storeNumber",
+    "timestamp": "net:timestamp",
+    "type": "net:type",
     "vendorName": "net:vendorName",
     "verificationQuery": "net:verificationQuery"
   }

@@ -7,6 +7,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- RIPE RIS Live connector (`ris_live`): the first live-data
+  connector — real-time BGP announcements and withdrawals from one
+  RIPE route collector over a keyless websocket
+  (`wss://ris-live.ripe.net/v1/ws/?client=agent-net-kg`, no API key,
+  no login). One RRC only (`RIS_LIVE_RRC`, default `rrc00`), bounded
+  by `RIS_LIVE_DURATION` seconds (default 60) and
+  `RIS_LIVE_MAX_UPDATES` UPDATEs (default 200) — never the unbounded
+  firehose; `RIS_LIVE_PREFIX` / `RIS_LIVE_PEER` filter the subscribe
+  when set. An UPDATE becomes a `BGPUpdate` event node (new ontology
+  class, with `timestamp`, `type` announce/withdraw, `asPath`,
+  `prefixes`, `nextHop`, linked to its `BGPPeer` and, for
+  announcements, its `Route`s) plus the `BGPPeer` (`asn`) and
+  `Route` (`destination`, `nextHop`) it describes; withdrawals
+  produce a `BGPUpdate` with no `Route`. `websocket-client` is an
+  optional extra (`pip install -e ".[ris-live]"`); without it the
+  connector fails cleanly naming the extra. Live-tested 2026-12-10:
+  200 UPDATEs from rrc00 in ~3s parsed into `BGPPeer` + `Route` +
+  `BGPUpdate` and the export passed SHACL. Two shapes in the
+  research report's sample payload were wrong against the live
+  stream and are corrected here: every UPDATE arrives wrapped in a
+  `{"type": "ris_message", "data": {...}}` envelope, and `peer_asn`
+  arrives as a string (`"7018"`), not an integer. The subscribe
+  asks for `require: "announcements"`, so withdrawal-only UPDATEs
+  are not delivered live (the withdrawal mapping is covered by
+  fake-transport tests); no flap logic in v1 — `BGPUpdate` is the
+  foundation for later time-based reasoning. Unparseable UPDATEs
+  are skipped, never invented. No live vendor device: RIS Live is
+  a public stream.
+
 - pfSense connector (`pfsense`): the sixth firewall connector,
   ranked #6 in the connector map — firewall, interfaces (with IPs),
   gateways (WAN health: latency, loss, status), firewall rules,
