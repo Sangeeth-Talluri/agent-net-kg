@@ -64,6 +64,9 @@ class Config:
     opnsense_url: str = ""
     opnsense_api_key: str = ""
     opnsense_api_secret: str = ""
+    fmc_url: str = ""
+    fmc_username: str = ""
+    fmc_password: str = ""
     infrahub_url: str = ""
     infrahub_api_token: str = ""
     infrahub_branch: str = "main"
@@ -135,6 +138,9 @@ class Config:
             opnsense_url=os.environ.get("OPNSENSE_URL", ""),
             opnsense_api_key=os.environ.get("OPNSENSE_API_KEY", ""),
             opnsense_api_secret=os.environ.get("OPNSENSE_API_SECRET", ""),
+            fmc_url=os.environ.get("FMC_URL", ""),
+            fmc_username=os.environ.get("FMC_USERNAME", ""),
+            fmc_password=os.environ.get("FMC_PASSWORD", ""),
             infrahub_url=os.environ.get("INFRAHUB_URL", ""),
             infrahub_api_token=os.environ.get("INFRAHUB_API_TOKEN", ""),
             infrahub_branch=os.environ.get("INFRAHUB_BRANCH", "main"),

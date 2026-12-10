@@ -289,6 +289,10 @@ document the gap [S].
 
 ### 4. Cisco Firepower Management Center (FMC) / FTD — [V]
 
+**Built:** the `fmc` connector reads this API into the graph
+(managed FTD firewalls, interfaces, zones, access policies and
+rules, NAT rules). Unreleased — in the next release after v0.3.2.
+
 **Auth.** Enable REST API (System > Configuration > REST API
 Preferences). `POST https://<fmc>/api/fmc_platform/v1/auth/generatetoken`
 with **Basic auth, empty body** → response headers

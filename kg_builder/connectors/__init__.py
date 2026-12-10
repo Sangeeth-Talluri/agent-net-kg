@@ -20,6 +20,8 @@ one real system and return it as a normalized Topology.
   firewall policies with hit counts, IPSec tunnels)
 - opnsense: OPNsense firewall (firewall, interfaces, filter rules,
   outbound NAT rules, WireGuard peers)
+- fmc: Cisco Firepower Management Center (managed FTD firewalls,
+  interfaces, zones, access policies and rules, NAT rules)
 - infrahub: Infrahub graph-native source of truth (GraphQL)
 - backstage: Backstage software catalog (Component/API/System/Resource)
 - custom-kg: a custom service graph from a JSON file + a mapping file
@@ -40,6 +42,7 @@ from .demo import DemoConnector
 from .dna_center import DNACenterConnector
 from .equinix import EquinixConnector
 from .file import FileConnector
+from .fmc import FMCConnector
 from .fortigate import FortiGateConnector
 from .infrahub import InfrahubConnector
 from .librenms import LibreNMSConnector
@@ -69,6 +72,7 @@ REGISTRY = {
     "panos": PANOSConnector,
     "fortigate": FortiGateConnector,
     "opnsense": OPNsenseConnector,
+    "fmc": FMCConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,
