@@ -72,6 +72,8 @@ class Config:
     checkpoint_password: str = ""
     checkpoint_package: str = ""
     checkpoint_layer: str = "Network"
+    pfsense_url: str = ""
+    pfsense_api_key: str = ""
     infrahub_url: str = ""
     infrahub_api_token: str = ""
     infrahub_branch: str = "main"
@@ -151,6 +153,8 @@ class Config:
             checkpoint_password=os.environ.get("CHECKPOINT_PASSWORD", ""),
             checkpoint_package=os.environ.get("CHECKPOINT_PACKAGE", ""),
             checkpoint_layer=os.environ.get("CHECKPOINT_LAYER", "Network"),
+            pfsense_url=os.environ.get("PFSENSE_URL", ""),
+            pfsense_api_key=os.environ.get("PFSENSE_API_KEY", ""),
             infrahub_url=os.environ.get("INFRAHUB_URL", ""),
             infrahub_api_token=os.environ.get("INFRAHUB_API_TOKEN", ""),
             infrahub_branch=os.environ.get("INFRAHUB_BRANCH", "main"),

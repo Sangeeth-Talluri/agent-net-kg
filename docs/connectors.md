@@ -377,6 +377,11 @@ flatten them.
 
 ### 6. pfSense (community REST API v2) — [S] (pfrest, NOT Netgate)
 
+**Built:** the `pfsense` connector reads this API into the graph
+(firewall, interfaces, gateways, firewall rules, NAT rules, static
+routes, IPsec SAs, WireGuard tunnels). Unreleased — in the next
+release after v0.3.3.
+
 **Auth.** Install the package from the shell (it is **not** in Package
 Manager): `pkg-static add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-2.8.1-pkg-RESTAPI.pkg`
 (match the `.pkg` to your pfSense version). System > REST API >
@@ -396,7 +401,8 @@ on-box at System > REST API > Documentation [S].
 | `/api/v2/status/gateways` | I/V* — gateway latency, stddev, loss, status (WAN health/failover) |
 | `/api/v2/status/carp` | D — CARP/HA + maintenance mode |
 | `/api/v2/firewall/rules` | P — rules per interface; `/api/v2/firewall/aliases` for IP groups |
-| `/api/v2/firewall/nat/port_forward`, `/outbound`, `/one_to_one` [U for exact sub-paths] | N |
+| `/api/v2/firewall/nat/port_forwards`, `/api/v2/firewall/nat/outbound/mappings`, `/api/v2/firewall/nat/one_to_one/mappings` | N — verified against the Axonius adapter docs and the Varga collector docs (the map's `/port_forward`, `/outbound`, `/one_to_one` were wrong) |
+| `/api/v2/routing/static_routes` | B — static routes: `destination`, `gateway`, `interface` [S — Axonius adapter docs] |
 | `/api/v2/status/ipsec/sas`, `/api/v2/vpn/wireguard/tunnels` | V — IPsec SAs/phase-2, WireGuard tunnels |
 | `/api/v2/status/dhcp_server/leases`, `/api/v2/diagnostics/arp_table` | IP — leases, ARP (IP↔MAC↔interface) |
 | `/api/v2/diagnostics/config_history/revisions` | C — last config changes |

@@ -132,6 +132,7 @@ both services have a resolvable hosting device. See
 | `opnsense` | OPNsense firewall: firewall, interfaces, filter rules, outbound NAT rules, WireGuard peers | `OPNSENSE_URL`, `OPNSENSE_API_KEY`, `OPNSENSE_API_SECRET` |
 | `fmc` | Cisco Firepower Management Center: managed FTD firewalls, interfaces, zones, access policies and rules, NAT rules, static routes, BGP peers, site-to-site VPN topologies | `FMC_URL`, `FMC_USERNAME`, `FMC_PASSWORD` |
 | `checkpoint` | Check Point Management API: gateways, interfaces, access + NAT rulebases, VPN communities | `CHECKPOINT_URL`, `CHECKPOINT_USER`, `CHECKPOINT_PASSWORD`, `CHECKPOINT_PACKAGE` (optional), `CHECKPOINT_LAYER` (default `Network`) |
+| `pfsense` | pfSense firewall via the community REST API v2: firewall, interfaces, gateways, firewall rules, NAT rules, static routes, IPsec SAs, WireGuard tunnels | `PFSENSE_URL`, `PFSENSE_API_KEY` |
 | `infrahub` | Infrahub graph-native source of truth: devices, interfaces, IPs | `INFRAHUB_URL`, `INFRAHUB_API_TOKEN` |
 | `backstage` | Backstage software catalog: Systems, Components, APIs, Resources → the service graph | `BACKSTAGE_URL`, `BACKSTAGE_TOKEN` (optional) |
 | `custom-kg` | Your own service graph from a JSON file + a mapping file | `KG_SERVICE_GRAPH`, `KG_SERVICE_MAPPING` |

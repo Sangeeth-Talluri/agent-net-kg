@@ -24,6 +24,9 @@ one real system and return it as a normalized Topology.
   interfaces, zones, access policies and rules, NAT rules)
 - checkpoint: Check Point Management API (gateways, interfaces,
   access + NAT rulebases, VPN communities)
+- pfsense: pfSense firewall via the community REST API v2 (firewall,
+  interfaces, gateways, firewall rules, NAT rules, static routes,
+  IPsec SAs, WireGuard tunnels)
 - infrahub: Infrahub graph-native source of truth (GraphQL)
 - backstage: Backstage software catalog (Component/API/System/Resource)
 - custom-kg: a custom service graph from a JSON file + a mapping file
@@ -53,6 +56,7 @@ from .meraki import MerakiConnector
 from .netbox import NetBoxConnector
 from .opnsense import OPNsenseConnector
 from .panos import PANOSConnector
+from .pfsense import PfSenseConnector
 from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
 from .suzieq import SuzieqConnector
@@ -77,6 +81,7 @@ REGISTRY = {
     "opnsense": OPNsenseConnector,
     "fmc": FMCConnector,
     "checkpoint": CheckPointConnector,
+    "pfsense": PfSenseConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

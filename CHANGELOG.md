@@ -7,6 +7,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- pfSense connector (`pfsense`): the sixth firewall connector,
+  ranked #6 in the connector map — firewall, interfaces (with IPs),
+  gateways (WAN health: latency, loss, status), firewall rules,
+  NAT rules (port forwards, outbound mappings, one-to-one), static
+  routes, IPsec SAs (live state) and WireGuard tunnels, through the
+  community REST API v2 (`PFSENSE_URL` / `PFSENSE_API_KEY`, `X-API-Key`
+  header). pfSense has no native API — this needs the community
+  **pfSense-pkg-RESTAPI** package (pfrest, not Netgate), installed
+  from the shell and reinstalled after every pfSense upgrade; the
+  package's `read_only` switch forces the API GET-only. The NAT
+  sub-paths in the map were wrong and are corrected here from the
+  Axonius adapter docs and the Varga collector docs, which agree:
+  `/firewall/nat/port_forwards`, `/firewall/nat/outbound/mappings`,
+  `/firewall/nat/one_to_one/mappings` (not `/port_forward`,
+  `/outbound`, `/one_to_one`). The arbitrary-command endpoint
+  (`POST /api/v2/diagnostics/command_prompt`) is never called.
+  Tested with a fake transport, like the other connectors — no live
+  device was available, and the field casing comes from secondary
+  sources. Aliases, DHCP leases, the ARP table, CARP/HA status and
+  OpenVPN servers are not carried. No ontology changes needed: it
+  reuses the `Route` class the FMC work added.
+
 - Check Point Management API connector (`checkpoint`): the fifth
   firewall connector, ranked #5 in the connector map — gateways,
   interfaces (with IPs), access rules and NAT rules from a policy
