@@ -26,6 +26,23 @@ def local(uri) -> str:
     return str(uri).removeprefix(str(NET))
 
 
+def term_names(g, subj, pred) -> list[str]:
+    """Domain/range names, expanding anonymous owl:unionOf blank nodes
+    into their member names. A blank node's rdflib id is a fresh hash
+    on every parse, so rendering it would make the generated page
+    non-deterministic (and the CI diff job would fail on every run)."""
+    names = []
+    for obj in g.objects(subj, pred):
+        if isinstance(obj, rdflib.BNode):
+            for union in g.objects(obj, OWL.unionOf):
+                names.extend(
+                    local(m)
+                    for m in rdflib.collection.Collection(g, union))
+        else:
+            names.append(local(obj))
+    return sorted(set(names))
+
+
 def one(g, subj, pred):
     return next(g.objects(subj, pred), None)
 
@@ -41,9 +58,8 @@ def terms(g, rdf_type):
             "comment": str(one(g, subj, RDFS.comment) or ""),
             "super": sorted(local(s) for s in g.objects(subj, RDFS.subClassOf)
                             if str(s).startswith(str(NET))),
-            "domain": sorted(local(s) for s in g.objects(subj, RDFS.domain)
-                             if str(s).startswith(str(NET))),
-            "range": sorted(local(s) for s in g.objects(subj, RDFS.range)),
+            "domain": term_names(g, subj, RDFS.domain),
+            "range": term_names(g, subj, RDFS.range),
         })
     return out
 
