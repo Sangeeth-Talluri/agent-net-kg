@@ -18,6 +18,8 @@ one real system and return it as a normalized Topology.
   security + NAT rules, IPSec tunnels)
 - fortigate: Fortinet FortiGate firewall (firewall, interfaces, zones,
   firewall policies with hit counts, IPSec tunnels)
+- opnsense: OPNsense firewall (firewall, interfaces, filter rules,
+  outbound NAT rules, WireGuard peers)
 - infrahub: Infrahub graph-native source of truth (GraphQL)
 - backstage: Backstage software catalog (Component/API/System/Resource)
 - custom-kg: a custom service graph from a JSON file + a mapping file
@@ -43,6 +45,7 @@ from .infrahub import InfrahubConnector
 from .librenms import LibreNMSConnector
 from .meraki import MerakiConnector
 from .netbox import NetBoxConnector
+from .opnsense import OPNsenseConnector
 from .panos import PANOSConnector
 from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
@@ -65,6 +68,7 @@ REGISTRY = {
     "librenms": LibreNMSConnector,
     "panos": PANOSConnector,
     "fortigate": FortiGateConnector,
+    "opnsense": OPNsenseConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

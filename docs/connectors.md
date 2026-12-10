@@ -253,6 +253,10 @@ the fleet path (one key for all managed FortiGates) [S].
 
 ### 3. OPNsense — [S] (verified against 25.x by secondary; vendor docs are per-module/on-box)
 
+**Built:** the `opnsense` connector reads this API into the graph
+(firewall, interfaces, filter rules, outbound NAT rules, WireGuard
+peers). Unreleased — in the next release after v0.3.2.
+
 **Auth.** System > Access > Users > edit user > API Keys → create
 key/secret. Send HTTP Basic `Authorization: Basic base64(<key>:<secret>)`.
 Privileges are per-user (e.g. `page-access.firewall.rule` gates

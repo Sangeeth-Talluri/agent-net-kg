@@ -5,6 +5,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- OPNsense connector (`opnsense`): the third firewall connector,
+  ranked #3 in the connector map — firewall, interfaces (with IPs),
+  filter rules from the automation rule set, outbound NAT rules, and
+  WireGuard peers from an OPNsense firewall (`OPNSENSE_URL` /
+  `OPNSENSE_API_KEY` / `OPNSENSE_API_SECRET`; HTTP Basic auth with the
+  API key + secret). Tested with a fake transport, like the other
+  connectors — no live device was available. The interfaces overview
+  sub-path, the source_nat endpoint and the WireGuard field shapes
+  are unverified (secondary sources only), so those two calls are
+  404-tolerant and skip cleanly when the module is absent; the
+  per-interface rule set, aliases, IPsec/OpenVPN tunnels, routes and
+  DHCP leases are not carried. No ontology changes needed: it reuses
+  the `Firewall` / `FirewallPolicy` / `FirewallRule` / `NATRule` /
+  `VPNTunnel` classes the PAN-OS connector added.
+
 ## [0.3.2] - 2026-12-10
 
 ### Added

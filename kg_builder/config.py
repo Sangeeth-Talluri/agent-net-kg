@@ -61,6 +61,9 @@ class Config:
     fortigate_url: str = ""
     fortigate_api_key: str = ""
     fortigate_vdom: str = "root"
+    opnsense_url: str = ""
+    opnsense_api_key: str = ""
+    opnsense_api_secret: str = ""
     infrahub_url: str = ""
     infrahub_api_token: str = ""
     infrahub_branch: str = "main"
@@ -129,6 +132,9 @@ class Config:
             fortigate_url=os.environ.get("FORTIGATE_URL", ""),
             fortigate_api_key=os.environ.get("FORTIGATE_API_KEY", ""),
             fortigate_vdom=os.environ.get("FORTIGATE_VDOM", "root"),
+            opnsense_url=os.environ.get("OPNSENSE_URL", ""),
+            opnsense_api_key=os.environ.get("OPNSENSE_API_KEY", ""),
+            opnsense_api_secret=os.environ.get("OPNSENSE_API_SECRET", ""),
             infrahub_url=os.environ.get("INFRAHUB_URL", ""),
             infrahub_api_token=os.environ.get("INFRAHUB_API_TOKEN", ""),
             infrahub_branch=os.environ.get("INFRAHUB_BRANCH", "main"),
