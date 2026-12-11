@@ -7,6 +7,71 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Internet-intel enrichment bundle (`internet_intel`): the third
+  live-data connector — PeeringDB + CAIDA AS Rank + IHR (Internet
+  Health Report, IIJ) enriching one ASN (`INTERNET_INTEL_ASN`,
+  default `15169`), all three keyless and read-only over plain
+  JSON/HTTPS, no API key anywhere. PeeringDB
+  (`GET https://www.peeringdb.com/api/ix/<id>` and
+  `/api/netixlan?ix_id=<id>`, IX id from `INTERNET_INTEL_IX`,
+  default `1`, Equinix Ashburn) maps the IX to a new
+  `InternetExchange` class and each member network to a new
+  `AutonomousSystem` class (`asn`), linked by a new `peersAt` rel;
+  the configured ASN's name comes from `/api/net`. CAIDA AS Rank
+  (GraphQL `POST https://api.asrank.caida.org/v2/graphql`,
+  `{ asn(asn:"15169") { asn asnName rank cone { numberAsns } } }`)
+  adds `rank` and `cone` (customer-cone size in ASNs, new datatype
+  properties) to the `AutonomousSystem`, with `asnName` as the name
+  fallback. IHR
+  (`GET https://ihr.iijlab.net/ihr/api/hegemony/?asn=<asn>&
+  timebin__gte=...&timebin__lte=...`, last 24h) maps hegemony to a
+  `Metric` on the AS — one per origin AS, top 5 by hegemony at the
+  latest timebin — and
+  (`GET https://ihr.iijlab.net/ihr/api/disco/events/
+  ?streamname=<asn>&streamtype=asn&starttime__gte=...`, last 24h)
+  maps each disconnection event to an `Alert`. The `network_delay`
+  endpoint is deliberately not mapped in v1 (3.1M rows/hour
+  unfiltered; it needs probe/landmark endpoints resolved to ASNs
+  first). Bounded by `INTERNET_INTEL_MAX_MEMBERS` (default 200 —
+  IX 1 has ~430 netixlan rows (177 unique member ASNs), so the bound bites on real IXes) and 5
+  hegemony origins; nothing is fetched unfiltered. Each source
+  fails independently: one source erroring still returns what the
+  others produced (recorded in the connector's `last_failures`),
+  and only all three failing raises a clean `ConnectorError`.
+  Zero disco events is a valid empty result, not a failure.
+  Tested with fake transports (PeeringDB IX + members, AS Rank
+  rank/cone, hegemony top-5, disco -> `Alert`, single-source
+  failure, all-failing, member bound, SHACL conformance) plus a
+  live test for AS15169 / IX 1 (see below). Ontology now 685
+  triples, 90 classes, 49 object properties, 35 datatype
+  properties. No live vendor device: all three sources are public
+  Internet data.
+
+  Live-tested 2026-12-10 (env-gated test, run once): PeeringDB
+  returned IX 1 (Equinix Ashburn) with 430 netixlan rows (177
+  unique member ASNs — one ASN can hold several netixlan entries),
+  AS Rank returned AS15169 rank 1629 with cone 20, IHR returned
+  current hegemony rows for AS15169 — all three parsed into the KG
+  and the export passed SHACL. Two shapes in the research report
+  were wrong against the live data and are corrected here: the IX
+  object has no `net_set` of its own (the report's `net_set` is
+  the *org's* member list — IX membership comes from
+  `/api/netixlan`, whose rows carry `asn`/`net_id`/IPs but no
+  network name, so member AS nodes carry an ASN and no name), and
+  the disco endpoint has no `asn` filter (it filters by
+  `streamname`, the bare ASN number, plus `streamtype=asn`, and
+  requires a time parameter). IHR hegemony is per-origin-AS, not
+  a single scalar — at the latest timebin many origins sit at
+  `hege: 1.0` — hence the top-5 `Metric` nodes. IHR also rejects
+  a `format` param on `/hegemony/` (JSON is the default) and
+  answers with a 301 to the trailing-slash URL, which `requests`
+  follows. The live disco dataset looks stale in this IHR
+  instance (a 40-day window returns 0 events; from 2025-01-01
+  the latest event is 2025-01-17), so the live run for AS15169
+  found zero disco events — a valid empty result, and the
+  disco -> `Alert` mapping is covered by the fake-transport
+  tests.
+
 - RIPE Atlas connector (`atlas`): the second live-data
   connector — real traceroute hops + RTTs and a live ping stream
   from the public RIPE Atlas platform, keyless and read-only on

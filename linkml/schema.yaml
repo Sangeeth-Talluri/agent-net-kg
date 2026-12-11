@@ -28,6 +28,15 @@ classes:
     is_a: Switch
   Alert:
     description: A fired monitoring alert attached to a device, link, or service.
+  AutonomousSystem:
+    description: 'An autonomous system on the public Internet, as reported by PeeringDB, CAIDA AS Rank,
+      and IHR: its ASN, name, AS Rank rank and customer-cone size, the internet exchanges it peers at,
+      and the hegemony metrics and disconnection alerts observed for it. The class that lets an agent
+      answer ''whose AS is this?'' for any ASN BGP or Atlas surfaced.'
+    slots:
+    - cone
+    - peersAt
+    - rank
   AvailabilityZone: {}
   BGPPeer:
     description: A BGP session between two routers (eBGP to ISP/cloud, iBGP inside).
@@ -182,6 +191,9 @@ classes:
   InternetCircuit:
     is_a: Link
     description: DIA / broadband circuit from an ISP to a site.
+  InternetExchange:
+    description: 'An internet exchange point (IXP) where autonomous systems peer, as reported by PeeringDB:
+      its name, city, and country, and the member ASes linked by peersAt.'
   InventorySystem:
     is_a: BusinessApplication
   Link:
@@ -408,6 +420,11 @@ slots:
     range: string
     multivalued: false
     description: Carrier circuit ID — the key field when calling the ISP about an outage.
+  cone:
+    range: integer
+    multivalued: false
+    description: 'Customer-cone size of an autonomous system, in ASNs: how many ASes are in its customer
+      cone, as reported by CAIDA AS Rank (cone.numberAsns).'
   confidence:
     range: decimal
     multivalued: false
@@ -573,6 +590,11 @@ slots:
   partOf:
     multivalued: true
     description: 'Generic containment: interface part of device, device part of site, site part of region.'
+  peersAt:
+    range: InternetExchange
+    multivalued: true
+    description: 'An autonomous system peers at an internet exchange (a PeeringDB netixlan membership:
+      the AS has an interface on the exchange''s LAN).'
   peersWith:
     range: Router
     multivalued: true
@@ -596,6 +618,11 @@ slots:
     range: Site
     multivalued: true
     description: Carrier provides a circuit to a site.
+  rank:
+    range: integer
+    multivalued: false
+    description: CAIDA AS Rank rank of an autonomous system (1 = most central by customer cone); lower
+      is more central. As reported by AS Rank for the enriched ASN.
   refutedBy:
     range: Evidence
     multivalued: true

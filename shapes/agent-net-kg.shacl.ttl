@@ -114,6 +114,40 @@ net:BGPUpdateShape a sh:NodeShape ;
         sh:message "Every BGPUpdate needs at least one prefix" ;
     ] .
 
+# An AutonomousSystem needs its ASN; a rank, when recorded, is a
+# positive integer (CAIDA AS Rank is 1-based), and a cone size is a
+# non-negative count of ASes.
+net:AutonomousSystemShape a sh:NodeShape ;
+    sh:targetClass net:AutonomousSystem ;
+    sh:property [
+        sh:path net:asn ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:message "Every AutonomousSystem needs an ASN" ;
+    ] ;
+    sh:property [
+        sh:path net:rank ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ; sh:maxCount 1 ;
+        sh:message "rank must be a positive integer (CAIDA AS Rank is 1-based)" ;
+    ] ;
+    sh:property [
+        sh:path net:cone ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ; sh:maxCount 1 ;
+        sh:message "cone must be a non-negative integer count of ASes" ;
+    ] .
+
+# An InternetExchange needs a name.
+net:InternetExchangeShape a sh:NodeShape ;
+    sh:targetClass net:InternetExchange ;
+    sh:property [
+        sh:path net:name ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Every InternetExchange needs a name" ;
+    ] .
+
 # A hypothesis the agent cannot verify is a guess, not a hypothesis.
 net:HypothesisShape a sh:NodeShape ;
     sh:targetClass net:Hypothesis ;

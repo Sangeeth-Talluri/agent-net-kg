@@ -232,6 +232,14 @@ net:BGPUpdate a owl:Class ;
     rdfs:label "BGP Update" ;
     rdfs:comment "One BGP UPDATE message as observed live on the Internet (RIPE RIS Live): an announcement or a withdrawal, with its AS path, prefixes, and next hop, linked to the BGPPeer that sent it and the Route(s) it announced. The event class is the foundation for time-based reasoning (flaps, hijacks, leaks) — v1 records the events only; no flap logic lives here." .
 
+net:AutonomousSystem a owl:Class ;
+    rdfs:label "Autonomous System" ;
+    rdfs:comment "An autonomous system on the public Internet, as reported by PeeringDB, CAIDA AS Rank, and IHR: its ASN, name, AS Rank rank and customer-cone size, the internet exchanges it peers at, and the hegemony metrics and disconnection alerts observed for it. The class that lets an agent answer 'whose AS is this?' for any ASN BGP or Atlas surfaced." .
+
+net:InternetExchange a owl:Class ;
+    rdfs:label "Internet Exchange" ;
+    rdfs:comment "An internet exchange point (IXP) where autonomous systems peer, as reported by PeeringDB: its name, city, and country, and the member ASes linked by peersAt." .
+
 # =====================================================================
 # 4. CLOUD
 # =====================================================================
@@ -424,6 +432,12 @@ net:peersWith a owl:ObjectProperty, owl:SymmetricProperty ;
     rdfs:range net:Router ;
     rdfs:comment "Backed by a BGPPeer node carrying session state, ASN, and prefix counts." .
 
+net:peersAt a owl:ObjectProperty ;
+    rdfs:label "peers at" ;
+    rdfs:domain net:AutonomousSystem ;
+    rdfs:range net:InternetExchange ;
+    rdfs:comment "An autonomous system peers at an internet exchange (a PeeringDB netixlan membership: the AS has an interface on the exchange's LAN)." .
+
 net:hasBGPSession a owl:ObjectProperty ;
     rdfs:label "has BGP session" ;
     rdfs:domain net:Router ;
@@ -568,6 +582,16 @@ net:asn a owl:DatatypeProperty ;
     rdfs:domain net:Router ;
     rdfs:range xsd:integer ;
     rdfs:comment "BGP Autonomous System Number." .
+
+net:rank a owl:DatatypeProperty ;
+    rdfs:domain net:AutonomousSystem ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "CAIDA AS Rank rank of an autonomous system (1 = most central by customer cone); lower is more central. As reported by AS Rank for the enriched ASN." .
+
+net:cone a owl:DatatypeProperty ;
+    rdfs:domain net:AutonomousSystem ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "Customer-cone size of an autonomous system, in ASNs: how many ASes are in its customer cone, as reported by CAIDA AS Rank (cone.numberAsns)." .
 
 net:destination a owl:DatatypeProperty ;
     rdfs:domain net:Route ;

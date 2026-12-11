@@ -17,7 +17,7 @@ padding:.4rem .6rem;text-align:left;font-size:.9rem} th{background:#f6f8fa}
 a{color:#0969da}
 </style></head><body>
 <h1>Network Topology Ontology for Agent-Driven Troubleshooting</h1>
-<p><strong>Version 0.3.3</strong> · 666 triples ·
+<p><strong>Version 0.3.3</strong> · 685 triples ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg">GitHub</a> ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/ontology.ttl">ontology.ttl</a> ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/docs/comparison.md">comparison</a></p>
@@ -31,7 +31,7 @@ document.getElementById('search').addEventListener('input', e => {
   });
 });
 </script>
-<h2>Classes (88)</h2>
+<h2>Classes (90)</h2>
 <section><h2>BusinessApplication</h2>
 <article class=term data-name='apiservice'><h3><code>net:APIService</code> <span class=kind>class</span></h3><p class=label>API Service</p><p>A network-reachable API backing a business capability.</p><p class=meta>Subclass of: BusinessApplication</p></article>
 <article class=term data-name='database'><h3><code>net:Database</code> <span class=kind>class</span></h3><p class=label>Database</p><p>A database backing a service. Kept in the graph because &#x27;the DB is slow&#x27; is often really &#x27;the path to the DB is slow&#x27;.</p><p class=meta>Subclass of: BusinessApplication</p></article>
@@ -99,6 +99,7 @@ document.getElementById('search').addEventListener('input', e => {
 </section>
 <section><h2>Top-level</h2>
 <article class=term data-name='alert'><h3><code>net:Alert</code> <span class=kind>class</span></h3><p class=label>Alert</p><p>A fired monitoring alert attached to a device, link, or service.</p></article>
+<article class=term data-name='autonomoussystem'><h3><code>net:AutonomousSystem</code> <span class=kind>class</span></h3><p class=label>Autonomous System</p><p>An autonomous system on the public Internet, as reported by PeeringDB, CAIDA AS Rank, and IHR: its ASN, name, AS Rank rank and customer-cone size, the internet exchanges it peers at, and the hegemony metrics and disconnection alerts observed for it. The class that lets an agent answer &#x27;whose AS is this?&#x27; for any ASN BGP or Atlas surfaced.</p></article>
 <article class=term data-name='availabilityzone'><h3><code>net:AvailabilityZone</code> <span class=kind>class</span></h3><p class=label>Availability Zone</p></article>
 <article class=term data-name='bgppeer'><h3><code>net:BGPPeer</code> <span class=kind>class</span></h3><p class=label>BGP Peering Session</p><p>A BGP session between two routers (eBGP to ISP/cloud, iBGP inside).</p></article>
 <article class=term data-name='bgpupdate'><h3><code>net:BGPUpdate</code> <span class=kind>class</span></h3><p class=label>BGP Update</p><p>One BGP UPDATE message as observed live on the Internet (RIPE RIS Live): an announcement or a withdrawal, with its AS path, prefixes, and next hop, linked to the BGPPeer that sent it and the Route(s) it announced. The event class is the foundation for time-based reasoning (flaps, hijacks, leaks) — v1 records the events only; no flap logic lives here.</p></article>
@@ -121,6 +122,7 @@ document.getElementById('search').addEventListener('input', e => {
 <article class=term data-name='ipprefix'><h3><code>net:IPPrefix</code> <span class=kind>class</span></h3><p class=label>IP Prefix</p><p>A routable CIDR block, advertised via BGP or static routes.</p></article>
 <article class=term data-name='incident'><h3><code>net:Incident</code> <span class=kind>class</span></h3><p class=label>Incident</p><p>A troubleshooting ticket / outage record.</p></article>
 <article class=term data-name='interface'><h3><code>net:Interface</code> <span class=kind>class</span></h3><p class=label>Network Interface / Port</p><p>Physical or logical interface on a device (incl. sub-interfaces, SVIs, loopbacks, tunnel interfaces).</p></article>
+<article class=term data-name='internetexchange'><h3><code>net:InternetExchange</code> <span class=kind>class</span></h3><p class=label>Internet Exchange</p><p>An internet exchange point (IXP) where autonomous systems peer, as reported by PeeringDB: its name, city, and country, and the member ASes linked by peersAt.</p></article>
 <article class=term data-name='link'><h3><code>net:Link</code> <span class=kind>class</span></h3><p class=label>Link</p><p>A connection between two interfaces. Subclasses distinguish underlay vs overlay.</p></article>
 <article class=term data-name='log'><h3><code>net:Log</code> <span class=kind>class</span></h3><p class=label>Log</p><p>A log stream or log entry attached to a service: the text the service wrote. An agent cites a log line the way it cites a metric — as evidence for or against a hypothesis.</p></article>
 <article class=term data-name='logicalnetwork'><h3><code>net:LogicalNetwork</code> <span class=kind>class</span></h3><p class=label>Logical Network</p></article>
@@ -145,7 +147,7 @@ document.getElementById('search').addEventListener('input', e => {
 <article class=term data-name='vendor'><h3><code>net:Vendor</code> <span class=kind>class</span></h3><p class=label>Vendor</p><p>Equipment or service vendor (Cisco, Palo Alto, Arista, Equinix, AWS...).</p></article>
 </section>
 
-<h2>Object properties (48)</h2>
+<h2>Object properties (49)</h2>
 <table><tr><th>Property</th><th>Label</th><th>Domain</th><th>Range</th></tr>
 <tr><td><code>net:advertises</code></td><td>advertises prefix</td><td>Router</td><td>IPPrefix</td></tr>
 <tr><td><code>net:appliesTo</code></td><td>applies to</td><td>FirewallPolicy</td><td>Firewall</td></tr>
@@ -181,6 +183,7 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:memberOf</code></td><td>member of</td><td></td><td></td></tr>
 <tr><td><code>net:monitors</code></td><td>monitors</td><td></td><td></td></tr>
 <tr><td><code>net:partOf</code></td><td>part of</td><td></td><td></td></tr>
+<tr><td><code>net:peersAt</code></td><td>peers at</td><td>AutonomousSystem</td><td>InternetExchange</td></tr>
 <tr><td><code>net:peersWith</code></td><td>BGP peers with</td><td>Router</td><td>Router</td></tr>
 <tr><td><code>net:protectedBy</code></td><td>protected by</td><td>LogicalNetwork</td><td>Firewall</td></tr>
 <tr><td><code>net:providesConnectivityTo</code></td><td>provides connectivity to</td><td>Carrier</td><td>Site</td></tr>
@@ -195,7 +198,7 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:traverses</code></td><td>traverses</td><td></td><td></td></tr>
 <tr><td><code>net:upstreamOf</code></td><td>upstream of</td><td></td><td></td></tr>
 <tr><td><code>net:usesCircuit</code></td><td>uses circuit</td><td>Site</td><td>Link</td></tr></table>
-<h2>Datatype properties (33)</h2>
+<h2>Datatype properties (35)</h2>
 <table><tr><th>Property</th><th>Label</th><th>Domain</th><th>Range</th></tr>
 <tr><td><code>net:action</code></td><td>action</td><td>FirewallRule</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:asPath</code></td><td>asPath</td><td>BGPUpdate</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
@@ -203,6 +206,7 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:bandwidthMbps</code></td><td>bandwidthMbps</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
 <tr><td><code>net:cidr</code></td><td>cidr</td><td>Subnet</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:circuitId</code></td><td>circuitId</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:cone</code></td><td>cone</td><td>AutonomousSystem</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
 <tr><td><code>net:confidence</code></td><td>confidence</td><td></td><td>http://www.w3.org/2001/XMLSchema#decimal</td></tr>
 <tr><td><code>net:description</code></td><td>description</td><td></td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:destination</code></td><td>destination</td><td>Route</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
@@ -220,6 +224,7 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:nextHop</code></td><td>nextHop</td><td>BGPUpdate, Route</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:platformType</code></td><td>platformType</td><td>RuntimePlatform</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:prefixes</code></td><td>prefixes</td><td>BGPUpdate</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:rank</code></td><td>rank</td><td>AutonomousSystem</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
 <tr><td><code>net:serialNumber</code></td><td>serialNumber</td><td>NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:slaTier</code></td><td>slaTier</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:sourceTranslation</code></td><td>sourceTranslation</td><td>NATRule</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>

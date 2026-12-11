@@ -33,6 +33,9 @@ one real system and return it as a normalized Topology.
 - atlas: RIPE Atlas public measurements (traceroute results over
   REST plus a live ping stream; keyless, read-only; streaming needs
   the optional ``ris-live`` extra, shared with ``ris_live``)
+- internet_intel: PeeringDB + CAIDA AS Rank + IHR enrichment for one
+  ASN (IX memberships, AS rank + customer cone, hegemony metrics and
+  disconnection alerts; keyless, read-only, plain JSON over HTTPS)
 - infrahub: Infrahub graph-native source of truth (GraphQL)
 - backstage: Backstage software catalog (Component/API/System/Resource)
 - custom-kg: a custom service graph from a JSON file + a mapping file
@@ -58,6 +61,7 @@ from .file import FileConnector
 from .fmc import FMCConnector
 from .fortigate import FortiGateConnector
 from .infrahub import InfrahubConnector
+from .internet_intel import InternetIntelConnector
 from .librenms import LibreNMSConnector
 from .meraki import MerakiConnector
 from .netbox import NetBoxConnector
@@ -92,6 +96,7 @@ REGISTRY = {
     "pfsense": PfSenseConnector,
     "ris_live": RISLiveConnector,
     "atlas": AtlasConnector,
+    "internet_intel": InternetIntelConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

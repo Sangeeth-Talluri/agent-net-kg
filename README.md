@@ -135,6 +135,7 @@ both services have a resolvable hosting device. See
 | `pfsense` | pfSense firewall via the community REST API v2: firewall, interfaces, gateways, firewall rules, NAT rules, static routes, IPsec SAs, WireGuard tunnels | `PFSENSE_URL`, `PFSENSE_API_KEY` |
 | `ris_live` | RIPE RIS Live real-time BGP stream: announcements/withdrawals from one route collector, bounded by duration and a max UPDATE count | Nothing — keyless; `RIS_LIVE_RRC` (default `rrc00`), `RIS_LIVE_PREFIX` / `RIS_LIVE_PEER` (optional), `RIS_LIVE_DURATION` (default `60`), `RIS_LIVE_MAX_UPDATES` (default `200`); needs the optional `ris-live` extra (`websocket-client`) |
 | `atlas` | RIPE Atlas public measurements: traceroute results over REST + live ping stream, verifying NetworkPath against measured hops and RTTs | Nothing — keyless, read-only; `ATLAS_MEASUREMENT` (default `5001`), `ATLAS_PING_MEASUREMENT` (default `1001`), `ATLAS_START` / `ATLAS_STOP` (optional, default last 24h), `ATLAS_STREAM_SECONDS` (default `30`, 0 disables the stream), `ATLAS_MAX_RESULTS` (default `100`); streaming needs the optional `ris-live` extra (`websocket-client`, shared with `ris_live`) |
+| `internet_intel` | PeeringDB + CAIDA AS Rank + IHR enrichment for one ASN: IX memberships, AS rank + customer cone, hegemony metrics, disconnection alerts | Nothing — keyless, read-only; `INTERNET_INTEL_ASN` (default `15169`), `INTERNET_INTEL_IX` (default `1`, Equinix Ashburn), `INTERNET_INTEL_MAX_MEMBERS` (default `200`) |
 | `infrahub` | Infrahub graph-native source of truth: devices, interfaces, IPs | `INFRAHUB_URL`, `INFRAHUB_API_TOKEN` |
 | `backstage` | Backstage software catalog: Systems, Components, APIs, Resources → the service graph | `BACKSTAGE_URL`, `BACKSTAGE_TOKEN` (optional) |
 | `custom-kg` | Your own service graph from a JSON file + a mapping file | `KG_SERVICE_GRAPH`, `KG_SERVICE_MAPPING` |
@@ -241,7 +242,7 @@ but not published. See [`docs/mcp-registry.md`](docs/mcp-registry.md).
 
 | Path | What it is |
 |---|---|
-| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (610 triples) |
+| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (685 triples) |
 | [`agent-net-kg.context.jsonld`](agent-net-kg.context.jsonld) | JSON-LD context generated from the ontology — the same facts as JSON |
 | [`shapes/agent-net-kg.shacl.ttl`](shapes/agent-net-kg.shacl.ttl) | SHACL shapes: required properties and valid values, enforced in CI |
 | [`kg_builder/`](kg_builder/) | Config, stores (FalkorDB/Neo4j/memory), loader, queries, discovery, RDF export, MCP server, verification |

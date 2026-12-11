@@ -47,6 +47,8 @@ PROP_MAP = {
     "circuitId": NET.circuitId,
     "cidr": NET.cidr,
     "asn": NET.asn,
+    "rank": NET.rank,
+    "cone": NET.cone,
     "destination": NET.destination,
     "nextHop": NET.nextHop,
     "timestamp": NET.timestamp,

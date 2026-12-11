@@ -211,6 +211,38 @@
             "title": "Alert",
             "type": "object"
         },
+        "AutonomousSystem": {
+            "additionalProperties": false,
+            "description": "An autonomous system on the public Internet, as reported by PeeringDB, CAIDA AS Rank, and IHR: its ASN, name, AS Rank rank and customer-cone size, the internet exchanges it peers at, and the hegemony metrics and disconnection alerts observed for it. The class that lets an agent answer 'whose AS is this?' for any ASN BGP or Atlas surfaced.",
+            "properties": {
+                "cone": {
+                    "description": "Customer-cone size of an autonomous system, in ASNs: how many ASes are in its customer cone, as reported by CAIDA AS Rank (cone.numberAsns).",
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "peersAt": {
+                    "description": "An autonomous system peers at an internet exchange (a PeeringDB netixlan membership: the AS has an interface on the exchange's LAN).",
+                    "items": {
+                        "$ref": "#/$defs/InternetExchange"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "rank": {
+                    "description": "CAIDA AS Rank rank of an autonomous system (1 = most central by customer cone); lower is more central. As reported by AS Rank for the enriched ASN.",
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                }
+            },
+            "title": "AutonomousSystem",
+            "type": "object"
+        },
         "AvailabilityZone": {
             "additionalProperties": false,
             "description": "",
@@ -1771,6 +1803,12 @@
                 "status"
             ],
             "title": "InternetCircuit",
+            "type": "object"
+        },
+        "InternetExchange": {
+            "additionalProperties": false,
+            "description": "An internet exchange point (IXP) where autonomous systems peer, as reported by PeeringDB: its name, city, and country, and the member ASes linked by peersAt.",
+            "title": "InternetExchange",
             "type": "object"
         },
         "InventorySystem": {

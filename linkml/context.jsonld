@@ -52,6 +52,10 @@
       "circuitId": {
          "@id": "circuitId"
       },
+      "cone": {
+         "@type": "xsd:integer",
+         "@id": "cone"
+      },
       "confidence": {
          "@type": "xsd:decimal",
          "@id": "confidence"
@@ -208,6 +212,10 @@
       "partOf": {
          "@id": "partOf"
       },
+      "peersAt": {
+         "@type": "@id",
+         "@id": "peersAt"
+      },
       "peersWith": {
          "@type": "@id",
          "@id": "peersWith"
@@ -225,6 +233,10 @@
       "providesConnectivityTo": {
          "@type": "@id",
          "@id": "providesConnectivityTo"
+      },
+      "rank": {
+         "@type": "xsd:integer",
+         "@id": "rank"
       },
       "refutedBy": {
          "@type": "@id",
@@ -310,6 +322,9 @@
       },
       "APIService": {
          "@id": "APIService"
+      },
+      "AutonomousSystem": {
+         "@id": "AutonomousSystem"
       },
       "AvailabilityZone": {
          "@id": "AvailabilityZone"
@@ -430,6 +445,9 @@
       },
       "InternetCircuit": {
          "@id": "InternetCircuit"
+      },
+      "InternetExchange": {
+         "@id": "InternetExchange"
       },
       "InventorySystem": {
          "@id": "InventorySystem"

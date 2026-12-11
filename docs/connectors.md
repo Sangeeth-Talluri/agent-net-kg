@@ -65,8 +65,34 @@ traceroute), not one, and real results carry extra fields
 (`lts`, `endtime`, `size`, `paris_id`). A full 24h of measurement
 5001 is hundreds of MB, so the REST fetch parses the response as
 it streams and stops downloading once enough results are ingested.
-No new ontology classes were needed. Next in the survey order:
-the PeeringDB + CAIDA AS Rank + IHR enrichment bundle.
+No new ontology classes were needed. **Built:** the
+`internet_intel` connector enriches one ASN from three keyless
+public sources — PeeringDB (`https://www.peeringdb.com/api/ix/1`
+and `/api/netixlan?ix_id=1`), CAIDA AS Rank (GraphQL
+`https://api.asrank.caida.org/v2/graphql`), and IHR
+(`https://ihr.iijlab.net/ihr/api/hegemony/` plus
+`/disco/events/`, last 24h). The IX becomes an
+`InternetExchange`, each member network an `AutonomousSystem`
+linked by `peersAt`, AS Rank's rank and customer-cone size become
+properties on the AS, IHR hegemony becomes a `Metric` (top 5
+origins at the latest timebin), and a disco disconnection event
+becomes an `Alert`. Live-tested 2026-12-10 for AS15169 / IX 1:
+PeeringDB returned IX 1 (Equinix Ashburn) with 430 netixlan rows
+(177 unique member ASNs), AS
+Rank returned rank 1629 with cone 20, IHR returned current
+hegemony — all parsed and SHACL-clean. Two shapes in the survey
+were wrong against the live data and are corrected in the
+connector: the IX object has no `net_set` of its own (membership
+comes from `/api/netixlan`, whose rows carry no network name),
+and the disco endpoint has no `asn` filter (it filters by
+`streamname`, the bare ASN number, plus `streamtype=asn`). The
+live disco dataset looks stale (latest event 2025-01-17), so the
+live run found zero disco events for AS15169 — a valid empty
+result, with the disco → `Alert` mapping covered by
+fake-transport tests. Each source fails independently; only all
+three failing raises. Next in the survey order: the zero-code
+validations (Infrahub AI-DC sandbox, NetBox demo) and the
+Containerlab live lab.
 
 ## Ranked build order
 

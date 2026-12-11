@@ -94,6 +94,15 @@ class Config:
     atlas_stop: str = ""
     atlas_stream_seconds: int = 30
     atlas_max_results: int = 100
+    # Internet enrichment bundle (keyless): PeeringDB + CAIDA AS Rank
+    # + IHR. INTERNET_INTEL_ASN is the ASN to enrich (default
+    # Google's AS15169); INTERNET_INTEL_IX is the PeeringDB IX id
+    # whose members are fetched (default 1, Equinix Ashburn).
+    # INTERNET_INTEL_MAX_MEMBERS bounds the IX member list so a
+    # huge IX cannot flood the graph.
+    internet_intel_asn: str = "15169"
+    internet_intel_ix: str = "1"
+    internet_intel_max_members: int = 200
     infrahub_url: str = ""
     infrahub_api_token: str = ""
     infrahub_branch: str = "main"
@@ -192,6 +201,12 @@ class Config:
                 "ATLAS_STREAM_SECONDS", "30")),
             atlas_max_results=int(os.environ.get(
                 "ATLAS_MAX_RESULTS", "100")),
+            internet_intel_asn=os.environ.get(
+                "INTERNET_INTEL_ASN", "15169"),
+            internet_intel_ix=os.environ.get(
+                "INTERNET_INTEL_IX", "1"),
+            internet_intel_max_members=int(os.environ.get(
+                "INTERNET_INTEL_MAX_MEMBERS", "200")),
             infrahub_url=os.environ.get("INFRAHUB_URL", ""),
             infrahub_api_token=os.environ.get("INFRAHUB_API_TOKEN", ""),
             infrahub_branch=os.environ.get("INFRAHUB_BRANCH", "main"),
