@@ -7,6 +7,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Zabbix connector (`zabbix`): the seventh connector, ranked #7 in
+  the connector map — the monitoring source most likely to already
+  hold the graph's devices and alerts. Monitored hosts become
+  NetworkDevice nodes (status from host availability), host
+  interfaces become Interface nodes with IPs, `net.if.*` items
+  become Metric nodes hanging off the device (last value + units in
+  the description), and active problems become Alert nodes linked to
+  their host via the problem's trigger. JSON-RPC 2.0
+  (`POST /api_jsonrpc.php`, Bearer API token, `ZABBIX_URL` /
+  `ZABBIX_TOKEN`). No ontology changes needed. Tested with a fake
+  transport, like the other connectors — no live Zabbix server was
+  available, and the field shapes come from the vendor docs.
+  Zabbix host interfaces carry no oper state, so Interface nodes
+  carry no status rather than an invented one; items are matched to
+  their host, not to a specific interface (the `net.if.*` key's
+  SNMP ifIndex has no counterpart in the host interface list);
+  problems are point-in-time only, not history; unmonitored hosts
+  are skipped.
+
 - Free demo deployment (Render stack, all six pieces — code is built,
   tested, and pushed; **the Render service does not exist yet**, see
   the two owner steps at the end):

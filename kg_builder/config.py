@@ -54,6 +54,8 @@ class Config:
     suzieq_api_key: str = ""
     librenms_url: str = ""
     librenms_token: str = ""
+    zabbix_url: str = ""
+    zabbix_token: str = ""
     panos_url: str = ""
     panos_api_key: str = ""
     panos_vsys: str = "vsys1"
@@ -164,6 +166,8 @@ class Config:
             suzieq_api_key=os.environ.get("SUZIEQ_API_KEY", ""),
             librenms_url=os.environ.get("LIBRENMS_URL", ""),
             librenms_token=os.environ.get("LIBRENMS_TOKEN", ""),
+            zabbix_url=os.environ.get("ZABBIX_URL", ""),
+            zabbix_token=os.environ.get("ZABBIX_TOKEN", ""),
             panos_url=os.environ.get("PANOS_URL", ""),
             panos_api_key=os.environ.get("PANOS_API_KEY", ""),
             panos_vsys=os.environ.get("PANOS_VSYS", "vsys1"),

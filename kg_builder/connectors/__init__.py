@@ -14,6 +14,8 @@ one real system and return it as a normalized Topology.
 - campus: built-in second dataset, a small campus with a known SPOF
 - suzieq: Suzieq evidence feed (devices, interfaces, BGP state)
 - librenms: LibreNMS observed state (devices, interfaces, BGP, alerts)
+- zabbix: Zabbix monitoring (hosts, interfaces, interface metrics,
+  active problems) via the JSON-RPC API
 - panos: Palo Alto PAN-OS firewall (firewall, interfaces, zones,
   security + NAT rules, IPSec tunnels)
 - fortigate: Fortinet FortiGate firewall (firewall, interfaces, zones,
@@ -72,6 +74,7 @@ from .ris_live import RISLiveConnector
 from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
 from .suzieq import SuzieqConnector
+from .zabbix import ZabbixConnector
 
 REGISTRY = {
     "demo": DemoConnector,
@@ -97,6 +100,7 @@ REGISTRY = {
     "ris_live": RISLiveConnector,
     "atlas": AtlasConnector,
     "internet_intel": InternetIntelConnector,
+    "zabbix": ZabbixConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

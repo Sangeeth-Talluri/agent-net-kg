@@ -147,6 +147,8 @@ Containerlab live lab.
 | Vendor / product | Manages | Licence / free tier | Read-only API | Telemetry |
 |---|---|---|---|---|
 | Zabbix | Servers, network devices (SNMP/agent), services | Open source GPL, free; paid support [S] | JSON-RPC 2.0 `POST /api_jsonrpc.php`, methods `host.get`, `trigger.get`, `problem.get`, `event.get`, `item.get`/`history.get`; Bearer API token (6.4+/7.x) or `auth` field [V] | D I* A C IP* — *interfaces/IPs only as host interfaces/items, not a topology model; no P/Z/V/N/F/B |
+
+**Built:** the `zabbix` connector reads this API into the graph — monitored hosts, host interfaces with IPs, `net.if.*` items as Metric nodes, active problems as Alert nodes. Unreleased — in the next release after the demo deployment work.
 | Paessler PRTG | Devices, sensors, flows, uptime | Commercial; free 100 sensors [S] | HTTP web API `/api/table.json?content=sensors\|devices\|alarms…`, API token / passhash [S] | D I A F* C — *flows via NetFlow/sFlow sensors |
 | SolarWinds NPM (Orion) | Multi-vendor network devices, NetPath, NTA flows | Commercial ~$2,995/yr (SL100) [S]; 30-day trial only | SWIS REST + SWQL `POST /SolarWinds/InformationService/v3/Json/Query`, port 17778 (17774 in newer), Basic auth [S] | D I A F B* C IP — *BGP via NPM routing data, SWQL only |
 | Icinga 2 / Nagios Core | Hosts/services, checks | Icinga open source free; Nagios Core GPL free, XI paid [S] | Icinga 2 REST API `/v1/objects/hosts\|services`, Basic/token/cert [S]; Nagios Core CGI/JSON CGIs only, limited [S] | D A C — no interfaces/flows/policies natively |
