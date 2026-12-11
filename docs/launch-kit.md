@@ -1,4 +1,4 @@
-# Launch kit — getting stars (v0.3.3, demo live)
+# Launch kit — getting stars (demo live; drafts version-agnostic)
 
 The repo is a working system with a live demo now, not a set of
 documents. Stars come from reaching the right people in the right
@@ -7,10 +7,13 @@ published** — every post below needs a go-ahead on the exact copy and
 destination first. Drafts live in `docs/launch/` (all marked DRAFT);
 this kit is the plan, not the copy.
 
-## Where things stand (checked 2026-12-10)
+## Where things stand (checked 2026-12-11)
 
 - **v0.3.3 released** — tag + GitHub release with 7 assets, docs site
-  live at 0.3.3, CI green.
+  live at 0.3.3, CI green. Zabbix, Infoblox, and F5 BIG-IP are on
+  `main` after that tag (Unreleased), so the launch drafts no longer
+  name a version — they describe `main` accurately whether or not a
+  v0.3.4 tag is cut before posting.
 - **Live demo** — the product runs on Render Free, no install needed:
   - Interactive demo: <https://sangeeth-talluri.github.io/agent-net-kg/demo.html>
     (troubleshoot form, graph explorer, blast-radius lookup)
@@ -21,18 +24,19 @@ this kit is the plan, not the copy.
     `docker pull ghcr.io/sangeeth-talluri/agent-net-kg:latest`.
   - Free-tier caveat, stated on the demo page: Render sleeps after
     15 minutes idle, ~1 minute to wake.
-- **29 connectors** — firewalls PAN-OS, FortiGate, OPNsense, Cisco
-  FMC/FTD, Check Point, pfSense; service graphs (Backstage, ServiceNow
-  CMDB, custom KG); NetBox, Suzieq, Infrahub, LibreNMS, Meraki, DNA
-  Center, AWS, Azure, Equinix, SNMP LLDP, ServiceNow, BGP file; and
+- **30 connectors** — firewalls PAN-OS, FortiGate, OPNsense, Cisco
+  FMC/FTD, Check Point, pfSense; Zabbix, Infoblox, F5 BIG-IP; service
+  graphs (Backstage, ServiceNow CMDB, custom KG); NetBox, Suzieq,
+  Infrahub, LibreNMS, Meraki, DNA Center, AWS, Azure, Equinix, SNMP
+  LLDP, ServiceNow, BGP file; and
   three **live-data** connectors with real live tests (see below).
 - **Live data, not just fixtures** — RIPE RIS Live (real-time BGP
   stream, no key), RIPE Atlas (live traceroute/ping), and an
   internet-intel bundle (PeeringDB + CAIDA AS Rank + IHR), all verified
   against the public feeds from this machine. The `bgp_flaps` tool and
   `NetworkPath` verification now have live data behind them.
-- **Numbers** — 206 pytest tests, benchmark 16/16 exact, ruff clean,
-  ontology 685 triples / 90 classes / 49 object properties / 35
+- **Numbers** — 220 pytest tests (4 skipped), benchmark 16/16 exact,
+  ruff clean, ontology 694 triples / 91 classes / 49 object properties / 35
   datatype properties, 8 MCP tools, 3 sample datasets (enterprise WAN,
   campus, spine-leaf data center).
 - **Attention surface** — 1 star, 0 forks (2026-12-10). Discussions
