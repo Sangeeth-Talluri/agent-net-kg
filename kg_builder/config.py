@@ -110,6 +110,17 @@ class Config:
     # vManage you control, and only until it has a proper
     # certificate.
     vmanage_verify_tls: bool = True
+    oxidized_url: str = ""
+    # oxidized-web has no auth of its own; these are only for a
+    # reverse proxy in front of it. See connectors/oxidized.py.
+    oxidized_username: str = ""
+    oxidized_password: str = ""
+    # Config versions per device minted as ChangeEvents (0 = off).
+    oxidized_version_limit: int = 20
+    # A reverse proxy in front of oxidized-web may use a
+    # self-signed certificate. Verification is on by default; set
+    # OXIDIZED_VERIFY_TLS=false only for a proxy you control.
+    oxidized_verify_tls: bool = True
     unifi_url: str = ""
     unifi_api_key: str = ""
     # Local UniFi consoles often use a self-signed certificate.
@@ -281,6 +292,16 @@ class Config:
             vmanage_password=os.environ.get("VMANAGE_PASSWORD", ""),
             vmanage_verify_tls=os.environ.get(
                 "VMANAGE_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
+            oxidized_url=os.environ.get("OXIDIZED_URL", ""),
+            oxidized_username=os.environ.get(
+                "OXIDIZED_USERNAME", ""),
+            oxidized_password=os.environ.get(
+                "OXIDIZED_PASSWORD", ""),
+            oxidized_version_limit=int(os.environ.get(
+                "OXIDIZED_VERSION_LIMIT", "20")),
+            oxidized_verify_tls=os.environ.get(
+                "OXIDIZED_VERIFY_TLS", "true").lower()
                 in ("1", "true", "yes"),
             unifi_url=os.environ.get("UNIFI_URL", ""),
             unifi_api_key=os.environ.get("UNIFI_API_KEY", ""),

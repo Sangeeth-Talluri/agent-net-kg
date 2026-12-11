@@ -30,6 +30,10 @@ one real system and return it as a normalized Topology.
 - vmanage: Cisco SD-WAN via the vManage REST API (WAN edges,
   controllers, sites, BFD overlay tunnels, control connections,
   active alarms) — the WAN overlay graph
+- oxidized: Oxidized config backup via oxidized-web (backed-up
+  devices, groups, management IPs, config version history as
+  ChangeEvents; config text never pulled) — the config-state
+  layer
 - unifi: Ubiquiti UniFi Network via the official Integration API
   (sites, gateways/switches/APs, VLANs, firewall zones/policies,
   connected clients) — the SMB/branch access layer
@@ -93,6 +97,7 @@ from .meraki import MerakiConnector
 from .netbox import NetBoxConnector
 from .nsx import NSXConnector
 from .opnsense import OPNsenseConnector
+from .oxidized import OxidizedConnector
 from .panos import PANOSConnector
 from .pfsense import PfSenseConnector
 from .phpipam import PhpIPAMConnector
@@ -135,6 +140,7 @@ REGISTRY = {
     "aci": ACIConnector,
     "nsx": NSXConnector,
     "vmanage": VManageConnector,
+    "oxidized": OxidizedConnector,
     "unifi": UniFiConnector,
     "aruba_central": ArubaCentralConnector,
     "infrahub": InfrahubConnector,

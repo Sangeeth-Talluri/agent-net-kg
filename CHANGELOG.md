@@ -7,6 +7,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Oxidized connector (`oxidized`): rank #16 in the connector
+  map — config backup inventory + version history, closing the
+  config-state gap in `docs/tiers.md`. Backed-up nodes become
+  device nodes (Firewall/Router/Switch/LoadBalancer only where
+  the Oxidized model name maps cleanly to a role — `ios`/`junos`
+  span roles and stay plain NetworkDevice), LOCATED_AT a Site
+  node minted from their Oxidized group, management IP literal
+  as Interface + IPAddress (`ip:<addr>`, merging as everywhere;
+  a DNS management address is described, not minted), and the
+  recent config versions from `/node/version/<full_name>.json`
+  become ChangeEvent nodes APPLIES_TO their device with commit
+  oid/date/author/message metadata only
+  (`OXIDIZED_VERSION_LIMIT`, default 20, 0 disables).
+  Read-only GETs only: `/node/fetch` is never called, so config
+  text (which can contain secrets) never enters the graph, and
+  node `vars` are never read (they often hold per-device
+  credentials, returned unredacted by oxidized-web). Backup
+  outcome rides in descriptions, never as device status — a
+  successful backup is not "up" and `no_connection` is not
+  "down". oxidized-web has no auth of its own (network
+  placement / reverse proxy); optional `OXIDIZED_USERNAME` /
+  `OXIDIZED_PASSWORD` send Basic auth for the proxy, optional
+  `OXIDIZED_VERIFY_TLS`. Duplicate device names across groups
+  get source-scoped ids so they cannot collide. Tested with a
+  fake transport — no live Oxidized instance was available,
+  field shapes come from the project README and observed client
+  shapes; version history needs the git/gitcrypt output (the
+  per-node version call is failure-tolerant, so file-output
+  installs still contribute devices/groups/IPs), and config
+  text/diffs, interface detail beyond the management address,
+  and the backup queue are not carried.
+
 - Cisco SD-WAN vManage connector (`vmanage`): rank #15 in the
   connector map — the WAN overlay graph (a different controller
   from DNA Center). WAN edges become SDWANEdge nodes (labels

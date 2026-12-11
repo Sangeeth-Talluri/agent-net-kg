@@ -32,13 +32,13 @@ so a company mixes them however its network is actually built.
 | Flows | Who talked to whom, how much, when | NetFlow / sFlow / IPFIX, VPC Flow Logs, Kentik | — | **Gap.** No flow connector yet. The ontology has `FlowRecord`; a file-based flow import (JSON, like `file`) is the honest first step, then a collector. |
 | BGP state | Session state, prefixes advertised, flaps | BGP feeds, Suzieq, LibreNMS, BMP | `bgp` (file), `suzieq`, `librenms` | Done |
 | Routing | RIBs, OSPF/IS-IS adjacency | Batfish (config), routing daemons | `batfish` (verify only) | Partial. No live routing-state connector yet. |
-| Config state | What the config says, and what changed | Batfish, Oxidized, Nautobot | `batfish` (verify only) | Partial. Oxidized config backup is the natural next source. |
+| Config state | What the config says, and what changed | Batfish, Oxidized, Nautobot | `oxidized`, `batfish` (verify only) | Partial. Oxidized contributes backed-up devices + config version history (metadata only — config text deliberately never pulled); Batfish verifies modelled config. |
 | Cloud state | VPCs, subnets, interconnects, gateways | AWS / Azure / GCP APIs, Equinix Fabric | `aws`, `azure`, `equinix` | Done |
 | Alerts | What is firing, on which device | LibreNMS, Suzieq, monitoring | `librenms` | Done |
 | Logs | Syslog, device logs, flow logs | Syslog servers, cloud logging | — | **Gap.** `Log` exists in the ontology (from the service side); no network-log connector yet. |
 | Traces | Request paths across services | OpenTelemetry, Jaeger | — | **Gap.** `Trace` exists in the ontology; no collector connector yet. |
 | Service graph | Services, dependencies, runtime, telemetry | Backstage, ServiceNow CMDB, custom KG | `backstage`, `servicenow`, `custom-kg` | Done |
-| Changes | What changed, when, by whom | Change systems, CMDB, maintenance windows | `servicenow` (relationships only) | Partial. No dedicated change-feed connector yet. |
+| Changes | What changed, when, by whom | Change systems, CMDB, maintenance windows | `oxidized` (config versions), `servicenow` (relationships only) | Partial. Config changes are covered as ChangeEvents; no general change-feed (tickets/windows) connector yet. |
 
 "Done" means a connector exists, is tested against a fake transport,
 and its export passes SHACL. None of the live connectors has been
