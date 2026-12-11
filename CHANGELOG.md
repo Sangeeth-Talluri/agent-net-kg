@@ -7,6 +7,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Infoblox connector (`infoblox`): rank #8 in the connector map —
+  the authoritative IP/prefix/DNS source in enterprises that run
+  NIOS. Networks become IPPrefix nodes with the same
+  `prefix:<cidr>` ids NetBox mints (the two IPAMs merge; drift is
+  visible), USED IPv4 addresses become IPAddress nodes PART_OF
+  their prefix (DNS name, MAC, lease state, conflict flag carried;
+  UNUSED space skipped so a big grid cannot flood the graph), and
+  host records become Server nodes whose interface links their
+  IPv4/IPv6 addresses. WAPI REST with Basic auth and `_paging`
+  (`INFOBLOX_URL` / `INFOBLOX_USERNAME` / `INFOBLOX_PASSWORD`,
+  optional `INFOBLOX_WAPI_VERSION`, `INFOBLOX_NETWORK_VIEW`,
+  `INFOBLOX_VERIFY_TLS`). No ontology changes needed. Tested with a
+  fake transport — no live Grid Master was available, field shapes
+  come from the WAPI documentation; IPv6 networks/addresses and
+  DHCP ranges/leases as separate nodes are not pulled yet.
+
 - Zabbix connector (`zabbix`): the seventh connector, ranked #7 in
   the connector map — the monitoring source most likely to already
   hold the graph's devices and alerts. Monitored hosts become

@@ -56,6 +56,15 @@ class Config:
     librenms_token: str = ""
     zabbix_url: str = ""
     zabbix_token: str = ""
+    infoblox_url: str = ""
+    infoblox_username: str = ""
+    infoblox_password: str = ""
+    infoblox_wapi_version: str = "2.12"
+    infoblox_network_view: str = ""
+    # Grid Masters often use a self-signed certificate. Verification
+    # is on by default; set INFOBLOX_VERIFY_TLS=false only for a grid
+    # you control, and only until it has a proper certificate.
+    infoblox_verify_tls: bool = True
     panos_url: str = ""
     panos_api_key: str = ""
     panos_vsys: str = "vsys1"
@@ -168,6 +177,18 @@ class Config:
             librenms_token=os.environ.get("LIBRENMS_TOKEN", ""),
             zabbix_url=os.environ.get("ZABBIX_URL", ""),
             zabbix_token=os.environ.get("ZABBIX_TOKEN", ""),
+            infoblox_url=os.environ.get("INFOBLOX_URL", ""),
+            infoblox_username=os.environ.get(
+                "INFOBLOX_USERNAME", ""),
+            infoblox_password=os.environ.get(
+                "INFOBLOX_PASSWORD", ""),
+            infoblox_wapi_version=os.environ.get(
+                "INFOBLOX_WAPI_VERSION", "2.12"),
+            infoblox_network_view=os.environ.get(
+                "INFOBLOX_NETWORK_VIEW", ""),
+            infoblox_verify_tls=os.environ.get(
+                "INFOBLOX_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
             panos_url=os.environ.get("PANOS_URL", ""),
             panos_api_key=os.environ.get("PANOS_API_KEY", ""),
             panos_vsys=os.environ.get("PANOS_VSYS", "vsys1"),

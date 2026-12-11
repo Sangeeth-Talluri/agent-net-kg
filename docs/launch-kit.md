@@ -21,7 +21,7 @@ this kit is the plan, not the copy.
     `docker pull ghcr.io/sangeeth-talluri/agent-net-kg:latest`.
   - Free-tier caveat, stated on the demo page: Render sleeps after
     15 minutes idle, ~1 minute to wake.
-- **27 connectors** — firewalls PAN-OS, FortiGate, OPNsense, Cisco
+- **29 connectors** — firewalls PAN-OS, FortiGate, OPNsense, Cisco
   FMC/FTD, Check Point, pfSense; service graphs (Backstage, ServiceNow
   CMDB, custom KG); NetBox, Suzieq, Infrahub, LibreNMS, Meraki, DNA
   Center, AWS, Azure, Equinix, SNMP LLDP, ServiceNow, BGP file; and

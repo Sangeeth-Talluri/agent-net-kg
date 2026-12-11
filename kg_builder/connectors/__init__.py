@@ -16,6 +16,8 @@ one real system and return it as a normalized Topology.
 - librenms: LibreNMS observed state (devices, interfaces, BGP, alerts)
 - zabbix: Zabbix monitoring (hosts, interfaces, interface metrics,
   active problems) via the JSON-RPC API
+- infoblox: Infoblox NIOS WAPI (networks, used IPv4 addresses, host
+  records) — the authoritative IPAM/DNS source
 - panos: Palo Alto PAN-OS firewall (firewall, interfaces, zones,
   security + NAT rules, IPSec tunnels)
 - fortigate: Fortinet FortiGate firewall (firewall, interfaces, zones,
@@ -62,6 +64,7 @@ from .equinix import EquinixConnector
 from .file import FileConnector
 from .fmc import FMCConnector
 from .fortigate import FortiGateConnector
+from .infoblox import InfobloxConnector
 from .infrahub import InfrahubConnector
 from .internet_intel import InternetIntelConnector
 from .librenms import LibreNMSConnector
@@ -101,6 +104,7 @@ REGISTRY = {
     "atlas": AtlasConnector,
     "internet_intel": InternetIntelConnector,
     "zabbix": ZabbixConnector,
+    "infoblox": InfobloxConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

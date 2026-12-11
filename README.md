@@ -145,6 +145,7 @@ both services have a resolvable hosting device. See
 | `suzieq` | Suzieq observed state: devices, interfaces, BGP (timestamped) | `SUZIEQ_URL`, `SUZIEQ_API_KEY` |
 | `librenms` | LibreNMS observed state: devices, interfaces, BGP, active alerts | `LIBRENMS_URL`, `LIBRENMS_TOKEN` |
 | `zabbix` | Zabbix monitoring: hosts, interfaces, interface metrics, active problems | `ZABBIX_URL`, `ZABBIX_TOKEN` (API token, Bearer) |
+| `infoblox` | Infoblox NIOS WAPI: networks, used IPv4 addresses, host records (authoritative IPAM/DNS) | `INFOBLOX_URL`, `INFOBLOX_USERNAME`, `INFOBLOX_PASSWORD`; optional `INFOBLOX_WAPI_VERSION` (default `2.12`), `INFOBLOX_NETWORK_VIEW`, `INFOBLOX_VERIFY_TLS` |
 | `panos` | Palo Alto PAN-OS firewall: firewall, interfaces, zones, security + NAT rules, IPSec tunnels | `PANOS_URL`, `PANOS_API_KEY`, `PANOS_VSYS` (default `vsys1`) |
 | `fortigate` | Fortinet FortiGate firewall: firewall, interfaces, zones, firewall policies with hit counts, IPSec tunnels | `FORTIGATE_URL`, `FORTIGATE_API_KEY`, `FORTIGATE_VDOM` (default `root`) |
 | `opnsense` | OPNsense firewall: firewall, interfaces, filter rules, outbound NAT rules, WireGuard peers | `OPNSENSE_URL`, `OPNSENSE_API_KEY`, `OPNSENSE_API_SECRET` |
