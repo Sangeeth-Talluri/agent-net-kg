@@ -164,6 +164,12 @@ class Config:
     juniper_srx_username: str = ""
     juniper_srx_password: str = ""
     juniper_srx_verify_tls: bool = True
+    # Sophos Firewall SFOS 23 local REST API (Bearer API key from
+    # Administration > API access; pre-23 has only the XML API).
+    # SOPHOS_URL is the admin endpoint, e.g. https://fw:4444.
+    sophos_url: str = ""
+    sophos_api_key: str = ""
+    sophos_verify_tls: bool = True
     # RIPE RIS Live (keyless websocket). One RRC, bounded duration and
     # max UPDATEs — never the unbounded firehose.
     ris_live_rrc: str = "rrc00"
@@ -353,6 +359,11 @@ class Config:
                 "JUNIPER_SRX_PASSWORD", ""),
             juniper_srx_verify_tls=os.environ.get(
                 "JUNIPER_SRX_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
+            sophos_url=os.environ.get("SOPHOS_URL", ""),
+            sophos_api_key=os.environ.get("SOPHOS_API_KEY", ""),
+            sophos_verify_tls=os.environ.get(
+                "SOPHOS_VERIFY_TLS", "true").lower()
                 in ("1", "true", "yes"),
             ris_live_rrc=os.environ.get("RIS_LIVE_RRC", "rrc00"),
             ris_live_prefix=os.environ.get("RIS_LIVE_PREFIX", ""),

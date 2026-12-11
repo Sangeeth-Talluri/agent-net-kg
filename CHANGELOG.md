@@ -7,6 +7,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Sophos Firewall connector (`sophos`): rank #19 in the
+  connector map. SFOS 23 local REST API only
+  (`/api/firewall-config/v1`, Bearer API key;
+  `SOPHOS_URL` / `SOPHOS_API_KEY`, optional
+  `SOPHOS_VERIFY_TLS`) — verified against Sophos' SFOS 23.0
+  help and API Reference on Dec 11, 2026: the REST API exists
+  only from SFOS 23.0 (GA 2026-11-04), API access is off by
+  default and restricted to allowed IP hosts, keys inherit the
+  creator administrator's profile and live one year. The
+  firewall becomes a Firewall node (identity from the
+  configured URL — no verified device-info endpoint, so no
+  model/firmware is invented); interfaces carry IPs/MTU and
+  status only when reported (status information is
+  vendor-listed as unsupported in v23 REST, so nothing is
+  invented); zones hold interfaces IN_ZONE; firewall rules
+  (enabled accept mints zone-to-zone DEPENDS_ON; rule groups
+  are unsupported in v23 REST) and NAT rules become
+  FirewallPolicy/FirewallRule/NATRule; IPsec connections become
+  VPNTunnel nodes (up only when reported active, down when
+  disabled/disconnected, otherwise degraded/unknown).
+  Caveats: no live Sophos firewall was available and the full
+  endpoint catalogue is not publicly indexed — collection
+  paths follow Sophos' documented naming convention and are
+  404-tolerant individually, field parsing accepts plausible
+  camelCase aliases, and discovery raises if every collection
+  404s (pre-23 firmware / API access off) instead of returning
+  an empty graph; confirm paths against the firewall's
+  downloaded OpenAPI.yaml. Pre-23 XML API and Sophos Central
+  (Fusion) are not covered; host/service objects, users,
+  web/app/IPS policies, SD-WAN profiles, SSL VPN, RED,
+  wireless, HA and logs are not carried.
+
 - Juniper SRX connector (`juniper_srx`): rank #18 in the
   connector map (rank #17 Nautobot skipped per the map's own
   guidance — it duplicates NetBox/Infrahub). The SRX becomes a

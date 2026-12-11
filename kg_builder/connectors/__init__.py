@@ -56,6 +56,9 @@ one real system and return it as a normalized Topology.
 - juniper_srx: Juniper SRX via the Junos REST API (firewall,
   interfaces, security zones, security policies, NAT rules,
   IPsec VPNs, static routes, BGP neighbours)
+- sophos: Sophos Firewall SFOS 23 via the local REST API
+  (firewall, interfaces, zones, firewall rules, NAT rules,
+  IPsec connections; pre-23 XML API not covered)
 - ris_live: RIPE RIS Live real-time BGP stream (announcements and
   withdrawals from one route collector, bounded by duration and a
   max UPDATE count; keyless, needs the optional ``ris-live`` extra)
@@ -108,6 +111,7 @@ from .phpipam import PhpIPAMConnector
 from .ris_live import RISLiveConnector
 from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
+from .sophos import SophosConnector
 from .suzieq import SuzieqConnector
 from .unifi import UniFiConnector
 from .vmanage import VManageConnector
@@ -135,6 +139,7 @@ REGISTRY = {
     "checkpoint": CheckPointConnector,
     "pfsense": PfSenseConnector,
     "juniper_srx": JuniperSRXConnector,
+    "sophos": SophosConnector,
     "ris_live": RISLiveConnector,
     "atlas": AtlasConnector,
     "internet_intel": InternetIntelConnector,
