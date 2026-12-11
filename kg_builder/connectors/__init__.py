@@ -22,6 +22,9 @@ one real system and return it as a normalized Topology.
   pool members/nodes) — the service-to-backend edge
 - aci: Cisco ACI via APIC REST (fabric nodes, tenants, application
   profiles, EPGs, contracts, endpoints) — the DC policy graph
+- unifi: Ubiquiti UniFi Network via the official Integration API
+  (sites, gateways/switches/APs, VLANs, firewall zones/policies,
+  connected clients) — the SMB/branch access layer
 - panos: Palo Alto PAN-OS firewall (firewall, interfaces, zones,
   security + NAT rules, IPSec tunnels)
 - fortigate: Fortinet FortiGate firewall (firewall, interfaces, zones,
@@ -83,6 +86,7 @@ from .ris_live import RISLiveConnector
 from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
 from .suzieq import SuzieqConnector
+from .unifi import UniFiConnector
 from .zabbix import ZabbixConnector
 
 REGISTRY = {
@@ -113,6 +117,7 @@ REGISTRY = {
     "infoblox": InfobloxConnector,
     "f5": F5Connector,
     "aci": ACIConnector,
+    "unifi": UniFiConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

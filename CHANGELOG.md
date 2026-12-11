@@ -7,6 +7,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- UniFi connector (`unifi`): rank #11 in the connector map — the
+  SMB/branch access layer. Sites become Site nodes; devices become
+  Firewall (gateway feature) / AccessSwitch (switching) /
+  AccessPoint (accessPoint) nodes LOCATED_AT their site, with
+  status mapped honestly from the device `state` enum (ONLINE up,
+  OFFLINE/DELETING down, UPDATING/ADOPTING/PENDING_ADOPTION/
+  CONNECTION_INTERRUPTED/ISOLATED degraded — never invented up);
+  networks become VLAN nodes, firewall zones SecurityZone nodes
+  (member networks IN_ZONE), firewall policies a per-site
+  FirewallPolicy APPLIES_TO the gateway with a FirewallRule per
+  policy (ALLOW -> allow, BLOCK/REJECT -> deny, raw action and
+  disabled state in the description), and connected clients Server
+  + Interface + IPAddress nodes DEPENDS_ON the uplink AP/switch
+  the API reports — the edge that makes an AP outage explain its
+  clients. No new ontology class was needed. Official Network
+  Integration API (OpenAPI v11.1.61; requires Network >= 9.0.108 /
+  UniFi OS >= 4.1.9), `X-API-KEY` auth (`UNIFI_URL` /
+  `UNIFI_API_KEY`, optional `UNIFI_VERIFY_TLS` for self-signed
+  console certificates), paged list envelopes, console URL or
+  Site Manager cloud-connector base. Tested with a fake transport
+  — no live UniFi console was available, field shapes come from
+  the official OpenAPI; port/radio interfaces, device uplink
+  topology, SSIDs, client signal/channel, VPN/WAN objects and
+  pending-adoption devices are not carried, firewall traffic
+  filters are summarised in rule descriptions rather than
+  modelled, and clients carry no status (connectedAt is not a
+  health state). Firewall zones/policies are 404-tolerant for
+  older Network versions.
+
 - Cisco ACI connector (`aci`): rank #10 in the connector map —
   the data-centre policy graph. Fabric nodes become Switch /
   NetworkDevice nodes (spines CoreSwitch, leaves AccessSwitch,

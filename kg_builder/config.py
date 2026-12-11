@@ -81,6 +81,13 @@ class Config:
     # only for an APIC you control, and only until it has a
     # proper certificate.
     apic_verify_tls: bool = True
+    unifi_url: str = ""
+    unifi_api_key: str = ""
+    # Local UniFi consoles often use a self-signed certificate.
+    # Verification is on by default; set UNIFI_VERIFY_TLS=false
+    # only for a console you control, and only until it has a
+    # proper certificate.
+    unifi_verify_tls: bool = True
     panos_url: str = ""
     panos_api_key: str = ""
     panos_vsys: str = "vsys1"
@@ -216,6 +223,11 @@ class Config:
             apic_password=os.environ.get("APIC_PASSWORD", ""),
             apic_verify_tls=os.environ.get(
                 "APIC_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
+            unifi_url=os.environ.get("UNIFI_URL", ""),
+            unifi_api_key=os.environ.get("UNIFI_API_KEY", ""),
+            unifi_verify_tls=os.environ.get(
+                "UNIFI_VERIFY_TLS", "true").lower()
                 in ("1", "true", "yes"),
             panos_url=os.environ.get("PANOS_URL", ""),
             panos_api_key=os.environ.get("PANOS_API_KEY", ""),
