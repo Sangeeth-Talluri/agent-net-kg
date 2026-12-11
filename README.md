@@ -19,6 +19,12 @@
   <img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+">
 </p>
 
+<p align="center">
+  <strong><a href="https://sangeeth-talluri.github.io/agent-net-kg/demo.html">Live demo — try it in your browser, no install</a></strong>
+  · <a href="https://agent-net-kg-demo.onrender.com/">Demo API + MCP endpoint</a>
+  · <a href="https://sangeeth-talluri.github.io/agent-net-kg/">Docs</a>
+</p>
+
 ---
 
 > **2am. Checkout is slow. Your agent found the failing service — then hit the network layer, had nothing to traverse, and paged a human.**
