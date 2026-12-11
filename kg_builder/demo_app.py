@@ -37,7 +37,7 @@ import sys
 from starlette.applications import Starlette
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse
 from starlette.routing import Route
 
 from agent.troubleshoot import troubleshoot as _troubleshoot
@@ -71,6 +71,27 @@ def create_demo_app(store: GraphStore) -> Starlette:
 
     async def health(request: Request) -> JSONResponse:
         return JSONResponse({"status": "ok"})
+
+    async def index(request: Request) -> HTMLResponse:
+        # The bare service URL used to 404 — the first thing a visitor
+        # tries. Give them a landing page instead: where the demo lives
+        # and what this service exposes.
+        return HTMLResponse(
+            "<!doctype html><title>agent-net-kg demo</title>"
+            "<h1>agent-net-kg demo</h1>"
+            "<p>The interactive demo lives on GitHub Pages:</p>"
+            "<p><a href=\"https://sangeeth-talluri.github.io/agent-net-kg/demo.html\">"
+            "sangeeth-talluri.github.io/agent-net-kg/demo.html</a></p>"
+            "<p>This service exposes the MCP server and the demo API:</p>"
+            "<ul>"
+            "<li><a href=\"/api/health\">/api/health</a></li>"
+            "<li><code>POST /mcp</code> — MCP over Streamable HTTP</li>"
+            "<li><code>POST /api/troubleshoot</code></li>"
+            "<li><code>GET /api/blast-radius?id=link:dx-ash-10g</code></li>"
+            "<li><a href=\"/api/graph\">/api/graph</a></li>"
+            "</ul>"
+            "<p><a href=\"https://github.com/Sangeeth-Talluri/agent-net-kg\">"
+            "github.com/Sangeeth-Talluri/agent-net-kg</a></p>")
 
     async def troubleshoot_endpoint(request: Request) -> JSONResponse:
         try:
@@ -131,6 +152,7 @@ def create_demo_app(store: GraphStore) -> Starlette:
         })
 
     return Starlette(routes=[
+        Route("/", index, methods=["GET"]),
         Route("/api/health", health, methods=["GET"]),
         Route("/api/troubleshoot", troubleshoot_endpoint, methods=["POST"]),
         Route("/api/blast-radius", blast_radius_endpoint, methods=["GET"]),

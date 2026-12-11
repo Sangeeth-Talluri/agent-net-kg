@@ -49,6 +49,16 @@ def test_health(client):
     assert client.get("/api/health").json() == {"status": "ok"}
 
 
+def test_root_is_a_landing_page_not_a_404(client):
+    # The bare service URL is the first thing a visitor tries; it
+    # used to 404 because the app had no root route.
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert "demo.html" in resp.text
+    assert "/api/health" in resp.text
+    assert "/mcp" in resp.text
+
+
 def test_blast_radius(client):
     out = client.get("/api/blast-radius",
                      params={"id": "link:dx-ash-10g"}).json()
