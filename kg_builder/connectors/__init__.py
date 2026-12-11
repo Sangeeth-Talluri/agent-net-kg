@@ -25,6 +25,9 @@ one real system and return it as a normalized Topology.
 - unifi: Ubiquiti UniFi Network via the official Integration API
   (sites, gateways/switches/APs, VLANs, firewall zones/policies,
   connected clients) — the SMB/branch access layer
+- aruba_central: HPE Aruba Central (Classic) via the REST API
+  Gateway monitoring APIs (sites, APs/switches/gateways, wired +
+  wireless clients, open alerts) — the HPE access layer
 - panos: Palo Alto PAN-OS firewall (firewall, interfaces, zones,
   security + NAT rules, IPSec tunnels)
 - fortigate: Fortinet FortiGate firewall (firewall, interfaces, zones,
@@ -57,6 +60,7 @@ one real system and return it as a normalized Topology.
 from __future__ import annotations
 
 from .aci import ACIConnector
+from .aruba_central import ArubaCentralConnector
 from .atlas import AtlasConnector
 from .aws import AWSConnector
 from .azure import AzureConnector
@@ -118,6 +122,7 @@ REGISTRY = {
     "f5": F5Connector,
     "aci": ACIConnector,
     "unifi": UniFiConnector,
+    "aruba_central": ArubaCentralConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

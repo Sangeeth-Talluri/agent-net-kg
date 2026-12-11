@@ -7,6 +7,39 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Aruba Central connector (`aruba_central`): rank #12 in the
+  connector map — the HPE access layer, same wireless/access value
+  as UniFi for Aruba estates. Sites become Site nodes; APs become
+  AccessPoint nodes (radios as Interface nodes with their reported
+  status), switches AccessSwitch, gateways Firewall (labels
+  Router/SDWANEdge), all LOCATED_AT their site with status mapped
+  honestly from the reported device `status` (Up/Online up,
+  Down/Offline down, Degraded/Warning degraded — never invented
+  up); wired + wireless clients become Server + Interface +
+  IPAddress nodes DEPENDS_ON the AP/switch/gateway Central reports
+  them associated with — the edge that makes an AP outage explain
+  its clients; open notifications become Alert nodes MONITORS the
+  device when the alert identifies one (closed ones skipped). No
+  new ontology class was needed. Classic Central REST API Gateway
+  monitoring APIs (`/central/v2/sites`, `/monitoring/v2/aps`,
+  `/monitoring/v1/switches|gateways|clients/wireless|clients/wired`,
+  `/central/v1/notifications`), paged `limit`/`offset`, sequential
+  list calls only (Central allows ~7 calls/sec/customer; a 429 is a
+  clear error, not a retry loop). Auth is OAuth2 against the
+  regional API gateway (`ARUBA_CENTRAL_BASE_URL`): a pre-generated
+  `ARUBA_CENTRAL_ACCESS_TOKEN`, or client id/secret + refresh
+  token to mint one (`POST /oauth2/token`,
+  `grant_type=refresh_token`; Classic Central has no plain
+  client-credentials grant and the rotated refresh token is not
+  persisted). Tested with a fake transport — no live Aruba Central
+  tenant was available, field shapes come from the vendor docs and
+  published example responses; switch/gateway ports, WLANs/SSIDs,
+  gateway tunnels/SD-WAN overlay, client signal/channel, rogue
+  APs, topology neighbours and statistics are not carried, clients
+  carry no status (association is not health), and the New Central
+  (GreenLake) API surface is not covered yet. Clients and
+  notifications are 404-tolerant for tenants without them.
+
 - UniFi connector (`unifi`): rank #11 in the connector map — the
   SMB/branch access layer. Sites become Site nodes; devices become
   Firewall (gateway feature) / AccessSwitch (switching) /

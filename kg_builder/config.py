@@ -88,6 +88,14 @@ class Config:
     # only for a console you control, and only until it has a
     # proper certificate.
     unifi_verify_tls: bool = True
+    # Aruba Central (Classic): regional API gateway base URL plus
+    # either a pre-generated access token or client id/secret +
+    # refresh token to mint one. See connectors/aruba_central.py.
+    aruba_central_base_url: str = ""
+    aruba_central_client_id: str = ""
+    aruba_central_client_secret: str = ""
+    aruba_central_access_token: str = ""
+    aruba_central_refresh_token: str = ""
     panos_url: str = ""
     panos_api_key: str = ""
     panos_vsys: str = "vsys1"
@@ -229,6 +237,16 @@ class Config:
             unifi_verify_tls=os.environ.get(
                 "UNIFI_VERIFY_TLS", "true").lower()
                 in ("1", "true", "yes"),
+            aruba_central_base_url=os.environ.get(
+                "ARUBA_CENTRAL_BASE_URL", ""),
+            aruba_central_client_id=os.environ.get(
+                "ARUBA_CENTRAL_CLIENT_ID", ""),
+            aruba_central_client_secret=os.environ.get(
+                "ARUBA_CENTRAL_CLIENT_SECRET", ""),
+            aruba_central_access_token=os.environ.get(
+                "ARUBA_CENTRAL_ACCESS_TOKEN", ""),
+            aruba_central_refresh_token=os.environ.get(
+                "ARUBA_CENTRAL_REFRESH_TOKEN", ""),
             panos_url=os.environ.get("PANOS_URL", ""),
             panos_api_key=os.environ.get("PANOS_API_KEY", ""),
             panos_vsys=os.environ.get("PANOS_VSYS", "vsys1"),
