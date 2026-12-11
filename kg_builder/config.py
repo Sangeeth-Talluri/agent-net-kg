@@ -156,6 +156,14 @@ class Config:
     checkpoint_layer: str = "Network"
     pfsense_url: str = ""
     pfsense_api_key: str = ""
+    # Juniper SRX via the Junos REST API (HTTPS :3443 by default;
+    # the REST service must be enabled on the device). Read-only
+    # user; SRXs often use a self-signed certificate, so
+    # JUNIPER_SRX_VERIFY_TLS=false exists for a device you control.
+    juniper_srx_url: str = ""
+    juniper_srx_username: str = ""
+    juniper_srx_password: str = ""
+    juniper_srx_verify_tls: bool = True
     # RIPE RIS Live (keyless websocket). One RRC, bounded duration and
     # max UPDATEs — never the unbounded firehose.
     ris_live_rrc: str = "rrc00"
@@ -338,6 +346,14 @@ class Config:
             checkpoint_layer=os.environ.get("CHECKPOINT_LAYER", "Network"),
             pfsense_url=os.environ.get("PFSENSE_URL", ""),
             pfsense_api_key=os.environ.get("PFSENSE_API_KEY", ""),
+            juniper_srx_url=os.environ.get("JUNIPER_SRX_URL", ""),
+            juniper_srx_username=os.environ.get(
+                "JUNIPER_SRX_USERNAME", ""),
+            juniper_srx_password=os.environ.get(
+                "JUNIPER_SRX_PASSWORD", ""),
+            juniper_srx_verify_tls=os.environ.get(
+                "JUNIPER_SRX_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
             ris_live_rrc=os.environ.get("RIS_LIVE_RRC", "rrc00"),
             ris_live_prefix=os.environ.get("RIS_LIVE_PREFIX", ""),
             ris_live_peer=os.environ.get("RIS_LIVE_PEER", ""),

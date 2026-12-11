@@ -7,6 +7,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Juniper SRX connector (`juniper_srx`): rank #18 in the
+  connector map (rank #17 Nautobot skipped per the map's own
+  guidance — it duplicates NetBox/Infrahub). The SRX becomes a
+  Firewall node; logical interfaces carry IPs and status from
+  the reported oper-status (admin-down reads down, unknown
+  reads degraded, never an invented up); security zones hold
+  their member interfaces IN_ZONE; security policies
+  (from-zone/to-zone/global, inactive statements described as
+  such) and source/destination/static NAT rules become
+  FirewallPolicy/FirewallRule/NATRule; IPsec VPNs become
+  VPNTunnel nodes whose status comes from the active-SA list
+  when that RPC answers (absent = down, RPC unavailable =
+  degraded/unknown); static routes and configured BGP
+  neighbours (session state not pulled, described as config
+  presence) are carried too. Junos REST API: RPC-over-HTTPS
+  `POST /rpc/<name>` with Basic auth
+  (`JUNIPER_SRX_URL` / `JUNIPER_SRX_USERNAME` /
+  `JUNIPER_SRX_PASSWORD`, read-only user; optional
+  `JUNIPER_SRX_VERIFY_TLS`) — the REST service is off until
+  configured under `[edit system services rest]` (HTTPS :3443
+  by default). Both Junos JSON encodings are normalized
+  (operational `[{data: …}]` leaves vs configuration plain
+  leaves / `[null]` presence statements). Tested with a fake
+  transport — no live SRX was available, RPC names/field
+  shapes come from Juniper's REST API Guide and NETCONF/CLI
+  references (the IPsec SA RPC is the least certain shape,
+  hence the tolerant parse); address books, applications,
+  screens, UTM profiles, logical systems/tenants, chassis
+  cluster state, flows and logs are not carried.
+
 - Oxidized connector (`oxidized`): rank #16 in the connector
   map — config backup inventory + version history, closing the
   config-state gap in `docs/tiers.md`. Backed-up nodes become

@@ -53,6 +53,9 @@ one real system and return it as a normalized Topology.
 - pfsense: pfSense firewall via the community REST API v2 (firewall,
   interfaces, gateways, firewall rules, NAT rules, static routes,
   IPsec SAs, WireGuard tunnels)
+- juniper_srx: Juniper SRX via the Junos REST API (firewall,
+  interfaces, security zones, security policies, NAT rules,
+  IPsec VPNs, static routes, BGP neighbours)
 - ris_live: RIPE RIS Live real-time BGP stream (announcements and
   withdrawals from one route collector, bounded by duration and a
   max UPDATE count; keyless, needs the optional ``ris-live`` extra)
@@ -92,6 +95,7 @@ from .fortigate import FortiGateConnector
 from .infoblox import InfobloxConnector
 from .infrahub import InfrahubConnector
 from .internet_intel import InternetIntelConnector
+from .juniper_srx import JuniperSRXConnector
 from .librenms import LibreNMSConnector
 from .meraki import MerakiConnector
 from .netbox import NetBoxConnector
@@ -130,6 +134,7 @@ REGISTRY = {
     "fmc": FMCConnector,
     "checkpoint": CheckPointConnector,
     "pfsense": PfSenseConnector,
+    "juniper_srx": JuniperSRXConnector,
     "ris_live": RISLiveConnector,
     "atlas": AtlasConnector,
     "internet_intel": InternetIntelConnector,
