@@ -65,6 +65,16 @@ class Config:
     # is on by default; set INFOBLOX_VERIFY_TLS=false only for a grid
     # you control, and only until it has a proper certificate.
     infoblox_verify_tls: bool = True
+    # phpIPAM: API app id plus either the app's static token or a
+    # read-only user's credentials to mint a session token. See
+    # connectors/phpipam.py. Self-signed certs are common on
+    # self-hosted instances; verification is on by default.
+    phpipam_url: str = ""
+    phpipam_app_id: str = ""
+    phpipam_token: str = ""
+    phpipam_username: str = ""
+    phpipam_password: str = ""
+    phpipam_verify_tls: bool = True
     f5_url: str = ""
     f5_username: str = ""
     f5_password: str = ""
@@ -219,6 +229,14 @@ class Config:
                 "INFOBLOX_NETWORK_VIEW", ""),
             infoblox_verify_tls=os.environ.get(
                 "INFOBLOX_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
+            phpipam_url=os.environ.get("PHPIPAM_URL", ""),
+            phpipam_app_id=os.environ.get("PHPIPAM_APP_ID", ""),
+            phpipam_token=os.environ.get("PHPIPAM_TOKEN", ""),
+            phpipam_username=os.environ.get("PHPIPAM_USERNAME", ""),
+            phpipam_password=os.environ.get("PHPIPAM_PASSWORD", ""),
+            phpipam_verify_tls=os.environ.get(
+                "PHPIPAM_VERIFY_TLS", "true").lower()
                 in ("1", "true", "yes"),
             f5_url=os.environ.get("F5_URL", ""),
             f5_username=os.environ.get("F5_USERNAME", ""),

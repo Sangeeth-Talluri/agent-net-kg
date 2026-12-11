@@ -7,6 +7,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- phpIPAM connector (`phpipam`): rank #13 in the connector map —
+  the free IPAM most likely in shops without Infoblox/NetBox.
+  Sections become LogicalNetwork nodes (organisational containers,
+  not physical sites; nested sections PART_OF their master),
+  subnets become IPPrefix nodes with the same `prefix:<cidr>` ids
+  NetBox/Infoblox mint (so IPAMs merge and drift shows; folder
+  subnets skipped, nested subnets PART_OF their master), addresses
+  become IPAddress nodes PART_OF their prefix and ASSIGNED_TO their
+  device's interface when phpIPAM links one, VLANs/VRFs become
+  VLAN/VRF nodes with subnets MEMBER_OF them, and devices become
+  NetworkDevice nodes with a management Interface + IPAddress. No
+  new ontology class was needed. REST API under `/api/<app>/`
+  (`sections/`, `subnets/`, `addresses/all/` with per-subnet
+  fallback for phpIPAM < 1.5, `addresses/tags/`, singular
+  `vlan/`/`vrf/` with plural fallback, `devices/`), app-id + token
+  auth (`PHPIPAM_URL` / `PHPIPAM_APP_ID`, plus `PHPIPAM_TOKEN`
+  static app token or `PHPIPAM_USERNAME` + `PHPIPAM_PASSWORD` to
+  mint a session token via `/user/`; optional
+  `PHPIPAM_VERIFY_TLS`). Address tags (Used/Reserved/Offline/DHCP)
+  are IPAM bookkeeping, not live health — carried in the
+  description, never mapped to up/down status; SNMP community /
+  v3 passphrase fields on device records are never read into the
+  graph. Tested with a fake transport — no live phpIPAM instance
+  was available, field shapes come from the vendor API docs;
+  custom fields, NAT, racks/locations, circuits, L2 domains beyond
+  the VLAN domain id, and DNS/DHCP enforcement (phpIPAM enforces
+  neither) are not carried, and overlapping address space across
+  VRFs/sections merges onto one prefix/ip node by design.
+
 - Aruba Central connector (`aruba_central`): rank #12 in the
   connector map — the HPE access layer, same wireless/access value
   as UniFi for Aruba estates. Sites become Site nodes; APs become

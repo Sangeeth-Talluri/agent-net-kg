@@ -152,6 +152,7 @@ both services have a resolvable hosting device. See
 | `librenms` | LibreNMS observed state: devices, interfaces, BGP, active alerts | `LIBRENMS_URL`, `LIBRENMS_TOKEN` |
 | `zabbix` | Zabbix monitoring: hosts, interfaces, interface metrics, active problems | `ZABBIX_URL`, `ZABBIX_TOKEN` (API token, Bearer) |
 | `infoblox` | Infoblox NIOS WAPI: networks, used IPv4 addresses, host records (authoritative IPAM/DNS) | `INFOBLOX_URL`, `INFOBLOX_USERNAME`, `INFOBLOX_PASSWORD`; optional `INFOBLOX_WAPI_VERSION` (default `2.12`), `INFOBLOX_NETWORK_VIEW`, `INFOBLOX_VERIFY_TLS` |
+| `phpipam` | phpIPAM REST API: sections, subnets, addresses, VLANs, VRFs, devices (the free IPAM) | `PHPIPAM_URL`, `PHPIPAM_APP_ID`, plus `PHPIPAM_TOKEN` (static app token) or `PHPIPAM_USERNAME` + `PHPIPAM_PASSWORD`; optional `PHPIPAM_VERIFY_TLS` |
 | `f5` | F5 BIG-IP LTM via iControl REST: virtual servers (VIPs), pools, pool members/nodes — the service-to-backend edge | `F5_URL`, `F5_USERNAME`, `F5_PASSWORD` (token auth); optional `F5_VERIFY_TLS` |
 | `aci` | Cisco ACI via APIC REST: fabric nodes (spines/leaves/controllers), tenants, application profiles, EPGs, contracts (consumer → provider), VRFs/bridge domains, endpoints with leaf attachment | `APIC_URL`, `APIC_USERNAME`, `APIC_PASSWORD` (token auth); optional `APIC_VERIFY_TLS` |
 | `unifi` | Ubiquiti UniFi Network via the official Integration API: sites, gateways/switches/APs, VLANs, firewall zones/policies, connected clients with uplink device | `UNIFI_URL`, `UNIFI_API_KEY`; optional `UNIFI_VERIFY_TLS` |

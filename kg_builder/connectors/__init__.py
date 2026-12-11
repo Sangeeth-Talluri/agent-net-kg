@@ -18,6 +18,8 @@ one real system and return it as a normalized Topology.
   active problems) via the JSON-RPC API
 - infoblox: Infoblox NIOS WAPI (networks, used IPv4 addresses, host
   records) — the authoritative IPAM/DNS source
+- phpipam: phpIPAM REST API (sections, subnets, addresses, VLANs,
+  VRFs, devices) — the free IPAM in shops without Infoblox/NetBox
 - f5: F5 BIG-IP LTM via iControl REST (virtual servers/VIPs, pools,
   pool members/nodes) — the service-to-backend edge
 - aci: Cisco ACI via APIC REST (fabric nodes, tenants, application
@@ -86,6 +88,7 @@ from .netbox import NetBoxConnector
 from .opnsense import OPNsenseConnector
 from .panos import PANOSConnector
 from .pfsense import PfSenseConnector
+from .phpipam import PhpIPAMConnector
 from .ris_live import RISLiveConnector
 from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
@@ -119,6 +122,7 @@ REGISTRY = {
     "internet_intel": InternetIntelConnector,
     "zabbix": ZabbixConnector,
     "infoblox": InfobloxConnector,
+    "phpipam": PhpIPAMConnector,
     "f5": F5Connector,
     "aci": ACIConnector,
     "unifi": UniFiConnector,
