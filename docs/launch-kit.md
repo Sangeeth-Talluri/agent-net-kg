@@ -1,120 +1,137 @@
-# Launch kit — getting stars (v0.3.0)
+# Launch kit — getting stars (v0.3.3, demo live)
 
-The repo is a working system now, not a set of documents. Stars come
-from reaching the right people in the right places, in the first 48
-hours. Post in this order. Nothing here is published — every post
-below needs a go-ahead on the exact copy and destination first.
+The repo is a working system with a live demo now, not a set of
+documents. Stars come from reaching the right people in the right
+places, in the first 48 hours. Post in this order. **Nothing here is
+published** — every post below needs a go-ahead on the exact copy and
+destination first. Drafts live in `docs/launch/` (all marked DRAFT);
+this kit is the plan, not the copy.
 
-## What's new in v0.3.0 (the launch story)
+## Where things stand (checked 2026-12-10)
 
-v0.1.0 proved the ontology was valid. v0.2.0 made it a working system.
-v0.3.0 makes it one an operator can trust and an agent can be graded on:
+- **v0.3.3 released** — tag + GitHub release with 7 assets, docs site
+  live at 0.3.3, CI green.
+- **Live demo** — the product runs on Render Free, no install needed:
+  - Interactive demo: <https://sangeeth-talluri.github.io/agent-net-kg/demo.html>
+    (troubleshoot form, graph explorer, blast-radius lookup)
+  - API + MCP: <https://agent-net-kg-demo.onrender.com> — `GET /`,
+    `GET /api/health`, `POST /api/troubleshoot`,
+    `GET /api/blast-radius`, `GET /api/graph`, `POST /mcp`
+    (MCP over Streamable HTTP, stateless). Docker image is public:
+    `docker pull ghcr.io/sangeeth-talluri/agent-net-kg:latest`.
+  - Free-tier caveat, stated on the demo page: Render sleeps after
+    15 minutes idle, ~1 minute to wake.
+- **27 connectors** — firewalls PAN-OS, FortiGate, OPNsense, Cisco
+  FMC/FTD, Check Point, pfSense; service graphs (Backstage, ServiceNow
+  CMDB, custom KG); NetBox, Suzieq, Infrahub, LibreNMS, Meraki, DNA
+  Center, AWS, Azure, Equinix, SNMP LLDP, ServiceNow, BGP file; and
+  three **live-data** connectors with real live tests (see below).
+- **Live data, not just fixtures** — RIPE RIS Live (real-time BGP
+  stream, no key), RIPE Atlas (live traceroute/ping), and an
+  internet-intel bundle (PeeringDB + CAIDA AS Rank + IHR), all verified
+  against the public feeds from this machine. The `bgp_flaps` tool and
+  `NetworkPath` verification now have live data behind them.
+- **Numbers** — 206 pytest tests, benchmark 16/16 exact, ruff clean,
+  ontology 685 triples / 90 classes / 49 object properties / 35
+  datatype properties, 8 MCP tools, 3 sample datasets (enterprise WAN,
+  campus, spine-leaf data center).
+- **Attention surface** — 1 star, 0 forks (2026-12-10). Discussions
+  enabled. Good-first-issues #2–#5 open, zero comments on all four.
+  w3id PR <https://github.com/perma-id/w3id.org/pull/7473> still OPEN
+  (namespace still `example.org` until it merges — do not claim the
+  w3id namespace works).
+- **Not yet published** — launch posts (drafts in `docs/launch/`),
+  PyPI package, MCP Registry entry, llm-on-a-stick upstream PR. Each
+  needs its own explicit go-ahead; see "What still needs a go-ahead"
+  at the bottom.
 
-- **Verification, not just diagnosis.** The agent recommends a failover;
-  `verify_failover` checks it against the graph first (target exists,
-  healthy, a link, independent of the failing node) — and a Batfish
-  path proves a proposed config change will not break reachability in
-  the model. The MCP server exposes verification as a tool.
-- **Three datasets, one scored benchmark.** Enterprise WAN, campus, and
-  a spine-leaf data center — 13 retrieval tasks, 13/13 exact, run in CI.
-- **More ways in.** Suzieq (observed state, timestamped) and Infrahub
-  (graph-native source of truth) join NetBox, Meraki, DNA Center, AWS,
-  Azure, Equinix, SNMP LLDP, ServiceNow and BGP file.
-- **A benchmark entry.** Four tasks for llm-on-a-stick (the MCP-first
-  network-engineering benchmark) that grade a model on using `kg-mcp`,
-  with canary values so memorised answers cannot pass.
-- **Maturity you can check.** LinkML single source of truth, YANG/NMOP
-  mapping, SHACL CI gate, `SECURITY.md`, pip-audit in CI, TLS on by
-  default, localhost-bound compose.
-- **MCP Registry entry prepared** (`server.json`), pending the PyPI
-  publish — see `docs/mcp-registry.md`.
+## What's new since v0.3.0 (the launch story)
+
+v0.3.0 made it a system an operator can trust and an agent can be
+graded on. v0.3.3 adds the two things the launch research said were
+missing most:
+
+- **A live demo, no install.** The research's #1 gap was "no hosted
+  playground". Now anyone can open the demo page, type "checkout
+  latency", and watch the agent trace it to a degraded Direct Connect
+  and a flapping BGP peer — in under a minute, no Docker, no pip.
+- **Live data behind the agent.** Three connectors read real-time
+  public feeds (RIPE RIS Live BGP, RIPE Atlas measurements,
+  PeeringDB/AS Rank/IHR enrichment), each live-tested, so the
+  troubleshooting story is no longer fixture-only.
+- **Six firewall connectors** (PAN-OS, FortiGate, OPNsense, FMC,
+  Check Point, pfSense) from the ranked 50-tool connector map, plus
+  change-impact analysis (blast radius of a planned change) and the
+  service-graph bridge (Backstage / ServiceNow / custom KG).
 
 The one-line story is unchanged: *the agent stops at the network layer
 and pages a human; this gives it the network layer so it keeps going.*
-v0.3.0 adds the second line: *and it verifies its fix before trusting it.*
+v0.3.3 adds the second line: *and you can try it in the browser right
+now, against live BGP data.*
+
+## Honest limits (state these in the posts, don't hide them)
+
+- No live vendor firewall was available to test against. The six
+  firewall connectors were tested with fake transports; field shapes
+  come from vendor docs or secondary sources, and FMC reports config,
+  not live state. The live-tested parts are the RIS Live / Atlas /
+  internet-intel connectors and the demo itself.
+- The demo runs the rule-based agent on the memory backend with sample
+  datasets — no LLM key, no real customer network.
+- The ontology namespace is still `example.org` (w3id PR open).
+- The demo sleeps after 15 idle minutes on Render Free.
 
 ## 1. Hacker News — Show HN (post Tuesday–Thursday, ~9am ET)
 
-**Title:** Show HN: agent-net-kg – give troubleshooting agents the network layer
+Draft: `docs/launch/hacker-news-show-hn.md`.
 
-**Body:**
-> Troubleshooting agents are good — when they have context. Give one a
-> service-dependency graph and it will chase a failing service through its
-> dependencies and often find the root cause.
->
-> But that graph stops at the service boundary. The moment the fault is in
-> the network — a flapping BGP peer, a saturated Direct Connect, a firewall
-> rule — the agent has nothing to traverse. It stops, and a human network
-> expert gets paged.
->
-> I built an open OWL ontology that adds the network layer to the same
-> knowledge graph: sites, devices, links, cloud interconnects, BGP,
-> firewall rules — plus a bridge (ServiceDependency → NetworkPath →
-> Hypothesis → Root Cause) so the agent can keep going and store what it
-> learned for the next incident.
->
-> v0.3.0 is a working system, not a spec: an ingestion pipeline from
-> NetBox, Suzieq, Infrahub, Meraki, DNA Center and the clouds into
-> FalkorDB/Neo4j (or a zero-dependency in-memory demo), an MCP server
-> with 7 tools, a SPARQL playground, three datasets and a 13/13 scored
-> benchmark. New in this release: the agent verifies its own failover
-> recommendation against the graph before trusting it, and a Batfish
-> path checks a proposed config change will not break reachability.
->
-> The 2-minute demo still works: a flapping Direct Connect takes down
-> checkout, the agent finds it and fails over to ExpressRoute — verified.
-> Repo: <link>
->
-> Docs: <docs link> · Demo video (91s): <video link>
+Title: **Show HN: agent-net-kg – give troubleshooting agents the
+network layer**
 
-Reply to every comment in the first hours. The best HN threads are the
-maintainer answering questions. Never ask for upvotes.
+Lead with the demo link, then the problem in one paragraph, then what
+it does, then the honest limits. Reply to every comment in the first
+hours. The best HN threads are the maintainer answering questions.
+Never ask for upvotes. Timing note from the research: December is a
+holiday lull and January (Tue 9 AM ET) is the stronger window — B
+decides the date; the drafts are ready either way.
 
 ## 2. Reddit
 
-- **r/networking** — "I modeled enterprise network topology as a knowledge
-  graph so troubleshooting agents stop going blind at the network layer"
-  (lead with the verification angle: the agent checks its own fix)
-- **r/knowledgegraph** and **r/semanticweb** — ontology + agent-bridge
-  design, LinkML single source of truth, YANG/NMOP mapping
-- **r/sysadmin** — the "what changed?" angle; on-call war stories land here
-- **r/devops / r/sre** — blast-radius and incident-response angle; the
-  13/13 benchmark as the "does it actually work?" answer
+Draft: `docs/launch/reddit-r-networking.md` (r/networking first).
 
-Post the story of one incident, not the repo. Link at the end. Rewrite
-per subreddit; do not cross-post the same text.
+- **r/networking** — the BGP-flap war story; lead with the live demo,
+  link at the end.
+- **r/knowledgegraph** and **r/semanticweb** — ontology + agent-bridge
+  design, LinkML single source of truth, YANG/NMOP mapping.
+- **r/sysadmin** — the "what changed?" angle; on-call war stories land
+  here.
+- **r/devops / r/sre** — blast-radius and incident-response angle; the
+  16/16 benchmark as the "does it actually work?" answer.
+
+Post the story of one incident, not the repo. Rewrite per subreddit;
+do not cross-post the same text. No marketing speak.
 
 ## 3. X / Threads / LinkedIn (same day as HN)
 
-> Your troubleshooting agent found the failing service. Then it hit the
-> network layer, had nothing to traverse, and paged a human.
->
-> I open-sourced an ontology that adds the network to the same knowledge
-> graph agents already use — so the agent can go from service → dependency
-> → network path → flapping BGP peer → root cause, and remember it for
-> next time.
->
-> v0.3.0: it now verifies its own failover before trusting it, and a
-> Batfish check proves a config change won't break reachability.
->
-> <link>
+Drafts: `docs/launch/x-thread.md`, `docs/launch/linkedin.md`.
 
-LinkedIn version: same hook, plus a paragraph on why service graphs stop at
-the boundary, a paragraph on verification (agents that check their own
-fixes are the ones operators will trust), and a call for agent builders
-and NetOps feedback.
+Same hook everywhere: your troubleshooting agent found the failing
+service, hit the network layer, had nothing to traverse, and paged a
+human. Now it can keep going — and you can try it live. Demo link
+first, repo link last.
 
 ## 4. Keep the momentum (week 1–2)
 
 - **Answer issues fast.** First-week responsiveness decides whether
-  contributors stay.
-- **Add the issues people ask for** — label easy ones `good first issue`.
-  Four are open (#2–#5); the v0.3.0 work did not close them.
+  contributors stay. Good-first-issues #2–#5 are open with zero
+  comments — answer the first person who picks one up within a day.
+- **Add the issues people ask for** — label easy ones `good first
+  issue`.
 - **One follow-up post** with the most interesting thing someone found
   using it (a real SPOF, a wrong firewall rule, an agent resolving an
   incident end to end).
-- **Talk to the graph vendors** — Neo4j, GraphDB, Stardog communities and
-  Discords; they amplify good ontologies.
+- **Talk to the graph vendors** — Neo4j, GraphDB, Stardog communities
+  and Discords; they amplify good ontologies.
 - **Publish the MCP Registry entry** once the package is on PyPI
   (see `docs/mcp-registry.md`) — directories ingest the registry, so
   one publish propagates.
@@ -124,15 +141,34 @@ and NetOps feedback.
 
 ## What makes projects like this get stars
 
-1. **A 2-minute "aha"** — the sample incident does this: run the bridge
-   query, see the flapping Direct Connect behind the checkout latency.
+1. **A 2-minute "aha"** — the live demo does this: type a symptom,
+   see the flapping Direct Connect behind the checkout latency.
    Protect that demo.
-2. **A clear enemy** — "the agent stops and pages a human" vs "the agent
-   keeps going and finds it".
-3. **Verification over claims** — an agent that checks its own fix is a
-   story operators believe; a benchmark score (13/13) is a number they
-   can check.
-4. **Real usefulness over completeness** — queries an agent runs at 2am beat
-   exhaustive class lists.
+2. **A clear enemy** — "the agent stops and pages a human" vs "the
+   agent keeps going and finds it".
+3. **Verification over claims** — an agent that checks its own fix is
+   a story operators believe; a benchmark score (16/16) is a number
+   they can check.
+4. **Real usefulness over completeness** — queries an agent runs at 2am
+   beat exhaustive class lists.
 5. **Fast maintainer replies** in week one.
 6. **A name people can remember** — `agent-net-kg`.
+
+## What still needs a go-ahead (nothing here is approved yet)
+
+- **Launch posts** — the four drafts in `docs/launch/` need approval
+  of exact copy and destination before any of them is posted.
+- **PyPI publish** — package builds cleanly (0.3.3 sdist + wheel,
+  `twine check` passed 2026-12-10) and the version matches
+  `server.json`, but publishing needs a PyPI account/token and an
+  explicit go-ahead. There is no PyPI publish workflow in the repo;
+  the upload would be a manual `twine upload` or a new workflow.
+- **MCP Registry entry** — `server.json` is valid against the official
+  schema (checked 2026-12-10, name
+  `io.github.Sangeeth-Talluri/agent-net-kg`, version 0.3.3) and the
+  publish workflow (`.github/workflows/publish-registry.yml`, manual
+  only, OIDC) is ready, but it cannot run before the PyPI package
+  exists — and each published registry version is immutable.
+- **llm-on-a-stick upstream PR** — the entry is prepared, not opened.
+- **w3id namespace** — PR #7473 is open; do not claim
+  `w3id.org/agent-net-kg` resolves until it merges.
