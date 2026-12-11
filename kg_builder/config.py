@@ -73,6 +73,14 @@ class Config:
     # F5_VERIFY_TLS=false only for a BIG-IP you control, and only
     # until it has a proper certificate.
     f5_verify_tls: bool = True
+    apic_url: str = ""
+    apic_username: str = ""
+    apic_password: str = ""
+    # APIC controllers often use a self-signed certificate.
+    # Verification is on by default; set APIC_VERIFY_TLS=false
+    # only for an APIC you control, and only until it has a
+    # proper certificate.
+    apic_verify_tls: bool = True
     panos_url: str = ""
     panos_api_key: str = ""
     panos_vsys: str = "vsys1"
@@ -202,6 +210,12 @@ class Config:
             f5_password=os.environ.get("F5_PASSWORD", ""),
             f5_verify_tls=os.environ.get(
                 "F5_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
+            apic_url=os.environ.get("APIC_URL", ""),
+            apic_username=os.environ.get("APIC_USERNAME", ""),
+            apic_password=os.environ.get("APIC_PASSWORD", ""),
+            apic_verify_tls=os.environ.get(
+                "APIC_VERIFY_TLS", "true").lower()
                 in ("1", "true", "yes"),
             panos_url=os.environ.get("PANOS_URL", ""),
             panos_api_key=os.environ.get("PANOS_API_KEY", ""),

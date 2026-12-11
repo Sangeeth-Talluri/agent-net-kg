@@ -20,6 +20,8 @@ one real system and return it as a normalized Topology.
   records) — the authoritative IPAM/DNS source
 - f5: F5 BIG-IP LTM via iControl REST (virtual servers/VIPs, pools,
   pool members/nodes) — the service-to-backend edge
+- aci: Cisco ACI via APIC REST (fabric nodes, tenants, application
+  profiles, EPGs, contracts, endpoints) — the DC policy graph
 - panos: Palo Alto PAN-OS firewall (firewall, interfaces, zones,
   security + NAT rules, IPSec tunnels)
 - fortigate: Fortinet FortiGate firewall (firewall, interfaces, zones,
@@ -51,6 +53,7 @@ one real system and return it as a normalized Topology.
 
 from __future__ import annotations
 
+from .aci import ACIConnector
 from .atlas import AtlasConnector
 from .aws import AWSConnector
 from .azure import AzureConnector
@@ -109,6 +112,7 @@ REGISTRY = {
     "zabbix": ZabbixConnector,
     "infoblox": InfobloxConnector,
     "f5": F5Connector,
+    "aci": ACIConnector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

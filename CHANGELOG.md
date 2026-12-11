@@ -7,6 +7,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Cisco ACI connector (`aci`): rank #10 in the connector map —
+  the data-centre policy graph. Fabric nodes become Switch /
+  NetworkDevice nodes (spines CoreSwitch, leaves AccessSwitch,
+  controllers NetworkDevice) with status mapped honestly from
+  `fabricSt`/`adSt` plus the health score (100 up, 1-99 degraded,
+  0 or out-of-service down); tenants, application profiles and
+  EPGs become LogicalNetwork / BusinessApplication / SecurityZone
+  nodes, VRFs and bridge domains carry the L2/L3 context
+  (EPG -> BD -> VRF), contracts become FirewallPolicy nodes with
+  the edge that matters — consumer EPG DEPENDS_ON provider EPG —
+  and endpoints (`fvCEp`) become Server + Interface + IPAddress
+  nodes MEMBER_OF their EPG, CONNECTS_TO the leaf port APIC
+  learned them on. No new ontology class was needed. APIC REST
+  class queries with token auth (`POST /api/aaaLogin.json`,
+  `APIC-cookie`; `APIC_URL` / `APIC_USERNAME` / `APIC_PASSWORD`,
+  optional `APIC_VERIFY_TLS`), paged, best-effort logout. Tested
+  with a fake transport — no live APIC was available, field
+  shapes come from the APIC REST documentation; faults/events,
+  contract subjects/filters (ports), L3Outs and multi-site are
+  not carried, and endpoints carry no status (learned is not up).
+
 - F5 BIG-IP connector (`f5`): rank #9 in the connector map — the
   VIP -> pool -> member edge, the missing service-to-backend link
   in the graph. Virtual servers become ServiceEndpoint nodes
