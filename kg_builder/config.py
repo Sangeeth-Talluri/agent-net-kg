@@ -102,6 +102,14 @@ class Config:
     # only for a manager you control, and only until it has a
     # proper certificate.
     nsx_verify_tls: bool = True
+    vmanage_url: str = ""
+    vmanage_username: str = ""
+    vmanage_password: str = ""
+    # vManage often uses a self-signed certificate. Verification
+    # is on by default; set VMANAGE_VERIFY_TLS=false only for a
+    # vManage you control, and only until it has a proper
+    # certificate.
+    vmanage_verify_tls: bool = True
     unifi_url: str = ""
     unifi_api_key: str = ""
     # Local UniFi consoles often use a self-signed certificate.
@@ -267,6 +275,12 @@ class Config:
             nsx_domain=os.environ.get("NSX_DOMAIN", ""),
             nsx_verify_tls=os.environ.get(
                 "NSX_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
+            vmanage_url=os.environ.get("VMANAGE_URL", ""),
+            vmanage_username=os.environ.get("VMANAGE_USERNAME", ""),
+            vmanage_password=os.environ.get("VMANAGE_PASSWORD", ""),
+            vmanage_verify_tls=os.environ.get(
+                "VMANAGE_VERIFY_TLS", "true").lower()
                 in ("1", "true", "yes"),
             unifi_url=os.environ.get("UNIFI_URL", ""),
             unifi_api_key=os.environ.get("UNIFI_API_KEY", ""),

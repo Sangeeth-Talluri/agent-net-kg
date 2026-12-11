@@ -7,6 +7,39 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Cisco SD-WAN vManage connector (`vmanage`): rank #15 in the
+  connector map — the WAN overlay graph (a different controller
+  from DNA Center). WAN edges become SDWANEdge nodes (labels
+  Router + NetworkDevice), vSmart/vBond/vManage controllers
+  become NetworkDevice nodes with their role described, each
+  LOCATED_AT a Site node minted from `site-id`; per-edge BFD
+  sessions become VPNTunnel nodes TERMINATES_AT both edges (one
+  tunnel per edge pair / colour pair / encapsulation,
+  deduplicated across the two directions BFD reports, worst
+  reported state wins, `latencyMs` plus loss/jitter carried when
+  the session record reports them); control connections become
+  Link nodes TERMINATES_AT the edge and its controller peer; and
+  active alarms (7-day query window) become Alert nodes
+  MONITORS their device when identified. No new ontology class
+  was needed. Session auth: form POST `/j_security_check` for
+  the `JSESSIONID` cookie, `GET /dataservice/client/token` for
+  the `X-XSRF-TOKEN`, best-effort `POST /logout`
+  (`VMANAGE_URL` / `VMANAGE_USERNAME` / `VMANAGE_PASSWORD`,
+  read-only user; optional `VMANAGE_VERIFY_TLS`); a failed login
+  returns 200 with the HTML login page and is detected by the
+  non-empty body. Status maps from reported reachability +
+  device status (reachable+warning/error is degraded,
+  unreachable is down) and BFD/control session state (init is
+  degraded; unmapped states mint no link). Per-edge real-time
+  queries are failure-tolerant, so an unreachable edge's tunnels
+  still appear from the peer side. Tested with a fake transport
+  — no live vManage was available, field shapes come from the
+  vendor API docs; templates/policy detail, app-route
+  statistics aggregates (per-tunnel latency/loss/jitter history),
+  DPI, OMP peers/routes, interface detail, events/audit log and
+  multi-tenancy views are not carried, and the alarms query
+  window can miss a still-active alarm raised over 7 days ago.
+
 - VMware NSX connector (`nsx`): rank #14 in the connector map —
   the VM-estate overlay + distributed firewall. Tier-0/Tier-1
   gateways become Router nodes (labels Firewall + NetworkDevice,

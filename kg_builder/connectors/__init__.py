@@ -27,6 +27,9 @@ one real system and return it as a normalized Topology.
 - nsx: VMware NSX via the Policy API (Tier-0/Tier-1 gateways,
   segments, groups, distributed firewall policies/rules, load
   balancer virtual servers/pools) — the VM-estate overlay
+- vmanage: Cisco SD-WAN via the vManage REST API (WAN edges,
+  controllers, sites, BFD overlay tunnels, control connections,
+  active alarms) — the WAN overlay graph
 - unifi: Ubiquiti UniFi Network via the official Integration API
   (sites, gateways/switches/APs, VLANs, firewall zones/policies,
   connected clients) — the SMB/branch access layer
@@ -98,6 +101,7 @@ from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
 from .suzieq import SuzieqConnector
 from .unifi import UniFiConnector
+from .vmanage import VManageConnector
 from .zabbix import ZabbixConnector
 
 REGISTRY = {
@@ -130,6 +134,7 @@ REGISTRY = {
     "f5": F5Connector,
     "aci": ACIConnector,
     "nsx": NSXConnector,
+    "vmanage": VManageConnector,
     "unifi": UniFiConnector,
     "aruba_central": ArubaCentralConnector,
     "infrahub": InfrahubConnector,
