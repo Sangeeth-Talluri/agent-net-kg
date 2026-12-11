@@ -146,6 +146,7 @@ both services have a resolvable hosting device. See
 | `librenms` | LibreNMS observed state: devices, interfaces, BGP, active alerts | `LIBRENMS_URL`, `LIBRENMS_TOKEN` |
 | `zabbix` | Zabbix monitoring: hosts, interfaces, interface metrics, active problems | `ZABBIX_URL`, `ZABBIX_TOKEN` (API token, Bearer) |
 | `infoblox` | Infoblox NIOS WAPI: networks, used IPv4 addresses, host records (authoritative IPAM/DNS) | `INFOBLOX_URL`, `INFOBLOX_USERNAME`, `INFOBLOX_PASSWORD`; optional `INFOBLOX_WAPI_VERSION` (default `2.12`), `INFOBLOX_NETWORK_VIEW`, `INFOBLOX_VERIFY_TLS` |
+| `f5` | F5 BIG-IP LTM via iControl REST: virtual servers (VIPs), pools, pool members/nodes — the service-to-backend edge | `F5_URL`, `F5_USERNAME`, `F5_PASSWORD` (token auth); optional `F5_VERIFY_TLS` |
 | `panos` | Palo Alto PAN-OS firewall: firewall, interfaces, zones, security + NAT rules, IPSec tunnels | `PANOS_URL`, `PANOS_API_KEY`, `PANOS_VSYS` (default `vsys1`) |
 | `fortigate` | Fortinet FortiGate firewall: firewall, interfaces, zones, firewall policies with hit counts, IPSec tunnels | `FORTIGATE_URL`, `FORTIGATE_API_KEY`, `FORTIGATE_VDOM` (default `root`) |
 | `opnsense` | OPNsense firewall: firewall, interfaces, filter rules, outbound NAT rules, WireGuard peers | `OPNSENSE_URL`, `OPNSENSE_API_KEY`, `OPNSENSE_API_SECRET` |
@@ -261,7 +262,7 @@ but not published. See [`docs/mcp-registry.md`](docs/mcp-registry.md).
 
 | Path | What it is |
 |---|---|
-| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (685 triples) |
+| [`ontology.ttl`](ontology.ttl) | The ontology — 8 layers, agent bridge included (694 triples) |
 | [`agent-net-kg.context.jsonld`](agent-net-kg.context.jsonld) | JSON-LD context generated from the ontology — the same facts as JSON |
 | [`shapes/agent-net-kg.shacl.ttl`](shapes/agent-net-kg.shacl.ttl) | SHACL shapes: required properties and valid values, enforced in CI |
 | [`kg_builder/`](kg_builder/) | Config, stores (FalkorDB/Neo4j/memory), loader, queries, discovery, RDF export, MCP server, verification |

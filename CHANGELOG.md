@@ -7,6 +7,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- F5 BIG-IP connector (`f5`): rank #9 in the connector map — the
+  VIP -> pool -> member edge, the missing service-to-backend link
+  in the graph. Virtual servers become ServiceEndpoint nodes
+  DEPENDS_ON their pool and on the BIG-IP (LoadBalancer node),
+  pools become ServerPool nodes (new ontology class, with a SHACL
+  shape; `status` domain extended to Server/ServerPool/
+  ServiceEndpoint), and pool members/nodes become Server nodes
+  MEMBER_OF their pool, with interfaces and IPs. Status is mapped
+  honestly from F5's `state` + `session` pair: `checking`/
+  `unchecked` is degraded, never up; a disabled session is down;
+  pool status is derived from its members and an enabled VIP
+  mirrors its pool. iControl REST with token auth
+  (`POST /mgmt/shared/authn/login`, `X-F5-Auth-Token`;
+  `F5_URL` / `F5_USERNAME` / `F5_PASSWORD`, optional
+  `F5_VERIFY_TLS`). Tested with a fake transport — no live BIG-IP
+  was available, field shapes come from the iControl REST docs;
+  statistics endpoints are not pulled, and iRules, SSL
+  profiles/certs, SNAT pools, GTM objects and HA state are not
+  carried.
+
 - Infoblox connector (`infoblox`): rank #8 in the connector map —
   the authoritative IP/prefix/DNS source in enterprises that run
   NIOS. Networks become IPPrefix nodes with the same

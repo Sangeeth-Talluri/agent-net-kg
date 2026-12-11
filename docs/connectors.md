@@ -171,6 +171,8 @@ Containerlab live lab.
 | Vendor / product | Manages | Licence / free tier | Read-only API | Telemetry |
 |---|---|---|---|---|
 | F5 BIG-IP (LTM) / BIG-IQ | Virtual servers, pools, nodes, iRules, SSL | Commercial, no free tier (VE trial) [S] | iControl REST `/mgmt/tm/ltm/virtual`, `/ltm/pool`, `/ltm/node`, `/net/interface`, `/sys/...`, Basic or token auth [S]; BIG-IQ central API [V] | D I V* C IP A* — *VIP/pool/member is the key graph value (service → backend); V here = virtual server, not VPN; no P/Z/N/F/B |
+
+**Built:** the `f5` connector reads this API into the graph — virtual servers as ServiceEndpoint nodes, pools as ServerPool nodes (new ontology class), members/nodes as Server nodes, with status mapped honestly from member `state` + `session` (`checking` is degraded, never up). Token auth via `/mgmt/shared/authn/login`. Unreleased — in the next release after the demo deployment work.
 | Citrix ADC / NetScaler | vServers, services, LB/CS, SSL, AAA | Commercial, no free tier | NITRO REST `/nitro/v1/config/lbvserver`, `service`, `csvserver`, `nsip`, Basic/token [S] | D I C IP — VIP/service bindings; no P/Z/V/N/F/B |
 | HAProxy (OSS / Enterprise) | Frontends, backends, servers, ACLs | OSS GPL free; Enterprise paid | OSS: Runtime API (UNIX socket, `show stat`) + config file — **no REST**; Enterprise: Data Plane API (REST) [S] | D* I* F* C — *frontends/backends/servers + stats; no P/Z/V/N/B/IP as a model |
 | NGINX (OSS / Plus) | Upstreams, servers, locations, TLS | OSS BSD free; Plus paid | OSS: **no API** (config file + stub_status); Plus: management/status API [S] | D* C IP* — *upstreams/servers only in Plus; low graph value in OSS |

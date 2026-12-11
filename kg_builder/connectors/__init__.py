@@ -18,6 +18,8 @@ one real system and return it as a normalized Topology.
   active problems) via the JSON-RPC API
 - infoblox: Infoblox NIOS WAPI (networks, used IPv4 addresses, host
   records) — the authoritative IPAM/DNS source
+- f5: F5 BIG-IP LTM via iControl REST (virtual servers/VIPs, pools,
+  pool members/nodes) — the service-to-backend edge
 - panos: Palo Alto PAN-OS firewall (firewall, interfaces, zones,
   security + NAT rules, IPSec tunnels)
 - fortigate: Fortinet FortiGate firewall (firewall, interfaces, zones,
@@ -61,6 +63,7 @@ from .datacenter import DataCenterConnector
 from .demo import DemoConnector
 from .dna_center import DNACenterConnector
 from .equinix import EquinixConnector
+from .f5 import F5Connector
 from .file import FileConnector
 from .fmc import FMCConnector
 from .fortigate import FortiGateConnector
@@ -105,6 +108,7 @@ REGISTRY = {
     "internet_intel": InternetIntelConnector,
     "zabbix": ZabbixConnector,
     "infoblox": InfobloxConnector,
+    "f5": F5Connector,
     "infrahub": InfrahubConnector,
     "file": FileConnector,
     "backstage": BackstageConnector,

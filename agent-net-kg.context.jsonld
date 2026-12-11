@@ -79,6 +79,7 @@
     "SDWANEdge": "net:SDWANEdge",
     "SecurityZone": "net:SecurityZone",
     "Server": "net:Server",
+    "ServerPool": "net:ServerPool",
     "ServiceDependency": "net:ServiceDependency",
     "ServiceEndpoint": "net:ServiceEndpoint",
     "Site": "net:Site",

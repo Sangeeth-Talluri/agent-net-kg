@@ -533,6 +533,9 @@
       "Server": {
          "@id": "Server"
       },
+      "ServerPool": {
+         "@id": "ServerPool"
+      },
       "ServiceDependency": {
          "@id": "ServiceDependency"
       },

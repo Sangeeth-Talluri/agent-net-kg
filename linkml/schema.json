@@ -112,7 +112,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -186,7 +186,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -254,7 +254,7 @@
             "description": "A BGP session between two routers (eBGP to ISP/cloud, iBGP inside).",
             "properties": {
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": "string"
                 }
             },
@@ -555,7 +555,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": "string"
                 },
                 "terminatesAt": {
@@ -678,7 +678,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -821,7 +821,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -895,7 +895,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -945,7 +945,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": "string"
                 },
                 "terminatesAt": {
@@ -1086,7 +1086,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": "string"
                 },
                 "terminatesAt": {
@@ -1281,7 +1281,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -1331,7 +1331,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": "string"
                 },
                 "terminatesAt": {
@@ -1415,7 +1415,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": "string"
                 },
                 "terminatesAt": {
@@ -1490,7 +1490,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -1588,7 +1588,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": "string"
                 },
                 "terminatesAt": {
@@ -1744,7 +1744,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -1785,7 +1785,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": "string"
                 },
                 "terminatesAt": {
@@ -1899,7 +1899,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": "string"
                 },
                 "terminatesAt": {
@@ -1974,7 +1974,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -2057,7 +2057,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": "string"
                 },
                 "terminatesAt": {
@@ -2176,7 +2176,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -2304,7 +2304,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -2474,7 +2474,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": "string"
                 },
                 "terminatesAt": {
@@ -2632,7 +2632,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -2748,7 +2748,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -2786,9 +2786,31 @@
                         "array",
                         "null"
                     ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
                 }
             },
             "title": "Server",
+            "type": "object"
+        },
+        "ServerPool": {
+            "additionalProperties": false,
+            "description": "A load balancer pool: the set of backend servers a virtual server (VIP) distributes traffic across, e.g. an F5 BIG-IP LTM pool. The middle of the VIP -> pool -> member edge \u2014 a service endpoint depends on its pool, and each member server is memberOf the pool. Pool status is derived from member monitor state.",
+            "properties": {
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "title": "ServerPool",
             "type": "object"
         },
         "ServiceDependency": {
@@ -2824,6 +2846,13 @@
                     },
                     "type": [
                         "array",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
+                    "type": [
+                        "string",
                         "null"
                     ]
                 }
@@ -2979,7 +3008,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"
@@ -3101,7 +3130,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": "string"
                 },
                 "terminatesAt": {
@@ -3266,7 +3295,7 @@
                     ]
                 },
                 "status": {
-                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks.",
+                    "description": "Operational status: up / down / degraded / flapping. Interfaces carry it too \u2014 an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up.",
                     "type": [
                         "string",
                         "null"

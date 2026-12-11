@@ -111,6 +111,10 @@ net:LoadBalancer a owl:Class ;
     rdfs:subClassOf net:NetworkDevice ;
     rdfs:label "Load Balancer" .
 
+net:ServerPool a owl:Class ;
+    rdfs:label "Server Pool" ;
+    rdfs:comment "A load balancer pool: the set of backend servers a virtual server (VIP) distributes traffic across, e.g. an F5 BIG-IP LTM pool. The middle of the VIP -> pool -> member edge — a service endpoint depends on its pool, and each member server is memberOf the pool. Pool status is derived from member monitor state." .
+
 net:SDWANEdge a owl:Class ;
     rdfs:subClassOf net:NetworkDevice ;
     rdfs:label "SD-WAN Edge Appliance" ;
@@ -652,9 +656,9 @@ net:speedMbps a owl:DatatypeProperty ;
     rdfs:comment "Interface speed in Mbps, as reported by the device (Suzieq, SNMP). A 1000 Mbps interface on a 10 Gbps link is a capacity clue." .
 
 net:status a owl:DatatypeProperty ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( net:NetworkDevice net:Link net:BGPPeer net:Interface ) ] ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( net:NetworkDevice net:Link net:BGPPeer net:Interface net:Server net:ServerPool net:ServiceEndpoint ) ] ;
     rdfs:range xsd:string ;
-    rdfs:comment "Operational status: up / down / degraded / flapping. Interfaces carry it too — an interface's oper state is the first thing a troubleshooting agent checks." .
+    rdfs:comment "Operational status: up / down / degraded / flapping. Interfaces carry it too — an interface's oper state is the first thing a troubleshooting agent checks. Servers, server pools and service endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 'checking') is degraded, never up." .
 
 net:vendorName a owl:DatatypeProperty ;
     rdfs:domain net:NetworkDevice ;

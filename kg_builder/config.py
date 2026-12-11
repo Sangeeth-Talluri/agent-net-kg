@@ -65,6 +65,14 @@ class Config:
     # is on by default; set INFOBLOX_VERIFY_TLS=false only for a grid
     # you control, and only until it has a proper certificate.
     infoblox_verify_tls: bool = True
+    f5_url: str = ""
+    f5_username: str = ""
+    f5_password: str = ""
+    # BIG-IP management interfaces often use a self-signed
+    # certificate. Verification is on by default; set
+    # F5_VERIFY_TLS=false only for a BIG-IP you control, and only
+    # until it has a proper certificate.
+    f5_verify_tls: bool = True
     panos_url: str = ""
     panos_api_key: str = ""
     panos_vsys: str = "vsys1"
@@ -188,6 +196,12 @@ class Config:
                 "INFOBLOX_NETWORK_VIEW", ""),
             infoblox_verify_tls=os.environ.get(
                 "INFOBLOX_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
+            f5_url=os.environ.get("F5_URL", ""),
+            f5_username=os.environ.get("F5_USERNAME", ""),
+            f5_password=os.environ.get("F5_PASSWORD", ""),
+            f5_verify_tls=os.environ.get(
+                "F5_VERIFY_TLS", "true").lower()
                 in ("1", "true", "yes"),
             panos_url=os.environ.get("PANOS_URL", ""),
             panos_api_key=os.environ.get("PANOS_API_KEY", ""),

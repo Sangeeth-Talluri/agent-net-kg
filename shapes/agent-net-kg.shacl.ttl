@@ -148,6 +148,23 @@ net:InternetExchangeShape a sh:NodeShape ;
         sh:message "Every InternetExchange needs a name" ;
     ] .
 
+# A server pool needs a name, and its derived status must be a known
+# value — a pool whose members are only "checking" is degraded, not up.
+net:ServerPoolShape a sh:NodeShape ;
+    sh:targetClass net:ServerPool ;
+    sh:property [
+        sh:path net:name ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Every ServerPool needs a name" ;
+    ] ;
+    sh:property [
+        sh:path net:status ;
+        sh:in ( "up" "down" "degraded" "flapping" ) ;
+        sh:maxCount 1 ;
+        sh:message "ServerPool status must be up, down, degraded or flapping" ;
+    ] .
+
 # A hypothesis the agent cannot verify is a guess, not a hypothesis.
 net:HypothesisShape a sh:NodeShape ;
     sh:targetClass net:Hypothesis ;

@@ -310,6 +310,14 @@ classes:
     description: Physical or virtual compute host.
     slots:
     - hosts
+    - status
+  ServerPool:
+    description: 'A load balancer pool: the set of backend servers a virtual server (VIP) distributes
+      traffic across, e.g. an F5 BIG-IP LTM pool. The middle of the VIP -> pool -> member edge — a service
+      endpoint depends on its pool, and each member server is memberOf the pool. Pool status is derived
+      from member monitor state.'
+    slots:
+    - status
   ServiceDependency:
     description: A directed dependency between two services (checkout calls payment), reified as a node
       so it can carry its own network path, latency/error budgets, and history.
@@ -330,6 +338,7 @@ classes:
       and lands on the network path.'
     slots:
     - endpointHostedOn
+    - status
   Site:
     description: Any physical location with network presence.
     slots:
@@ -665,7 +674,9 @@ slots:
     range: string
     multivalued: false
     description: 'Operational status: up / down / degraded / flapping. Interfaces carry it too — an interface''s
-      oper state is the first thing a troubleshooting agent checks.'
+      oper state is the first thing a troubleshooting agent checks. Servers, server pools and service
+      endpoints carry it when a load balancer reports member monitor state; unknown (e.g. F5 ''checking'')
+      is degraded, never up.'
   storeNumber:
     range: string
     multivalued: false
