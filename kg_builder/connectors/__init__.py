@@ -71,6 +71,11 @@ one real system and return it as a normalized Topology.
   (agents, tests, bounded network + path-vis results as measured
   paths, active alerts; alert/path overlay, not inventory, no
   invented device health)
+- ise: Cisco ISE via ERS + MnT (NADs at their location groups,
+  endpoint identity groups + TrustSec SGTs as security zones,
+  authorization profiles, bounded active sessions attached to
+  their NAD/group; identity/policy context, secrets never read,
+  no invented status)
 - ris_live: RIPE RIS Live real-time BGP stream (announcements and
   withdrawals from one route collector, bounded by duration and a
   max UPDATE count; keyless, needs the optional ``ris-live`` extra)
@@ -110,6 +115,7 @@ from .fortigate import FortiGateConnector
 from .infoblox import InfobloxConnector
 from .infrahub import InfrahubConnector
 from .internet_intel import InternetIntelConnector
+from .ise import ISEConnector
 from .juniper_srx import JuniperSRXConnector
 from .kentik import KentikConnector
 from .librenms import LibreNMSConnector
@@ -158,6 +164,7 @@ REGISTRY = {
     "kentik": KentikConnector,
     "sonicwall": SonicWallConnector,
     "thousandeyes": ThousandEyesConnector,
+    "ise": ISEConnector,
     "ris_live": RISLiveConnector,
     "atlas": AtlasConnector,
     "internet_intel": InternetIntelConnector,

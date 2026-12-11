@@ -204,6 +204,19 @@ class Config:
     thousandeyes_max_tests: int = 10
     thousandeyes_max_results: int = 50
     thousandeyes_max_path_details: int = 10
+    # Cisco ISE via ERS (PAN) + MnT active sessions. ERS must be
+    # enabled and the user needs the ERS Operator/Admin role.
+    # ISE_MNT_URL points at a separate Monitoring node when the
+    # PAN is dedicated (MnT does not run there); sessions are
+    # bounded by ISE_MAX_SESSIONS (0 disables). See
+    # connectors/ise.py. Admin certs are often self-signed;
+    # verification is on by default.
+    ise_url: str = ""
+    ise_username: str = ""
+    ise_password: str = ""
+    ise_mnt_url: str = ""
+    ise_max_sessions: int = 500
+    ise_verify_tls: bool = True
     # RIPE RIS Live (keyless websocket). One RRC, bounded duration and
     # max UPDATEs — never the unbounded firehose.
     ris_live_rrc: str = "rrc00"
@@ -434,6 +447,15 @@ class Config:
                 "THOUSANDEYES_MAX_RESULTS", "50")),
             thousandeyes_max_path_details=int(os.environ.get(
                 "THOUSANDEYES_MAX_PATH_DETAILS", "10")),
+            ise_url=os.environ.get("ISE_URL", ""),
+            ise_username=os.environ.get("ISE_USERNAME", ""),
+            ise_password=os.environ.get("ISE_PASSWORD", ""),
+            ise_mnt_url=os.environ.get("ISE_MNT_URL", ""),
+            ise_max_sessions=int(os.environ.get(
+                "ISE_MAX_SESSIONS", "500")),
+            ise_verify_tls=os.environ.get(
+                "ISE_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
             ris_live_rrc=os.environ.get("RIS_LIVE_RRC", "rrc00"),
             ris_live_prefix=os.environ.get("RIS_LIVE_PREFIX", ""),
             ris_live_peer=os.environ.get("RIS_LIVE_PEER", ""),

@@ -256,6 +256,8 @@ Containerlab live lab.
 | Cisco ISE | RADIUS/TACACS+ policy, endpoints, TrustSec/SGT, pxGrid | Commercial, Essentials/Advantage/Premier subscription [S] | ERS REST `https://<ISE>:9060/ers/config/networkdevice`, `/endpoint`, `/endpointgroup`, Basic, ERS Admin role (must enable ERS) [S]; MnT API (XML) for auth status; pxGrid 2.0 for sessions [S] | D* IP A C — *NADs + endpoints (MAC/IP/group/posture); no I/P/Z/V/N/F/B as network topology |
 | Aruba ClearPass Policy Manager | RADIUS/TACACS+ policy, endpoints, roles, guest/BYOD | Commercial, Access + Onboard/OnGuard add-ons [S] | REST API, OAuth2 client-credentials [S]; exact read endpoints **[U — not verified in this pass]** | D* IP A C — endpoints, roles, auth sessions; same caveat as ISE |
 
+**Built:** the `ise` connector reads ERS (Basic auth, ERS Operator/Admin role, ERS must be enabled) plus MnT active sessions — NADs (role from Device Type group only where plain) LOCATED_AT Site nodes from Location groups with management host IPs, endpoint identity groups and TrustSec SGTs as SecurityZone nodes, authorization profiles as FirewallPolicy nodes (VLAN/dACL described, named SGT APPLIES_TO), and bounded ActiveList sessions as MAC-keyed endpoint Servers DEPENDS_ON their NAD (matched by NAS IP, stub if unlisted) and MEMBER_OF their identity group/SGT where reported. NAD shared secrets/SNMP communities in detail payloads are never copied into the graph (whitelisted fields, pinned by test); policy presence is not enforcement, so no node carries status. MnT absence (dedicated PAN) is tolerated. Policy sets/authz rules (OpenAPI), profiling/posture, pxGrid and ClearPass not carried. Unreleased.
+
 ## Deep API detail — top 6 firewalls
 
 Field mappings below are what a connector implementation starts from.

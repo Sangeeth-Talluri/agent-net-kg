@@ -7,6 +7,42 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Cisco ISE connector (`ise`): rank #23 in the connector map
+  (paired there with Aruba ClearPass; ISE built as the more
+  widely deployed of the two) — the identity/policy bridge, not
+  topology inventory. ERS API (`/ers/config/...` on the PAN,
+  HTTP Basic, `ISE_URL` / `ISE_USERNAME` / `ISE_PASSWORD`;
+  ERS must be enabled and the user needs the ERS Operator or
+  ERS Admin role) plus MnT active sessions
+  (`/admin/API/mnt/Session/ActiveList` XML, optional
+  `ISE_MNT_URL` for a separate Monitoring node, bounded by
+  `ISE_MAX_SESSIONS`, default 500, `0` disables; MnT absence on
+  a dedicated PAN is tolerated). NADs become NetworkDevice
+  nodes (Switch/WirelessController/Firewall/Router only where
+  the Device Type group says so plainly) LOCATED_AT Site nodes
+  minted from Location groups, management host IPs as
+  Interface + IPAddress (subnet registrations described, not
+  minted as a host); endpoint identity groups and TrustSec
+  SGTs become SecurityZone nodes; authorization profiles
+  become FirewallPolicy nodes (access type, VLAN, dACL
+  described; a named SGT APPLIES_TO its zone); active sessions
+  become MAC-keyed endpoint Server nodes with framed IP,
+  DEPENDS_ON their NAD (matched by NAS IP, referenced stub if
+  unlisted) and MEMBER_OF their identity group/SGT where the
+  session reports one. Security: NAD detail payloads carry
+  RADIUS/TACACS shared secrets and SNMP communities — the
+  connector whitelists the fields it reads and never copies
+  secret-bearing fields into the graph (pinned by test);
+  endpoint MACs/IPs and session user names are carried as
+  identity data. Policy presence is not enforcement state, so
+  no node carries an invented up/down status. Caveats: no
+  live ISE was available — fake-transport tested against
+  vendor-documented ERS `SearchResult` paging/detail-envelope
+  and MnT ActiveList XML shapes; full policy sets and
+  authorization rules (OpenAPI), endpoint profiling/posture,
+  guest/BYOD, pxGrid, TrustSec egress matrix/SGACLs and
+  Aruba ClearPass are not carried; session identity-group/SGT
+  field names vary by version and are read tolerantly.
 - ThousandEyes connector (`thousandeyes`): rank #22 in the
   connector map (paired there with Catchpoint; ThousandEyes
   built as the more widely deployed of the two), built as the
