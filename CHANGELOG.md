@@ -7,6 +7,55 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Free demo deployment (Render stack, all six pieces — code is built,
+  tested, and pushed; **the Render service does not exist yet**, see
+  the two owner steps at the end):
+  1. **Streamable HTTP transport** (`kg_builder/demo_app.py`):
+     the MCP server over Streamable HTTP (`stateless_http=True`) at
+     `/mcp`, served by uvicorn on `$PORT` (default 8000) via
+     `kg-demo` or `kg-mcp --http` (needs the `http` extra); the
+     stdio server is unchanged — `kg-mcp` with no flags still runs
+     stdio, and the MCP Registry entry stays stdio.
+  2. **Thin demo API** (same app, same process): `GET /api/health`,
+     `POST /api/troubleshoot` (`{"symptom": "..."}`),
+     `GET /api/blast-radius?id=<node id>`,
+     `GET /api/graph` (capped at 2000 nodes / 5000 relationships).
+     Rule-based agent only — no LLM key needed or read. Memory
+     backend with all three sample datasets
+     (`KG_BACKEND=memory KG_CONNECTORS=demo,campus,datacenter`);
+     CORS allows only the GitHub Pages origin and localhost.
+  3. **Dockerfile + `render.yaml`**: HTTP entrypoint by default
+     (`docker-entrypoint.sh`; `KG_TRANSPORT=stdio` runs the plain
+     MCP server instead — that is what the llm-on-a-stick service
+     sets, so it is unaffected); Render Free Blueprint for web
+     service `agent-net-kg-demo` (`plan: free`, health check
+     `/api/health`). Free limits: 512 MB RAM, 0.1 CPU, 750 hrs/mo,
+     no card, GitHub OAuth; sleeps after 15 min idle, ~1 min to wake.
+  4. **Deploy workflow** (`.github/workflows/deploy.yml`): builds
+     the image and pushes `ghcr.io/sangeeth-talluri/agent-net-kg:demo`
+     and `:latest` to GHCR on every push to main. It deploys
+     nothing — Render deploys straight from the repo's Dockerfile.
+  5. **Front-end** (`docs/site/demo.html`, linked from the docs
+     site): troubleshoot form, graph explorer, blast-radius lookup.
+     It points at the deployed API through one line at the top of
+     its script (`const DEMO_API_BASE = "";` — set to
+     `"https://agent-net-kg-demo.onrender.com"` once the Render
+     service exists); until then it shows "Demo API not configured"
+     on GitHub Pages and defaults to the local API when served
+     locally.
+  6. **Docs** (`docs/guide.md`, README, this entry): the Render
+     Free path end to end, env vars (`KG_BACKEND`, `KG_CONNECTORS`,
+     `PORT`, `KG_TRANSPORT`), the GHCR visibility flip, the
+     front-end wiring, and how to run the demo locally.
+  Caveats: there is no Docker on this machine, so the image was
+  verified by the CI build (deploy workflow run succeeded), not
+  locally; the Render service is not yet created — that needs the
+  repo owner, two steps: (a) a Render account (GitHub OAuth, no
+  card), New → Blueprint, connect the repo, point it at
+  `render.yaml`; (b) flip the GHCR image from private (the default)
+  to public once at
+  https://github.com/Sangeeth-Talluri/agent-net-kg/packages.
+
 - Internet-intel enrichment bundle (`internet_intel`): the third
   live-data connector — PeeringDB + CAIDA AS Rank + IHR (Internet
   Health Report, IIJ) enriching one ASN (`INTERNET_INTEL_ASN`,

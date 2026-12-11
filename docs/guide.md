@@ -323,6 +323,65 @@ Tools: `blast_radius`, `bridge_path`, `bgp_flaps`, `spof`,
 discovery at startup for the memory backend and queries the live graph
 for FalkorDB/Neo4j.
 
+### Demo deployment: the live demo on Render
+
+The demo deployment puts the same MCP server and the same queries on
+the public internet, so anyone can try the agent without installing
+anything. One container, one front-end, no database:
+
+- **MCP server, remote** — `kg_builder/demo_app.py` serves the MCP
+  server over Streamable HTTP (`stateless_http=True`, no session
+  affinity — what a single-instance free host wants) at `/mcp`, plus a
+  thin read-only JSON API for the front-end: `GET /api/health`,
+  `POST /api/troubleshoot` (`{"symptom": "..."}`),
+  `GET /api/blast-radius?id=<node id>`, `GET /api/graph` (capped at
+  2000 nodes / 5000 relationships). The demo runs the rule-based agent
+  only — no LLM key is needed or read — on the memory backend with all
+  three sample datasets. The stdio server is unchanged: `kg-mcp` with
+  no flags still runs stdio, and the MCP Registry entry stays stdio.
+- **Hosting** — Render Free web service `agent-net-kg-demo`
+  (`render.yaml` Blueprint, `plan: free`, Docker from the repo's
+  `Dockerfile`, health check `/api/health`). Free limits: 512 MB RAM,
+  0.1 CPU, 750 instance hours/month, no card, no expiry, GitHub OAuth
+  signup. The service **sleeps after 15 minutes without traffic**; the
+  next request takes about a minute to wake.
+- **Image** — `.github/workflows/deploy.yml` builds the image and
+  pushes it to GHCR as `ghcr.io/sangeeth-talluri/agent-net-kg:demo`
+  and `:latest` on every push to main. Render deploys straight from
+  the repo's Dockerfile (auto-deploy on push), so the GHCR image is a
+  backup pull target, not the deploy path. A GHCR package published
+  from a public repo defaults to **private**: the repo owner must flip
+  it to public once, in the package settings at
+  https://github.com/Sangeeth-Talluri/agent-net-kg/packages.
+- **Front-end** — `docs/site/demo.html` on GitHub Pages: a
+  troubleshoot form (try "checkout latency", "campus wifi slow",
+  "order service down"), a graph explorer, and a blast-radius lookup
+  (try `link:dx-ash-10g`). It points at the deployed API through one
+  line at the top of its script:
+  `const DEMO_API_BASE = "https://agent-net-kg-demo.onrender.com";`
+  — currently `""`, so on GitHub Pages it shows "Demo API not
+  configured" until the Render service exists; served locally it
+  defaults to the local demo API at `http://127.0.0.1:8000`.
+- **Environment variables** — `KG_BACKEND` (default `memory`),
+  `KG_CONNECTORS` (default `demo,campus,datacenter`), `PORT` (default
+  `8000`, set by Render), `KG_TRANSPORT` (`http` by default in the
+  image; `stdio` runs the plain MCP server instead — that is what the
+  llm-on-a-stick service sets, so it is unaffected).
+- **Run the demo locally** — `pip install -e ".[http]"`, then
+  `KG_BACKEND=memory KG_CONNECTORS=demo,campus,datacenter PORT=8000
+  python -m kg_builder.demo_app` (equivalents: `kg-demo`, or
+  `kg-mcp --http`). Serve the front-end from `docs/site/` on another
+  port, e.g. `python -m http.server 8080`, and open
+  `http://localhost:8080/demo.html` — the page defaults to the local
+  demo API at `http://127.0.0.1:8000`.
+
+**Status: not live yet.** The code, image, and front-end are built and
+pushed; the Render service does not exist yet. Creating it needs the
+repo owner: a Render account (GitHub OAuth, no card), New → Blueprint,
+connect the repo, point it at `render.yaml` — plus the one-time GHCR
+visibility flip above. Until then the demo page says the API is not
+configured, and that is expected.
+
 ### Verification: check the fix before trusting it
 
 An agent that recommends a failover should prove the failover is safe

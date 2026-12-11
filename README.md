@@ -81,6 +81,35 @@ independent of the failing node). The memory backend loads in-process,
 so a separate `load` command only lives in that process — use `query`
 or `kg-troubleshoot`, which load in-process.
 
+## Live demo — not live yet
+
+Try the agent without installing anything: a public demo is built and
+ready, hosted on Render Free with the front-end on GitHub Pages.
+
+- **Demo page** — [demo.html](https://sangeeth-talluri.github.io/agent-net-kg/demo.html):
+  a troubleshoot form, a graph explorer over all three sample
+  datasets, and a blast-radius lookup.
+- **MCP endpoint** — `https://agent-net-kg-demo.onrender.com/mcp`
+  (Streamable HTTP, stateless): the same 8 tools as `kg-mcp`, plus a
+  thin read-only API at `/api/health`, `/api/troubleshoot`,
+  `/api/blast-radius`, and `/api/graph`.
+
+**Not live yet — do not mistake the links above for a working demo.**
+The code, the Docker image (built and pushed to GHCR by CI), and the
+front-end are all in place, but the Render service does not exist yet.
+Two steps remain, both for the repo owner:
+
+1. Create a Render account (GitHub OAuth, no card), New → Blueprint,
+   connect the repo, point it at [`render.yaml`](render.yaml) — the
+   service is `agent-net-kg-demo`, free plan (512 MB / 0.1 CPU,
+   sleeps after 15 min idle, ~1 min to wake).
+2. Flip the GHCR image to public once, at
+   https://github.com/Sangeeth-Talluri/agent-net-kg/packages
+   (packages from a public repo default to private).
+
+Until then the demo page shows "Demo API not configured", which is
+expected. Full details: [`docs/guide.md`](docs/guide.md#demo-deployment-the-live-demo-on-render).
+
 ## How data gets in
 
 ```mermaid
@@ -264,7 +293,10 @@ but not published. See [`docs/mcp-registry.md`](docs/mcp-registry.md).
 | [`tests/`](tests/) | pytest suite — runs against the real memory backend, no database |
 | [`docs/guide.md`](docs/guide.md) | Full guide: discovery sources, confidence scoring, agent playbooks |
 | [`docs/comparison.md`](docs/comparison.md) | How this project relates to NetBox, Nautobot, Infrahub, Batfish, Suzieq |
-| [`docs/site/`](docs/site/) | Generated ontology documentation + SPARQL playground page |
+| [`docs/site/`](docs/site/) | Generated ontology documentation + SPARQL playground page + interactive demo page (`demo.html`) |
+| [`kg_builder/demo_app.py`](kg_builder/demo_app.py) | Demo HTTP server: MCP over Streamable HTTP at `/mcp` + thin demo API (`/api/*`) on the memory backend |
+| [`Dockerfile`](Dockerfile) + [`render.yaml`](render.yaml) | Demo image (HTTP entrypoint by default, stdio via `KG_TRANSPORT=stdio`) + Render Free Blueprint for the live demo |
+| [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) | Builds the demo image and pushes it to GHCR (`:demo`, `:latest`) on push to main |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
 
 ## Project structure
