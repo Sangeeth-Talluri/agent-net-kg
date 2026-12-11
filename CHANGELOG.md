@@ -7,6 +7,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- VMware NSX connector (`nsx`): rank #14 in the connector map —
+  the VM-estate overlay + distributed firewall. Tier-0/Tier-1
+  gateways become Router nodes (labels Firewall + NetworkDevice,
+  Tier-1 DEPENDS_ON its Tier-0, locale-service interfaces with
+  IPs CONNECTS_TO their segment), segments become
+  LogicalNetwork/VLAN nodes DEPENDS_ON their gateway with subnet
+  IPPrefix nodes using the same `prefix:<cidr>` ids
+  NetBox/Infoblox/phpIPAM mint, groups become SecurityZone nodes
+  (criteria summarised, not exploded), distributed firewall
+  security policies/rules become FirewallPolicy/FirewallRule
+  (policy APPLIES_TO its scope groups; an enabled ALLOW rule is a
+  source-zone DEPENDS_ON destination-zone edge, DROP/REJECT and
+  disabled rules mint no edge), and load balancer virtual
+  servers/pools/members become ServiceEndpoint/ServerPool/Server
+  (the VIP -> pool -> member edge, VIP DEPENDS_ON its LB
+  service's Tier-1). No new ontology class was needed. Policy API
+  under `/policy/api/v1/infra` (tier-0s, tier-1s + locale-service
+  interfaces, segments, domains/groups/security-policies/rules,
+  lb-services/lb-pools/lb-virtual-servers), cursor-paged, HTTP
+  Basic auth (`NSX_URL` / `NSX_USERNAME` / `NSX_PASSWORD`,
+  read-only/Auditor user; optional `NSX_DOMAIN`,
+  `NSX_VERIFY_TLS`); LB/locale-service/domain surfaces are
+  404-tolerant. The Policy API is desired state, not realized
+  state — no node carries an up/down status, and disabled
+  rules/virtual servers/pool members are flagged "(desired
+  state)" in descriptions instead. Tested with a fake transport
+  — no live NSX Manager was available, field shapes come from
+  the vendor Policy API docs; transport zones, edge
+  clusters/nodes, transport nodes, BGP/static routes, NAT,
+  gateway firewall, VPN, DHCP/DNS, segment ports, VM inventory,
+  realized state/alarms, federation (`/global-infra`) and
+  projects are not carried, and NSX is now VCF-bundle-only
+  licensing.
+
 - phpIPAM connector (`phpipam`): rank #13 in the connector map —
   the free IPAM most likely in shops without Infoblox/NetBox.
   Sections become LogicalNetwork nodes (organisational containers,

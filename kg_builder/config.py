@@ -91,6 +91,17 @@ class Config:
     # only for an APIC you control, and only until it has a
     # proper certificate.
     apic_verify_tls: bool = True
+    nsx_url: str = ""
+    nsx_username: str = ""
+    nsx_password: str = ""
+    # Optional: read one domain's groups/policies instead of every
+    # domain the manager lists. See connectors/nsx.py.
+    nsx_domain: str = ""
+    # NSX Managers often use a self-signed certificate.
+    # Verification is on by default; set NSX_VERIFY_TLS=false
+    # only for a manager you control, and only until it has a
+    # proper certificate.
+    nsx_verify_tls: bool = True
     unifi_url: str = ""
     unifi_api_key: str = ""
     # Local UniFi consoles often use a self-signed certificate.
@@ -249,6 +260,13 @@ class Config:
             apic_password=os.environ.get("APIC_PASSWORD", ""),
             apic_verify_tls=os.environ.get(
                 "APIC_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
+            nsx_url=os.environ.get("NSX_URL", ""),
+            nsx_username=os.environ.get("NSX_USERNAME", ""),
+            nsx_password=os.environ.get("NSX_PASSWORD", ""),
+            nsx_domain=os.environ.get("NSX_DOMAIN", ""),
+            nsx_verify_tls=os.environ.get(
+                "NSX_VERIFY_TLS", "true").lower()
                 in ("1", "true", "yes"),
             unifi_url=os.environ.get("UNIFI_URL", ""),
             unifi_api_key=os.environ.get("UNIFI_API_KEY", ""),

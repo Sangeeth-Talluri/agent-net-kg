@@ -24,6 +24,9 @@ one real system and return it as a normalized Topology.
   pool members/nodes) — the service-to-backend edge
 - aci: Cisco ACI via APIC REST (fabric nodes, tenants, application
   profiles, EPGs, contracts, endpoints) — the DC policy graph
+- nsx: VMware NSX via the Policy API (Tier-0/Tier-1 gateways,
+  segments, groups, distributed firewall policies/rules, load
+  balancer virtual servers/pools) — the VM-estate overlay
 - unifi: Ubiquiti UniFi Network via the official Integration API
   (sites, gateways/switches/APs, VLANs, firewall zones/policies,
   connected clients) — the SMB/branch access layer
@@ -85,6 +88,7 @@ from .internet_intel import InternetIntelConnector
 from .librenms import LibreNMSConnector
 from .meraki import MerakiConnector
 from .netbox import NetBoxConnector
+from .nsx import NSXConnector
 from .opnsense import OPNsenseConnector
 from .panos import PANOSConnector
 from .pfsense import PfSenseConnector
@@ -125,6 +129,7 @@ REGISTRY = {
     "phpipam": PhpIPAMConnector,
     "f5": F5Connector,
     "aci": ACIConnector,
+    "nsx": NSXConnector,
     "unifi": UniFiConnector,
     "aruba_central": ArubaCentralConnector,
     "infrahub": InfrahubConnector,
