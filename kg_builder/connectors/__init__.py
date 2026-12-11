@@ -63,6 +63,10 @@ one real system and return it as a normalized Topology.
   APIs (sites, registered devices + interfaces, one bounded
   top-flow query as FlowRecord + Metric between IP/AS endpoints;
   observed traffic, no invented health)
+- sonicwall: SonicWall firewall via the SonicOS REST API
+  (firewall, interfaces with live link status, zones, access /
+  security rules, NAT policies, site-to-site VPN policies;
+  config mode never taken, session always logged out)
 - ris_live: RIPE RIS Live real-time BGP stream (announcements and
   withdrawals from one route collector, bounded by duration and a
   max UPDATE count; keyless, needs the optional ``ris-live`` extra)
@@ -116,6 +120,7 @@ from .phpipam import PhpIPAMConnector
 from .ris_live import RISLiveConnector
 from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
+from .sonicwall import SonicWallConnector
 from .sophos import SophosConnector
 from .suzieq import SuzieqConnector
 from .unifi import UniFiConnector
@@ -146,6 +151,7 @@ REGISTRY = {
     "juniper_srx": JuniperSRXConnector,
     "sophos": SophosConnector,
     "kentik": KentikConnector,
+    "sonicwall": SonicWallConnector,
     "ris_live": RISLiveConnector,
     "atlas": AtlasConnector,
     "internet_intel": InternetIntelConnector,

@@ -7,6 +7,44 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- SonicWall connector (`sonicwall`): rank #21 in the
+  connector map. SonicOS REST API (`/api/sonicos`, HTTP Basic
+  login; `SONICWALL_URL` / `SONICWALL_USERNAME` /
+  `SONICWALL_PASSWORD`, optional `SONICWALL_VERIFY_TLS`) —
+  auth, enablement and endpoint shapes checked against
+  SonicWall KB articles and the community `sonicapi` client
+  on Dec 11, 2026: the API module is disabled by default
+  (403 until enabled, with RFC-2617 Basic auth), supported on
+  Gen7 and Gen6 6.5.4+, one concurrent API session, no REST
+  logs/alerts. Session discipline is the point: login never
+  uses `override` (never preempts another admin — a busy box
+  fails with that explanation), `/config-mode` is never
+  called and pending config never committed,
+  `/non-config-mode` is posted right after login to release
+  any config lock, and `DELETE /auth` logout always runs in
+  a finally (all pinned by tests). The firewall becomes a
+  Firewall node (firmware/model/hostname from `/version`
+  where reported); interfaces carry live link status from
+  `/reporting/interfaces/ipv4/status` (no-link/disabled read
+  down, unrecognised reads degraded, never an invented up)
+  with IPs and zone membership; zones hold interfaces
+  IN_ZONE; Gen7 security policies (Gen6 access-rules
+  fallback) and NAT policies become
+  FirewallPolicy/FirewallRule/NATRule (enabled allow mints
+  zone-to-zone DEPENDS_ON); site-to-site VPN policies become
+  VPNTunnel nodes (degraded/unknown — SonicOS publishes no
+  live tunnel state for policy-based VPNs; disabled is
+  down). Caveats: no live SonicWall was available —
+  fake-transport tested against vendor-documented shapes,
+  exact field casing per build unconfirmed and parsing
+  accepts plausible aliases; each collection is
+  failure-tolerant and discovery raises only if every
+  collection fails. IPv6, address/service objects, route
+  policies, SSL VPN/GroupVPN, HA, users, logs/alerts and
+  NSM-managed fleets are not carried; this reads one
+  firewall, and the credential should be treated as
+  sensitive (no true read-only API role on most builds).
+
 - Kentik connector (`kentik`): rank #20 in the connector map,
   closing the flows gap in `docs/tiers.md`. V5 Admin + Query
   APIs (`X-CH-Auth-Email` + `X-CH-Auth-API-Token` headers;

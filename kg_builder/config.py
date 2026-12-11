@@ -183,6 +183,15 @@ class Config:
     kentik_flow_window_seconds: int = 3600
     kentik_top_flows: int = 25
     kentik_max_devices: int = 200
+    # SonicWall SonicOS REST API (Basic auth login; API module
+    # disabled by default, one concurrent API session, config
+    # mode never taken — see connectors/sonicwall.py).
+    # SONICWALL_URL is the management endpoint, e.g.
+    # https://fw:443.
+    sonicwall_url: str = ""
+    sonicwall_username: str = ""
+    sonicwall_password: str = ""
+    sonicwall_verify_tls: bool = True
     # RIPE RIS Live (keyless websocket). One RRC, bounded duration and
     # max UPDATEs — never the unbounded firehose.
     ris_live_rrc: str = "rrc00"
@@ -390,6 +399,14 @@ class Config:
                 "KENTIK_TOP_FLOWS", "25")),
             kentik_max_devices=int(os.environ.get(
                 "KENTIK_MAX_DEVICES", "200")),
+            sonicwall_url=os.environ.get("SONICWALL_URL", ""),
+            sonicwall_username=os.environ.get(
+                "SONICWALL_USERNAME", ""),
+            sonicwall_password=os.environ.get(
+                "SONICWALL_PASSWORD", ""),
+            sonicwall_verify_tls=os.environ.get(
+                "SONICWALL_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
             ris_live_rrc=os.environ.get("RIS_LIVE_RRC", "rrc00"),
             ris_live_prefix=os.environ.get("RIS_LIVE_PREFIX", ""),
             ris_live_peer=os.environ.get("RIS_LIVE_PEER", ""),
