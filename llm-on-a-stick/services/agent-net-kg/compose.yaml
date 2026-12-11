@@ -14,4 +14,7 @@ services:
       KG_BACKEND: memory
       KG_CONNECTORS: demo,file
       KG_TOPOLOGY_FILE: /canary/topology.json
+      # The image defaults to the HTTP demo entrypoint; the stick service
+      # needs the MCP server over stdio (see docker-entrypoint.sh).
+      KG_TRANSPORT: stdio
     stdin_open: true

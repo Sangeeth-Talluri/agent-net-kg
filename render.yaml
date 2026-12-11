@@ -1,0 +1,26 @@
+# Render Blueprint for the agent-net-kg demo (free web service).
+#
+# How B creates the service (no account exists yet — this file alone does
+# not deploy anything):
+#   1. Create a Render account via GitHub OAuth (no card needed):
+#      https://dashboard.render.com/
+#   2. New -> Blueprint, connect the Sangeeth-Talluri/agent-net-kg repo,
+#      and point it at this file. Render builds from the repo's Dockerfile
+#      and auto-deploys on every push to main.
+#
+# The service runs the demo image's HTTP entrypoint (uvicorn on $PORT,
+# set by Render): the MCP server over Streamable HTTP at /mcp plus the
+# thin demo API (/api/*), memory backend, all three sample datasets.
+# Free plan: 512 MB RAM, 0.1 CPU, sleeps after 15 min idle, 750 hrs/mo.
+services:
+  - type: web
+    name: agent-net-kg-demo
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: KG_BACKEND
+        value: memory
+      - key: KG_CONNECTORS
+        value: demo,campus,datacenter

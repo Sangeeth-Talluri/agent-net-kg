@@ -1,0 +1,38 @@
+# Build the demo image and push it to GHCR on push to main.
+#
+# NOTE on visibility: a GHCR package published from a public repo defaults
+# to PRIVATE. B must flip it to public once, as repo owner, in the package
+# settings: https://github.com/Sangeeth-Talluri/agent-net-kg/packages
+# (package "agent-net-kg" -> Package settings -> Change visibility -> Public).
+# Until then the image cannot be pulled by Render or anyone else.
+#
+# This workflow only builds and pushes the image. It does NOT deploy
+# anything: B creates the Render service from render.yaml, and Render
+# deploys straight from the repo's Dockerfile (auto-deploy on push).
+name: Deploy demo image
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/sangeeth-talluri/agent-net-kg:demo
+            ghcr.io/sangeeth-talluri/agent-net-kg:latest
