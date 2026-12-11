@@ -163,7 +163,9 @@ Containerlab live lab.
 | Kentik (Network Observability) | Flow, BGP, SNMP, synthetics, cloud flow logs | Commercial SaaS, quote-only [S] | REST Query API (GraphQL-like JSON), API token; ingests NetFlow/IPFIX/sFlow, BGP, SNMP, gNMI [S] | D I F B A C IP — no P/Z/V/N (not a firewall) |
 
 **Built:** the `kentik` connector reads the V5 Admin + Query APIs into the graph — sites as Site nodes, registered devices as NetworkDevice/Router nodes LOCATED_AT their site (registration is not health, no status carried), per-device interfaces (bounded, failure-tolerant), and one bounded top-flow query grouped by source/destination IP and AS as FlowRecord + Metric between IPAddress/AutonomousSystem endpoints — observed sampled traffic, deliberately not Link nodes (SHACL would force an invented status). `X-CH-Auth-Email` + `X-CH-Auth-API-Token` auth, EU cluster via `KENTIK_API_URL`. Correcting the map's framing: the V5 APIs are now vendor-deprecated in favour of V6 gRPC, and the Query Data method is documented under `/api/next/v5/query/topXdata` (tried first, plain v5 fallback). Unreleased.
-| Cisco ThousandEyes | Synthetic path, SaaS/internet, BGP, endpoint agents | Commercial SaaS, quote-only, usage units [S] | REST API v2, OAuth/Bearer token [S] | D* I* F* B A — *devices/interfaces only as agents/tests/paths, not owned inventory; no P/Z/V/N/C/IP |
+| Cisco ThousandEyes | Synthetic path, SaaS/internet, BGP, endpoint agents | Commercial SaaS, quote-only, usage units [S] | REST API v7, OAuth2 bearer token [V] | D* I* F* B A — *devices/interfaces only as agents/tests/paths, not owned inventory; no P/Z/V/N/C/IP |
+
+**Built:** the `thousandeyes` connector reads API v7 into the graph as the alert/path overlay this map prescribes — agents as Server nodes LOCATED_AT their reported location (registration is not health, no status), tests as Trace nodes DEPENDS_ON their target, bounded network + path-vis results for enabled network-capable tests as measured paths (end-to-end Link with status derived from that round's loss/latency only, hop IPAddresses PART_OF their reported IPPrefix with the originating AutonomousSystem, per-hop RTT — the Atlas measured-path precedent), and active alerts as Alert nodes MONITORS their test. OAuth2 bearer token (`THOUSANDEYES_API_TOKEN`); results bounded by window/max-tests/max-results/max-path-detail calls, HAL pagination capped at 10 pages. Correcting the map's cell: the current API is v7, not v2 (schemas verified live against the Cisco DevNet reference, Dec 11, 2026). Dashboards, BGP route-visualization detail, non-network result detail and endpoint agent data not carried. Unreleased.
 | Catchpoint (LogicMonitor, acq. Dec 2025) | Internet performance, DNS/BGP, RUM, synthetics | Commercial SaaS, quote-only; free 150 checks/mo [S] | REST API v2, token [S] | D* B A F* — *no owned devices/interfaces/policies/VPN/NAT/config/IP |
 
 ### 3. Wireless / access
@@ -533,9 +535,12 @@ must never be called by a read-only connector [S]. Prefer OPNsense
   **Ruckus RUCKUS One** cloud API vs SmartZone API split; **Versa
   Director** and **VeloCloud Orchestrator** exact endpoint paths
   (only vendor-level existence confirmed).
-- **Kentik / ThousandEyes / Catchpoint** exact v2 endpoint paths and
-  token types (only API existence + auth family confirmed from
-  secondary sources).
+- **Catchpoint** exact v2 endpoint paths and token types (only
+  API existence + auth family confirmed from secondary
+  sources). Kentik V5 and ThousandEyes v7 endpoint paths were
+  since verified against vendor docs when those connectors
+  were built (Dec 11, 2026); neither was tested against a live
+  account.
 - **FMC** VPN-policy and BGP sub-paths; **Check Point** `show-logs`
   pagination/filter behaviour for a read-only role.
 - **Sophos SFOS 23** full endpoint catalogue — the vendor reference is

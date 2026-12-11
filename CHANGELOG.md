@@ -7,6 +7,48 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- ThousandEyes connector (`thousandeyes`): rank #22 in the
+  connector map (paired there with Catchpoint; ThousandEyes
+  built as the more widely deployed of the two), built as the
+  map directs — an alert/path overlay, never a topology
+  source. API v7 (`https://api.thousandeyes.com/v7`, OAuth2
+  bearer token `THOUSANDEYES_API_TOKEN`, optional
+  `THOUSANDEYES_API_URL` / `THOUSANDEYES_ACCOUNT_GROUP_ID`) —
+  correcting the map's "REST API v2" cell: the current API is
+  v7, and the agents/tests/test-results/path-vis/alerts
+  schemas were read live from the Cisco DevNet reference on
+  Dec 11, 2026. Agents become Server nodes LOCATED_AT a Site
+  named by their reported location, with private/public IPs
+  (registration is not health, no status); tests become Trace
+  nodes DEPENDS_ON their target (ServiceEndpoint, IPAddress,
+  or the target agent for agent-to-agent; enabled is config,
+  not health). Bounded results for enabled network-capable
+  tests (agent-to-server, agent-to-agent, http-server; at
+  most `THOUSANDEYES_MAX_TESTS` tests over
+  `THOUSANDEYES_WINDOW`, default 10 / `1h`, at most
+  `THOUSANDEYES_MAX_RESULTS` rows per test, latest round per
+  agent kept): network results as a measured end-to-end Link
+  (status derived from that round's loss/latency only —
+  100% loss or no latency reads down, any loss degraded —
+  with `latencyMs` and a Metric carrying avg/min/max latency,
+  jitter and loss) on a NetworkPath the test MEASURES;
+  path-vis hop detail for the latest round per (test, agent),
+  at most `THOUSANDEYES_MAX_PATH_DETAILS` calls, as hop
+  IPAddress nodes PART_OF their reported IPPrefix (merging
+  with the IPAM connectors) with the originating
+  AutonomousSystem by `as:<asn>` id, hop Links with per-hop
+  RTT (Atlas traceroute precedent). Active alerts become
+  Alert nodes MONITORS their test (rule names from one
+  `/alerts/rules` call; cleared alerts skipped; alerts and
+  per-test result calls failure-tolerant). HAL cursor
+  pagination followed for at most 10 pages, only under the
+  configured API base. Caveats: no live ThousandEyes account
+  was available (commercial SaaS, quote/usage-based) —
+  fake-transport tested against vendor-documented v7 shapes;
+  the API is rate-limited (429 reported with the caps to
+  lower); dashboards, BGP route-visualization detail,
+  DNS/voice/page-load/web-transaction result detail, endpoint
+  agent data and alert suppression windows are not carried.
 - SonicWall connector (`sonicwall`): rank #21 in the
   connector map. SonicOS REST API (`/api/sonicos`, HTTP Basic
   login; `SONICWALL_URL` / `SONICWALL_USERNAME` /

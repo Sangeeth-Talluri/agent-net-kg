@@ -67,6 +67,10 @@ one real system and return it as a normalized Topology.
   (firewall, interfaces with live link status, zones, access /
   security rules, NAT policies, site-to-site VPN policies;
   config mode never taken, session always logged out)
+- thousandeyes: ThousandEyes synthetic monitoring via API v7
+  (agents, tests, bounded network + path-vis results as measured
+  paths, active alerts; alert/path overlay, not inventory, no
+  invented device health)
 - ris_live: RIPE RIS Live real-time BGP stream (announcements and
   withdrawals from one route collector, bounded by duration and a
   max UPDATE count; keyless, needs the optional ``ris-live`` extra)
@@ -123,6 +127,7 @@ from .snmp_lldp import SNMP_LLDPConnector
 from .sonicwall import SonicWallConnector
 from .sophos import SophosConnector
 from .suzieq import SuzieqConnector
+from .thousandeyes import ThousandEyesConnector
 from .unifi import UniFiConnector
 from .vmanage import VManageConnector
 from .zabbix import ZabbixConnector
@@ -152,6 +157,7 @@ REGISTRY = {
     "sophos": SophosConnector,
     "kentik": KentikConnector,
     "sonicwall": SonicWallConnector,
+    "thousandeyes": ThousandEyesConnector,
     "ris_live": RISLiveConnector,
     "atlas": AtlasConnector,
     "internet_intel": InternetIntelConnector,

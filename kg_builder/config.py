@@ -192,6 +192,18 @@ class Config:
     sonicwall_username: str = ""
     sonicwall_password: str = ""
     sonicwall_verify_tls: bool = True
+    # ThousandEyes synthetic monitoring via API v7 (OAuth2
+    # bearer token; alert/path overlay, not inventory). Results
+    # pulling is bounded: window, max tests with results, max
+    # result rows per test, max path-vis detail calls. See
+    # connectors/thousandeyes.py.
+    thousandeyes_api_url: str = "https://api.thousandeyes.com/v7"
+    thousandeyes_api_token: str = ""
+    thousandeyes_account_group_id: str = ""
+    thousandeyes_window: str = "1h"
+    thousandeyes_max_tests: int = 10
+    thousandeyes_max_results: int = 50
+    thousandeyes_max_path_details: int = 10
     # RIPE RIS Live (keyless websocket). One RRC, bounded duration and
     # max UPDATEs — never the unbounded firehose.
     ris_live_rrc: str = "rrc00"
@@ -407,6 +419,21 @@ class Config:
             sonicwall_verify_tls=os.environ.get(
                 "SONICWALL_VERIFY_TLS", "true").lower()
                 in ("1", "true", "yes"),
+            thousandeyes_api_url=os.environ.get(
+                "THOUSANDEYES_API_URL",
+                "https://api.thousandeyes.com/v7"),
+            thousandeyes_api_token=os.environ.get(
+                "THOUSANDEYES_API_TOKEN", ""),
+            thousandeyes_account_group_id=os.environ.get(
+                "THOUSANDEYES_ACCOUNT_GROUP_ID", ""),
+            thousandeyes_window=os.environ.get(
+                "THOUSANDEYES_WINDOW", "1h"),
+            thousandeyes_max_tests=int(os.environ.get(
+                "THOUSANDEYES_MAX_TESTS", "10")),
+            thousandeyes_max_results=int(os.environ.get(
+                "THOUSANDEYES_MAX_RESULTS", "50")),
+            thousandeyes_max_path_details=int(os.environ.get(
+                "THOUSANDEYES_MAX_PATH_DETAILS", "10")),
             ris_live_rrc=os.environ.get("RIS_LIVE_RRC", "rrc00"),
             ris_live_prefix=os.environ.get("RIS_LIVE_PREFIX", ""),
             ris_live_peer=os.environ.get("RIS_LIVE_PEER", ""),
