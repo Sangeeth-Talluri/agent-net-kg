@@ -139,6 +139,8 @@ a{{color:#0969da}}
 <h1>{html.escape(title)}</h1>
 <p><strong>Version {html.escape(version)}</strong> · {len(g)} triples ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg">GitHub</a> ·
+<a href="demo.html">live demo</a> ·
+<a href="sparql.html">SPARQL playground</a> ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/ontology.ttl">ontology.ttl</a> ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg/blob/main/docs/comparison.md">comparison</a></p>
 <p>{html.escape(desc)}</p>

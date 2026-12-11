@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-net-kg — live demo</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;max-width:960px;margin:0 auto;
+padding:2rem 1rem;color:#1f2328;background:#fff;line-height:1.5}
+h1{font-size:1.8rem} h2{border-bottom:1px solid #d0d7de;padding-bottom:.3rem;margin-top:2rem}
+code{background:#f6f8fa;padding:.1em .3em;border-radius:4px;font-size:.9em}
+a{color:#0969da}
+input[type=text],input[type=search]{padding:.6rem;font-size:1rem;border:1px solid #d0d7de;
+border-radius:6px}
+button{padding:.6rem 1rem;font-size:1rem;border:1px solid #d0d7de;border-radius:6px;
+background:#f6f8fa;cursor:pointer}
+button:hover{background:#eaeef2}
+button.primary{background:#0969da;color:#fff;border-color:#0969da}
+button.primary:hover{background:#0757ba}
+button.chip{padding:.3rem .7rem;font-size:.9rem;margin:.15rem .15rem .15rem 0}
+.card{border:1px solid #d0d7de;border-radius:8px;padding:1rem;margin:.75rem 0}
+.card h3{margin:0 0 .3rem}
+.meta{color:#656d76;font-size:.85rem}
+.status{border-radius:8px;padding:.75rem 1rem;margin:1rem 0}
+.status.ok{background:#dafbe1;border:1px solid #4ac26b}
+.status.warn{background:#fff8c5;border:1px solid #d4a72c}
+.status.err{background:#ffebe9;border:1px solid #ff8182}
+.result{border:1px solid #d0d7de;border-left:4px solid #0969da;border-radius:8px;
+padding:1rem;margin:.75rem 0}
+.result h3{margin-top:0}
+ul{margin:.3rem 0;padding-left:1.2rem}
+.node-list{list-style:none;padding:0;margin:.5rem 0;max-height:420px;overflow:auto;
+border:1px solid #d0d7de;border-radius:8px}
+.node-list li{padding:.4rem .7rem;border-bottom:1px solid #eaeef2;cursor:pointer}
+.node-list li:hover{background:#f6f8fa}
+.node-list li.selected{background:#ddf4ff}
+.node-list .lbl{color:#656d76;font-size:.85rem}
+.detail{border:1px solid #d0d7de;border-radius:8px;padding:1rem;margin:.75rem 0;
+background:#f6f8fa}
+.detail h3{margin-top:0}
+.hidden{display:none}
+</style></head><body>
+<h1>agent-net-kg — live demo</h1>
+<p>Try the troubleshooting agent, explore the demo knowledge graph, and check
+blast radius — all against the sample datasets (a demo enterprise, a campus,
+and a data center) served by the demo API.
+<a href="index.html">Ontology docs</a> ·
+<a href="sparql.html">SPARQL playground</a> ·
+<a href="https://github.com/Sangeeth-Talluri/agent-net-kg">GitHub</a></p>
+
+<div id="api-status" class="status warn">Checking the demo API…</div>
+
+<h2>Troubleshoot a symptom</h2>
+<p class="meta">Describe a symptom in plain words. The rule-based agent finds the
+service, walks its dependencies onto the network path, and proposes a fix —
+every conclusion cites the graph rows behind it. No LLM is involved.</p>
+<form id="troubleshoot-form">
+<input id="symptom" type="text" size="40" placeholder="e.g. checkout latency"
+  aria-label="Symptom" autocomplete="off">
+<button class="primary" type="submit">Diagnose</button>
+</form>
+<p>Try one:
+<button class="chip" type="button" data-symptom="checkout latency">checkout latency</button>
+<button class="chip" type="button" data-symptom="campus wifi slow">campus wifi slow</button>
+<button class="chip" type="button" data-symptom="order service down">order service down</button>
+</p>
+<div id="troubleshoot-result" aria-live="polite"></div>
+
+<h2>Graph explorer</h2>
+<p class="meta">The full demo graph, fetched from the API. Click a node to inspect
+it and see its neighbours.</p>
+<div id="graph-state" aria-live="polite"></div>
+<input id="graph-filter" class="hidden" type="search" placeholder="Filter nodes…"
+  aria-label="Filter nodes" style="width:100%">
+<ul id="node-list" class="node-list hidden"></ul>
+<div id="node-detail"></div>
+
+<h2>Blast radius</h2>
+<p class="meta">What depends — directly or transitively — on this node? Enter any
+node id from the graph, e.g. a link, a device, or a site.</p>
+<form id="blast-form">
+<input id="blast-id" type="text" size="30" placeholder="e.g. link:dx-ash-10g"
+  aria-label="Node id" autocomplete="off">
+<button class="primary" type="submit">Check blast radius</button>
+</form>
+<p>Try one:
+<button class="chip" type="button" data-node="link:dx-ash-10g">link:dx-ash-10g</button>
+<button class="chip" type="button" data-node="app:payment-api">app:payment-api</button>
+<button class="chip" type="button" data-node="device:eqx-router-01">device:eqx-router-01</button>
+</p>
+<div id="blast-result" aria-live="polite"></div>
+
+<hr><p class="meta">The demo API runs the rule-based agent on the memory backend
+with the three sample datasets. The front-end is static and makes no other
+network calls.</p>
+
+<script>
+"use strict";
+
+// ── Demo API configuration ─────────────────────────────────────────────
+// EDIT THIS LINE to point the page at the deployed demo API:
+//
+//   const DEMO_API_BASE = "https://agent-net-kg-demo.onrender.com";
+//
+// Leave it as "" and the page picks the API automatically:
+//   - served locally (localhost / 127.0.0.1) → the local demo API at
+//     http://127.0.0.1:8000 (run it with KG_BACKEND=memory
+//     KG_CONNECTORS=demo,campus,datacenter PORT=8000
+//     python -m kg_builder.demo_app, and serve this folder with any
+//     static server, e.g. python -m http.server).
+//   - served anywhere else (e.g. GitHub Pages) → the demo API is
+//     "not configured" until the line above is set, and the page says
+//     so instead of failing silently.
+const DEMO_API_BASE = "";
+const LOCAL_API_BASE = "http://127.0.0.1:8000";
+// ───────────────────────────────────────────────────────────────────────
+
+const WAKE_HINT = "The demo API runs on Render's free tier: it sleeps after "
+  + "15 minutes idle and takes about a minute to wake. Wait a moment and "
+  + "try again.";
+
+const statusEl = document.getElementById("api-status");
+const isLocal = ["localhost", "127.0.0.1", ""].includes(location.hostname);
+const apiBase = (DEMO_API_BASE || (isLocal ? LOCAL_API_BASE : ""))
+  .replace(/\/$/, "");
+const apiConfigured = apiBase !== "";
+
+function apiUrl(path) {
+  return apiBase + path;
+}
+
+function setStatus(kind, html) {
+  statusEl.className = "status " + kind;
+  statusEl.innerHTML = html;
+}
+
+function setBusy(el, msg) {
+  el.innerHTML = "<p class=meta>" + msg + "</p>";
+}
+
+function apiErrorBox(action) {
+  return "<div class=result><h3>Demo API unreachable</h3>"
+    + "<p>Could not " + action + ". " + WAKE_HINT + "</p>"
+    + "<p><button type=button onclick=\"location.reload()\">Retry</button></p>"
+    + "</div>";
+}
+
+async function apiFetch(path, options) {
+  const resp = await fetch(apiUrl(path), options);
+  if (!resp.ok) {
+    const body = await resp.text().catch(() => "");
+    let msg = "HTTP " + resp.status;
+    try { msg = JSON.parse(body).error || msg; } catch (e) { /* plain text */ }
+    throw new Error(msg);
+  }
+  return resp.json();
+}
+
+// --- API status -------------------------------------------------------
+async function checkApi() {
+  if (!apiConfigured) {
+    setStatus("warn", "<strong>Demo API not configured.</strong> This page "
+      + "needs a demo API to talk to — the Render service is not wired up "
+      + "yet. The page will work once <code>DEMO_API_BASE</code> at the top "
+      + "of this page's script points at it. "
+      + "The troubleshooting, graph, and blast-radius sections below will "
+      + "show the same message until then.");
+    setBusy(graphState, "Graph unavailable: the demo API is not configured "
+      + "yet. Set DEMO_API_BASE at the top of this page's script once the "
+      + "Render service exists.");
+    return false;
+  }
+  try {
+    await apiFetch("/api/health");
+    setStatus("ok", "<strong>Demo API connected</strong> — at <code>"
+      + apiBase + "</code>.");
+    return true;
+  } catch (e) {
+    setStatus("err", "<strong>Demo API not reachable.</strong> " + WAKE_HINT
+      + " <button type=button onclick=\"location.reload()\">Retry</button>");
+    return false;
+  }
+}
+
+// --- Troubleshoot -----------------------------------------------------
+const tsResult = document.getElementById("troubleshoot-result");
+
+function renderTroubleshoot(out) {
+  const box = document.createElement("div");
+  box.className = "result";
+  const h = document.createElement("h3");
+  h.textContent = "Symptom: " + out.symptom;
+  box.appendChild(h);
+  if (!out.service) {
+    const p = document.createElement("p");
+    p.textContent = out.hypotheses[0] || "No matching service.";
+    box.appendChild(p);
+    const rec = document.createElement("p");
+    rec.textContent = "Recommended action: " + out.recommended_action;
+    box.appendChild(rec);
+    tsResult.replaceChildren(box);
+    return;
+  }
+  const svc = document.createElement("p");
+  const svcStrong = document.createElement("strong");
+  svcStrong.textContent = "Service: ";
+  svc.appendChild(svcStrong);
+  const code = document.createElement("code");
+  code.textContent = out.service + (out.service_name ? " (" + out.service_name + ")" : "");
+  svc.appendChild(code);
+  box.appendChild(svc);
+
+  const h2 = document.createElement("h3");
+  h2.textContent = "Hypotheses";
+  box.appendChild(h2);
+  const ul = document.createElement("ul");
+  out.hypotheses.forEach((hyp) => {
+    const li = document.createElement("li");
+    li.textContent = hyp;
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+
+  if (out.unhealthy_hops && out.unhealthy_hops.length) {
+    const h3 = document.createElement("h3");
+    h3.textContent = "Evidence — unhealthy hops";
+    box.appendChild(h3);
+    const eul = document.createElement("ul");
+    out.unhealthy_hops.forEach((hop) => {
+      const li = document.createElement("li");
+      li.textContent = hop.dep + " — " + (hop.status || "unknown")
+        + ((hop.labels || []).length ? " (" + hop.labels.join(", ") + ")" : "");
+      eul.appendChild(li);
+    });
+    box.appendChild(eul);
+  }
+  if (out.changes && out.changes.length) {
+    const h3 = document.createElement("h3");
+    h3.textContent = "Evidence — recent changes";
+    box.appendChild(h3);
+    const cul = document.createElement("ul");
+    out.changes.forEach((c) => {
+      const li = document.createElement("li");
+      li.textContent = c.change + (c.lastSeen ? " (" + c.lastSeen + ")" : "");
+      cul.appendChild(li);
+    });
+    box.appendChild(cul);
+  }
+  const rec = document.createElement("p");
+  const strong = document.createElement("strong");
+  strong.textContent = "Recommended action: ";
+  rec.appendChild(strong);
+  rec.appendChild(document.createTextNode(out.recommended_action));
+  box.appendChild(rec);
+  tsResult.replaceChildren(box);
+}
+
+async function runTroubleshoot(symptom) {
+  if (!apiConfigured) {
+    tsResult.innerHTML = apiErrorBox("run the diagnosis")
+      .replace("Demo API unreachable", "Demo API not configured")
+      .replace(WAKE_HINT, "Set <code>DEMO_API_BASE</code> at the top of this "
+        + "page's script to the Render URL once the service exists.");
+    return;
+  }
+  setBusy(tsResult, "Diagnosing…");
+  try {
+    const out = await apiFetch("/api/troubleshoot", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({symptom}),
+    });
+    renderTroubleshoot(out);
+  } catch (e) {
+    tsResult.innerHTML = apiErrorBox("run the diagnosis");
+  }
+}
+
+document.getElementById("troubleshoot-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const symptom = document.getElementById("symptom").value.trim();
+  if (symptom) runTroubleshoot(symptom);
+});
+document.querySelectorAll("[data-symptom]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.getElementById("symptom").value = btn.dataset.symptom;
+    runTroubleshoot(btn.dataset.symptom);
+  });
+});
+
+// --- Graph explorer ---------------------------------------------------
+const graphState = document.getElementById("graph-state");
+const nodeListEl = document.getElementById("node-list");
+const nodeDetailEl = document.getElementById("node-detail");
+const filterEl = document.getElementById("graph-filter");
+let graphData = null;
+
+function nodeLabel(node) {
+  return (node.labels && node.labels[0]) || "node";
+}
+
+function renderNodeList() {
+  const q = filterEl.value.toLowerCase();
+  const shown = graphData.nodes.filter((n) =>
+    !q || n.id.toLowerCase().includes(q)
+    || (n.name || "").toLowerCase().includes(q)
+    || nodeLabel(n).toLowerCase().includes(q));
+  nodeListEl.replaceChildren();
+  shown.forEach((node) => {
+    const li = document.createElement("li");
+    const code = document.createElement("code");
+    code.textContent = node.id;
+    li.appendChild(code);
+    if (node.name) {
+      li.appendChild(document.createTextNode(" — " + node.name));
+    }
+    const lbl = document.createElement("span");
+    lbl.className = "lbl";
+    lbl.textContent = "  " + nodeLabel(node)
+      + (node.status ? " · " + node.status : "");
+    li.appendChild(lbl);
+    li.addEventListener("click", () => inspectNode(node));
+    nodeListEl.appendChild(li);
+  });
+  graphState.innerHTML = "<p class=meta>" + shown.length + " of "
+    + graphData.node_count + " nodes, " + graphData.relationship_count
+    + " relationships" + (graphData.truncated ? " (truncated)" : "")
+    + ". Click a node to inspect it.</p>";
+}
+
+function inspectNode(node) {
+  nodeListEl.querySelectorAll("li").forEach((li) => {
+    li.classList.toggle("selected",
+      li.querySelector("code").textContent === node.id);
+  });
+  const box = document.createElement("div");
+  box.className = "detail";
+  const h = document.createElement("h3");
+  const code = document.createElement("code");
+  code.textContent = node.id;
+  h.appendChild(code);
+  box.appendChild(h);
+  const meta = document.createElement("p");
+  meta.className = "meta";
+  meta.textContent = "Labels: " + (node.labels || []).join(", ")
+    + (node.name ? " · Name: " + node.name : "")
+    + (node.status ? " · Status: " + node.status : "");
+  box.appendChild(meta);
+  const out = graphData.relationships.filter((r) => r.from === node.id);
+  const inn = graphData.relationships.filter((r) => r.to === node.id);
+  const addRels = (title, rels, otherKey) => {
+    if (!rels.length) return;
+    const hh = document.createElement("h3");
+    hh.textContent = title;
+    box.appendChild(hh);
+    const ul = document.createElement("ul");
+    rels.forEach((r) => {
+      const li = document.createElement("li");
+      const c = document.createElement("code");
+      c.textContent = r[otherKey];
+      li.appendChild(document.createTextNode(r.type + " → "));
+      li.appendChild(c);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  };
+  addRels("Outgoing relationships", out, "to");
+  addRels("Incoming relationships", inn, "from");
+  if (!out.length && !inn.length) {
+    const p = document.createElement("p");
+    p.textContent = "No relationships for this node.";
+    box.appendChild(p);
+  }
+  nodeDetailEl.replaceChildren(box);
+}
+
+async function loadGraph() {
+  if (!apiConfigured) {
+    setBusy(graphState, "Graph unavailable: the demo API is not configured yet. "
+      + "Set DEMO_API_BASE at the top of this page's script once the Render "
+      + "service exists.");
+    return;
+  }
+  setBusy(graphState, "Loading graph…");
+  try {
+    graphData = await apiFetch("/api/graph");
+    filterEl.classList.remove("hidden");
+    nodeListEl.classList.remove("hidden");
+    renderNodeList();
+  } catch (e) {
+    graphState.innerHTML = apiErrorBox("load the graph");
+  }
+}
+
+filterEl.addEventListener("input", renderNodeList);
+
+// --- Blast radius -----------------------------------------------------
+const blastResult = document.getElementById("blast-result");
+
+async function runBlastRadius(nodeId) {
+  if (!apiConfigured) {
+    blastResult.innerHTML = apiErrorBox("check the blast radius")
+      .replace("Demo API unreachable", "Demo API not configured")
+      .replace(WAKE_HINT, "Set <code>DEMO_API_BASE</code> at the top of this "
+        + "page's script to the Render URL once the service exists.");
+    return;
+  }
+  setBusy(blastResult, "Checking blast radius…");
+  try {
+    const out = await apiFetch(
+      "/api/blast-radius?id=" + encodeURIComponent(nodeId));
+    const box = document.createElement("div");
+    box.className = "result";
+    const h = document.createElement("h3");
+    h.textContent = "Blast radius of ";
+    const code = document.createElement("code");
+    code.textContent = out.node;
+    h.appendChild(code);
+    box.appendChild(h);
+    const svcH = document.createElement("p");
+    const svcStrong = document.createElement("strong");
+    svcStrong.textContent = "Services affected: ";
+    svcH.appendChild(svcStrong);
+    if (out.services.length) {
+      out.services.forEach((s, i) => {
+        if (i) svcH.appendChild(document.createTextNode(", "));
+        const c = document.createElement("code");
+        c.textContent = s;
+        svcH.appendChild(c);
+      });
+    } else {
+      svcH.appendChild(document.createTextNode("none"));
+    }
+    box.appendChild(svcH);
+    const thH = document.createElement("p");
+    const thStrong = document.createElement("strong");
+    thStrong.textContent = "Everything depending on it (" + out.things.length + "):";
+    thH.appendChild(thStrong);
+    box.appendChild(thH);
+    if (out.things.length) {
+      const ul = document.createElement("ul");
+      out.things.forEach((t) => {
+        const li = document.createElement("li");
+        const c = document.createElement("code");
+        c.textContent = t;
+        li.appendChild(c);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    } else {
+      const p = document.createElement("p");
+      p.textContent = "Nothing in the graph depends on this node.";
+      box.appendChild(p);
+    }
+    blastResult.replaceChildren(box);
+  } catch (e) {
+    blastResult.innerHTML = apiErrorBox("check the blast radius");
+  }
+}
+
+document.getElementById("blast-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const nodeId = document.getElementById("blast-id").value.trim();
+  if (nodeId) runBlastRadius(nodeId);
+});
+document.querySelectorAll("[data-node]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.getElementById("blast-id").value = btn.dataset.node;
+    runBlastRadius(btn.dataset.node);
+  });
+});
+
+// --- Boot ---------------------------------------------------------------
+checkApi().then((ok) => { if (ok) loadGraph(); });
+</script>
+</body></html>
