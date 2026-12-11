@@ -81,10 +81,10 @@ independent of the failing node). The memory backend loads in-process,
 so a separate `load` command only lives in that process — use `query`
 or `kg-troubleshoot`, which load in-process.
 
-## Live demo — not live yet
+## Live demo
 
-Try the agent without installing anything: a public demo is built and
-ready, hosted on Render Free with the front-end on GitHub Pages.
+Try the agent without installing anything: a public demo is live,
+hosted on Render Free with the front-end on GitHub Pages.
 
 - **Demo page** — [demo.html](https://sangeeth-talluri.github.io/agent-net-kg/demo.html):
   a troubleshoot form, a graph explorer over all three sample
@@ -94,21 +94,9 @@ ready, hosted on Render Free with the front-end on GitHub Pages.
   thin read-only API at `/api/health`, `/api/troubleshoot`,
   `/api/blast-radius`, and `/api/graph`.
 
-**Not live yet — do not mistake the links above for a working demo.**
-The code, the Docker image (built and pushed to GHCR by CI), and the
-front-end are all in place, but the Render service does not exist yet.
-Two steps remain, both for the repo owner:
-
-1. Create a Render account (GitHub OAuth, no card), New → Blueprint,
-   connect the repo, point it at [`render.yaml`](render.yaml) — the
-   service is `agent-net-kg-demo`, free plan (512 MB / 0.1 CPU,
-   sleeps after 15 min idle, ~1 min to wake).
-2. Flip the GHCR image to public once, at
-   https://github.com/Sangeeth-Talluri/agent-net-kg/packages
-   (packages from a public repo default to private).
-
-Until then the demo page shows "Demo API not configured", which is
-expected. Full details: [`docs/guide.md`](docs/guide.md#demo-deployment-the-live-demo-on-render).
+The demo went live on Dec 10, 2026. Render Free sleeps after 15 min
+idle, so the first visit after a quiet spell takes about a minute to
+wake. Full details: [`docs/guide.md`](docs/guide.md#demo-deployment-the-live-demo-on-render).
 
 ## How data gets in
 

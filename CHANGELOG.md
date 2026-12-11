@@ -27,8 +27,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   are skipped.
 
 - Free demo deployment (Render stack, all six pieces — code is built,
-  tested, and pushed; **the Render service does not exist yet**, see
-  the two owner steps at the end):
+  tested, and pushed; the Render service went live Dec 10 at
+  https://agent-net-kg-demo.onrender.com, and the demo page is live
+  on the docs site):
   1. **Streamable HTTP transport** (`kg_builder/demo_app.py`):
      the MCP server over Streamable HTTP (`stateless_http=True`) at
      `/mcp`, served by uvicorn on `$PORT` (default 8000) via
@@ -57,10 +58,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   5. **Front-end** (`docs/site/demo.html`, linked from the docs
      site): troubleshoot form, graph explorer, blast-radius lookup.
      It points at the deployed API through one line at the top of
-     its script (`const DEMO_API_BASE = "";` — set to
-     `"https://agent-net-kg-demo.onrender.com"` once the Render
-     service exists); until then it shows "Demo API not configured"
-     on GitHub Pages and defaults to the local API when served
+     its script (`const DEMO_API_BASE =
+     "https://agent-net-kg-demo.onrender.com"` — wired in once the
+     Render service went live Dec 10, and the docs site updated the
+     same evening); it defaults to the local API when served
      locally.
   6. **Docs** (`docs/guide.md`, README, this entry): the Render
      Free path end to end, env vars (`KG_BACKEND`, `KG_CONNECTORS`,
@@ -68,12 +69,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
      front-end wiring, and how to run the demo locally.
   Caveats: there is no Docker on this machine, so the image was
   verified by the CI build (deploy workflow run succeeded), not
-  locally; the Render service is not yet created — that needs the
-  repo owner, two steps: (a) a Render account (GitHub OAuth, no
-  card), New → Blueprint, connect the repo, point it at
-  `render.yaml`; (b) flip the GHCR image from private (the default)
-  to public once at
-  https://github.com/Sangeeth-Talluri/agent-net-kg/packages.
+  locally. The Render service went live Dec 10 (the repo owner
+  created it from `render.yaml` and flipped the GHCR image from
+  private to public); the root URL 404'd at first because the app
+  had no root route — fixed the same evening with a landing page.
 
 - Internet-intel enrichment bundle (`internet_intel`): the third
   live-data connector — PeeringDB + CAIDA AS Rank + IHR (Internet
