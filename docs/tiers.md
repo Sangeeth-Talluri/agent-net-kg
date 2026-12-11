@@ -29,7 +29,7 @@ so a company mixes them however its network is actually built.
 | Device state | Up / down / degraded, model, firmware | SNMP polling, Suzieq, LibreNMS, Meraki, DNAC | `suzieq`, `librenms`, `meraki`, `dna_center` | Done |
 | Interface state | Oper state, speed, MTU, description | SNMP polling, Suzieq, LibreNMS | `suzieq`, `librenms` | Done |
 | Interface errors | Error counters and rates per interface | SNMP polling, LibreNMS | — | **Gap.** The API returns them; the ontology has no error-rate property yet. Next ontology addition. |
-| Flows | Who talked to whom, how much, when | NetFlow / sFlow / IPFIX, VPC Flow Logs, Kentik | — | **Gap.** No flow connector yet. The ontology has `FlowRecord`; a file-based flow import (JSON, like `file`) is the honest first step, then a collector. |
+| Flows | Who talked to whom, how much, when | NetFlow / sFlow / IPFIX, VPC Flow Logs, Kentik | `kentik` | Done (bounded top-flow query as FlowRecord + Metric; sampled, windowed, no invented health). File-based flow import for collector-less shops is still open. |
 | BGP state | Session state, prefixes advertised, flaps | BGP feeds, Suzieq, LibreNMS, BMP | `bgp` (file), `suzieq`, `librenms` | Done |
 | Routing | RIBs, OSPF/IS-IS adjacency | Batfish (config), routing daemons | `batfish` (verify only) | Partial. No live routing-state connector yet. |
 | Config state | What the config says, and what changed | Batfish, Oxidized, Nautobot | `oxidized`, `batfish` (verify only) | Partial. Oxidized contributes backed-up devices + config version history (metadata only — config text deliberately never pulled); Batfish verifies modelled config. |

@@ -7,6 +7,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Kentik connector (`kentik`): rank #20 in the connector map,
+  closing the flows gap in `docs/tiers.md`. V5 Admin + Query
+  APIs (`X-CH-Auth-Email` + `X-CH-Auth-API-Token` headers;
+  `KENTIK_AUTH_EMAIL` / `KENTIK_API_TOKEN`, optional
+  `KENTIK_API_URL` for the EU cluster) — endpoints, auth and
+  query shape verified against Kentik's knowledge base on
+  Dec 11, 2026. Sites become Site nodes; registered devices
+  become NetworkDevice/Router nodes LOCATED_AT their site with
+  sending/SNMP IPs (registration is not health, so no status);
+  interfaces are fetched per device, bounded by
+  `KENTIK_MAX_DEVICES` (default 200), failure-tolerant. One
+  bounded top-flow query (`KENTIK_FLOW_WINDOW_SECONDS` default
+  3600, `KENTIK_TOP_FLOWS` default 25 clamped to the API's
+  documented topx maximum of 40) grouped by source/destination
+  IP and AS becomes FlowRecord nodes between IPAddress
+  endpoints with a Metric carrying reported bit rates and
+  byte/packet totals, plus AutonomousSystem nodes — observed
+  sampled traffic proving packets passed in the window, never
+  an invented up/down (a Link would force a status, so it is
+  deliberately not used). The documented `/api/next/v5`
+  topXdata path is tried first with a plain `/api/v5` fallback.
+  Caveats: no live Kentik account was available (commercial
+  SaaS, quote/trial-only) — fake-transport tested against
+  vendor-documented shapes; the V5 APIs are vendor-deprecated
+  in favour of V6 gRPC, so this will need a rewrite if V5
+  query access is retired; Admin/Query rate limits are counted
+  separately; byte/packet-total aggregates beyond Kentik's
+  generated avg/p95/max set are requested but unverified (rows
+  carry what the response reports); flows are not attributed
+  to the exporting device/interface, and BGP route tables,
+  synthetics, alerting and SNMP OID data are not carried.
+
 - Sophos Firewall connector (`sophos`): rank #19 in the
   connector map. SFOS 23 local REST API only
   (`/api/firewall-config/v1`, Bearer API key;

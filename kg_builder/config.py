@@ -170,6 +170,19 @@ class Config:
     sophos_url: str = ""
     sophos_api_key: str = ""
     sophos_verify_tls: bool = True
+    # Kentik flow observability via the V5 Admin + Query APIs
+    # (X-CH-Auth-Email + X-CH-Auth-API-Token headers). Base URL is
+    # region-specific: US api.kentik.com, EU api.kentik.eu. The
+    # top-flow query is bounded by window and row count (topx is
+    # documented valid 1-40); interface fetching is one call per
+    # device, bounded by KENTIK_MAX_DEVICES. See
+    # connectors/kentik.py.
+    kentik_api_url: str = "https://api.kentik.com/api/v5"
+    kentik_auth_email: str = ""
+    kentik_api_token: str = ""
+    kentik_flow_window_seconds: int = 3600
+    kentik_top_flows: int = 25
+    kentik_max_devices: int = 200
     # RIPE RIS Live (keyless websocket). One RRC, bounded duration and
     # max UPDATEs — never the unbounded firehose.
     ris_live_rrc: str = "rrc00"
@@ -365,6 +378,18 @@ class Config:
             sophos_verify_tls=os.environ.get(
                 "SOPHOS_VERIFY_TLS", "true").lower()
                 in ("1", "true", "yes"),
+            kentik_api_url=os.environ.get(
+                "KENTIK_API_URL", "https://api.kentik.com/api/v5"),
+            kentik_auth_email=os.environ.get(
+                "KENTIK_AUTH_EMAIL", ""),
+            kentik_api_token=os.environ.get(
+                "KENTIK_API_TOKEN", ""),
+            kentik_flow_window_seconds=int(os.environ.get(
+                "KENTIK_FLOW_WINDOW_SECONDS", "3600")),
+            kentik_top_flows=int(os.environ.get(
+                "KENTIK_TOP_FLOWS", "25")),
+            kentik_max_devices=int(os.environ.get(
+                "KENTIK_MAX_DEVICES", "200")),
             ris_live_rrc=os.environ.get("RIS_LIVE_RRC", "rrc00"),
             ris_live_prefix=os.environ.get("RIS_LIVE_PREFIX", ""),
             ris_live_peer=os.environ.get("RIS_LIVE_PEER", ""),

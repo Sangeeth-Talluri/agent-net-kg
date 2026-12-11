@@ -59,6 +59,10 @@ one real system and return it as a normalized Topology.
 - sophos: Sophos Firewall SFOS 23 via the local REST API
   (firewall, interfaces, zones, firewall rules, NAT rules,
   IPsec connections; pre-23 XML API not covered)
+- kentik: Kentik flow observability via the V5 Admin + Query
+  APIs (sites, registered devices + interfaces, one bounded
+  top-flow query as FlowRecord + Metric between IP/AS endpoints;
+  observed traffic, no invented health)
 - ris_live: RIPE RIS Live real-time BGP stream (announcements and
   withdrawals from one route collector, bounded by duration and a
   max UPDATE count; keyless, needs the optional ``ris-live`` extra)
@@ -99,6 +103,7 @@ from .infoblox import InfobloxConnector
 from .infrahub import InfrahubConnector
 from .internet_intel import InternetIntelConnector
 from .juniper_srx import JuniperSRXConnector
+from .kentik import KentikConnector
 from .librenms import LibreNMSConnector
 from .meraki import MerakiConnector
 from .netbox import NetBoxConnector
@@ -140,6 +145,7 @@ REGISTRY = {
     "pfsense": PfSenseConnector,
     "juniper_srx": JuniperSRXConnector,
     "sophos": SophosConnector,
+    "kentik": KentikConnector,
     "ris_live": RISLiveConnector,
     "atlas": AtlasConnector,
     "internet_intel": InternetIntelConnector,
