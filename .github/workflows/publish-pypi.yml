@@ -1,0 +1,56 @@
+# Publish agent-net-kg to PyPI via Trusted Publishing (OIDC, no
+# stored token). Runs only when a GitHub release is published —
+# creating that release is the explicit go-ahead, so a push to main
+# can never publish. One-time setup on PyPI (account -> Publishing ->
+# Add a pending publisher): project "agent-net-kg", owner
+# "Sangeeth-Talluri", repository "agent-net-kg", workflow
+# "publish-pypi.yml", environment "pypi". See docs/mcp-registry.md.
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Release tag must match the package version
+        run: |
+          python - <<'PY'
+          import os, tomllib
+          with open("pyproject.toml", "rb") as f:
+              version = tomllib.load(f)["project"]["version"]
+          tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          assert tag == version, (
+              f"tag {tag} != pyproject version {version}; "
+              "bump the version before releasing")
+          print(f"publishing agent-net-kg {version}")
+          PY
+      - run: python -m pip install --upgrade build twine
+      - run: python -m build
+      - run: python -m twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

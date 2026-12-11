@@ -28,11 +28,20 @@ only on an explicit go-ahead.
 
 ## What has to happen first
 
-1. **Publish `agent-net-kg` 0.3.3 to PyPI.** The registry entry
+1. **Publish `agent-net-kg` to PyPI.** The registry entry
    points at the PyPI package, so the package must exist there first
-   (and its README must carry the `mcp-name:` marker). Publishing to
-   PyPI is a separate, public step; it needs a PyPI account/token and
-   an explicit go-ahead. The registry cannot be published before it.
+   (and its README must carry the `mcp-name:` marker). The publish
+   workflow (`.github/workflows/publish-pypi.yml`) uses Trusted
+   Publishing (OIDC, no stored token) and runs only when a GitHub
+   release is published, after checking the release tag matches the
+   `pyproject.toml` version. One-time setup: create a PyPI account,
+   then Publishing -> Add a pending publisher with project
+   `agent-net-kg`, owner `Sangeeth-Talluri`, repository
+   `agent-net-kg`, workflow `publish-pypi.yml`, environment `pypi`.
+   Publishing is a separate, public step and needs an explicit
+   go-ahead — the release itself. Bump `server.json` to the same
+   version as the release; the registry cannot be published before
+   the PyPI package exists.
 2. **Run the publish workflow** (Actions → Publish to MCP Registry →
    Run workflow). It publishes `server.json` as version 0.3.3.
 3. **Check the listing** at

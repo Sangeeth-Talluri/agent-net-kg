@@ -164,9 +164,17 @@ first, repo link last.
   of exact copy and destination before any of them is posted.
 - **PyPI publish** — package builds cleanly (0.3.3 sdist + wheel,
   `twine check` passed 2026-12-10) and the version matches
-  `server.json`, but publishing needs a PyPI account/token and an
-  explicit go-ahead. There is no PyPI publish workflow in the repo;
-  the upload would be a manual `twine upload` or a new workflow.
+  `server.json`. The publish workflow
+  (`.github/workflows/publish-pypi.yml`, Trusted Publishing/OIDC,
+  no stored token) is ready and runs only when a GitHub release is
+  published, after checking the release tag matches the package
+  version. Still needs B: a PyPI account, the one-time pending
+  publisher (project `agent-net-kg`, owner `Sangeeth-Talluri`,
+  repository `agent-net-kg`, workflow `publish-pypi.yml`,
+  environment `pypi`), and the explicit go-ahead — which is the
+  release itself. Note the code on main is ahead of 0.3.3, so the
+  first PyPI publish should ride the next version bump + release,
+  with `server.json` bumped to match.
 - **MCP Registry entry** — `server.json` is valid against the official
   schema (checked 2026-12-10, name
   `io.github.Sangeeth-Talluri/agent-net-kg`, version 0.3.3) and the
