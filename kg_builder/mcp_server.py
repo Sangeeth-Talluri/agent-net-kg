@@ -20,6 +20,12 @@ Run it (stdio transport — add it to your MCP client config)::
     KG_BACKEND=memory KG_CONNECTORS=demo kg-mcp   # zero-dependency demo
     KG_BACKEND=neo4j KG_CONNECTORS=netbox,meraki kg-mcp  # your real graph
 
+Remote demo mode (Streamable HTTP + the thin demo API, one process)::
+
+    kg-mcp --http          # uvicorn on $PORT (default 8000)
+    # see kg_builder/demo_app.py for the routes: /mcp, /api/health,
+    # /api/troubleshoot, /api/blast-radius, /api/graph
+
 For the memory backend the server loads discovery at startup; for
 FalkorDB/Neo4j it queries the live graph.
 """
@@ -102,6 +108,14 @@ def create_server(store: GraphStore) -> MCPServer:
 
 
 def main() -> None:
+    if "--http" in sys.argv:
+        # Remote demo mode: MCP over Streamable HTTP + the thin demo
+        # API, served by uvicorn on $PORT (default 8000). Stdio stays
+        # the default — `kg-mcp` with no flags is unchanged.
+        from .demo_app import serve_http
+
+        serve_http()
+        return
     config = Config.from_env()
     store = get_store(config)
     ensure_memory_loaded(config, store)
