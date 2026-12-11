@@ -375,12 +375,13 @@ anything. One container, one front-end, no database:
   `http://localhost:8080/demo.html` — the page defaults to the local
   demo API at `http://127.0.0.1:8000`.
 
-**Status: not live yet.** The code, image, and front-end are built and
-pushed; the Render service does not exist yet. Creating it needs the
-repo owner: a Render account (GitHub OAuth, no card), New → Blueprint,
-connect the repo, point it at `render.yaml` — plus the one-time GHCR
-visibility flip above. Until then the demo page says the API is not
-configured, and that is expected.
+**Status: live since Dec 10, 2026.** The Render service
+(`agent-net-kg-demo`, created from `render.yaml` by the repo owner)
+serves the MCP endpoint and demo API at
+`https://agent-net-kg-demo.onrender.com`, the GHCR image is public,
+and the demo page on the docs site points at it. Render Free sleeps
+after 15 min idle, so the first visit after a quiet spell takes
+about a minute to wake.
 
 ### Verification: check the fix before trusting it
 
