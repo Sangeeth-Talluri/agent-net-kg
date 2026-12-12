@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Network Topology Ontology for Agent-Driven Troubleshooting — 0.3.3</title>
+<title>Network Topology Ontology for Agent-Driven Troubleshooting — 0.3.4</title>
 <style>
 body{font-family:system-ui,-apple-system,sans-serif;max-width:960px;margin:0 auto;
 padding:2rem 1rem;color:#1f2328;background:#fff;line-height:1.5}
@@ -17,7 +17,7 @@ padding:.4rem .6rem;text-align:left;font-size:.9rem} th{background:#f6f8fa}
 a{color:#0969da}
 </style></head><body>
 <h1>Network Topology Ontology for Agent-Driven Troubleshooting</h1>
-<p><strong>Version 0.3.3</strong> · 685 triples ·
+<p><strong>Version 0.3.4</strong> · 694 triples ·
 <a href="https://github.com/Sangeeth-Talluri/agent-net-kg">GitHub</a> ·
 <a href="demo.html">live demo</a> ·
 <a href="sparql.html">SPARQL playground</a> ·
@@ -33,7 +33,7 @@ document.getElementById('search').addEventListener('input', e => {
   });
 });
 </script>
-<h2>Classes (90)</h2>
+<h2>Classes (91)</h2>
 <section><h2>BusinessApplication</h2>
 <article class=term data-name='apiservice'><h3><code>net:APIService</code> <span class=kind>class</span></h3><p class=label>API Service</p><p>A network-reachable API backing a business capability.</p><p class=meta>Subclass of: BusinessApplication</p></article>
 <article class=term data-name='database'><h3><code>net:Database</code> <span class=kind>class</span></h3><p class=label>Database</p><p>A database backing a service. Kept in the graph because &#x27;the DB is slow&#x27; is often really &#x27;the path to the DB is slow&#x27;.</p><p class=meta>Subclass of: BusinessApplication</p></article>
@@ -139,6 +139,7 @@ document.getElementById('search').addEventListener('input', e => {
 <article class=term data-name='runtimeplatform'><h3><code>net:RuntimePlatform</code> <span class=kind>class</span></h3><p class=label>Runtime Platform</p><p>Where a service runs: a Kubernetes cluster (GKE, EKS, AKS), a Cloud Foundry foundation (PCF), a cloud region, or an on-prem data center. A service runsOn a RuntimePlatform; the platform is where the service&#x27;s runtime info lives (metrics, logs, traces), and the agent cites it when the fault is in the platform rather than the network.</p></article>
 <article class=term data-name='securityzone'><h3><code>net:SecurityZone</code> <span class=kind>class</span></h3><p class=label>Security Zone</p><p>Trust zone: e.g. PCI-CDE, store-LAN, DMZ, cloud-prod, guest.</p></article>
 <article class=term data-name='server'><h3><code>net:Server</code> <span class=kind>class</span></h3><p class=label>Server</p><p>Physical or virtual compute host.</p></article>
+<article class=term data-name='serverpool'><h3><code>net:ServerPool</code> <span class=kind>class</span></h3><p class=label>Server Pool</p><p>A load balancer pool: the set of backend servers a virtual server (VIP) distributes traffic across, e.g. an F5 BIG-IP LTM pool. The middle of the VIP -&gt; pool -&gt; member edge — a service endpoint depends on its pool, and each member server is memberOf the pool. Pool status is derived from member monitor state.</p></article>
 <article class=term data-name='servicedependency'><h3><code>net:ServiceDependency</code> <span class=kind>class</span></h3><p class=label>Service Dependency</p><p>A directed dependency between two services (checkout calls payment), reified as a node so it can carry its own network path, latency/error budgets, and history.</p></article>
 <article class=term data-name='serviceendpoint'><h3><code>net:ServiceEndpoint</code> <span class=kind>class</span></h3><p class=label>Service Endpoint</p><p>A network-reachable endpoint of a service (host:port, URL, queue). The hinge between the service graph and the network graph: an agent starts at the failing service, follows its endpoint, and lands on the network path.</p></article>
 <article class=term data-name='site'><h3><code>net:Site</code> <span class=kind>class</span></h3><p class=label>Site</p><p>Any physical location with network presence.</p></article>
@@ -231,7 +232,7 @@ document.getElementById('search').addEventListener('input', e => {
 <tr><td><code>net:slaTier</code></td><td>slaTier</td><td>Link</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:sourceTranslation</code></td><td>sourceTranslation</td><td>NATRule</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:speedMbps</code></td><td>speedMbps</td><td>Interface</td><td>http://www.w3.org/2001/XMLSchema#integer</td></tr>
-<tr><td><code>net:status</code></td><td>status</td><td>BGPPeer, Interface, Link, NetworkDevice</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
+<tr><td><code>net:status</code></td><td>status</td><td>BGPPeer, Interface, Link, NetworkDevice, Server, ServerPool, ServiceEndpoint</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:storeNumber</code></td><td>storeNumber</td><td>Store</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
 <tr><td><code>net:timestamp</code></td><td>timestamp</td><td>BGPUpdate</td><td>http://www.w3.org/2001/XMLSchema#decimal</td></tr>
 <tr><td><code>net:type</code></td><td>type</td><td>BGPUpdate</td><td>http://www.w3.org/2001/XMLSchema#string</td></tr>
