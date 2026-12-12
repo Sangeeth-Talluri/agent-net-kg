@@ -7,6 +7,39 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- PRTG connector (`prtg`): rank #24 in the connector map
+  (grouped there with SolarWinds NPM and Icinga; PRTG built
+  first as the largest SMB/mid-market installed base of the
+  three). HTTP API (`GET /api/table.json`, `PRTG_URL` plus
+  `PRTG_API_TOKEN` or `PRTG_USERNAME` + `PRTG_PASSHASH` —
+  credentials ride in the query string by PRTG's design and the
+  passhash is password-equivalent, so HTTPS and a read-only
+  user). Groups become Site nodes (monitoring grouping, not
+  necessarily a physical site; summarized state in the
+  description, no status — Site is outside the status domain)
+  with PART_OF parent groups; devices become NetworkDevice
+  nodes LOCATED_AT their group, identity from the monitored
+  hostname where PRTG monitors by name (merging with
+  LibreNMS/Zabbix), host IP as Interface + IPAddress. The
+  sensor pull is bounded by `PRTG_MAX_SENSORS` (default 5000)
+  in two merged passes — alarm-state sensors first
+  (`filter_status` 4/5/10/13/14), then all sensors to the cap —
+  so truncation cannot silently drop alarms; observing sensors
+  become Metric nodes (last value + status in the description),
+  alarm-state sensors (Down, Down Partial, Down Acknowledged,
+  Warning, Unusual — PRTG's own alarms list) become Alert
+  nodes MONITORS their device. Status codes verified against
+  the Paessler manual: Up up, Warning/Unusual degraded,
+  Down/Down-Acknowledged/Down-Partial down; paused (by user /
+  dependency / schedule / license / until) and unknown states
+  carry no status — paused is not down, unknown is not up —
+  and mint neither Metric nor Alert. Caveats: no live PRTG
+  server was available — fake-transport tested against
+  vendor-documented table shapes and status codes; historic
+  data, channel-level detail (channels collapse to the
+  sensor's last value), maps, notification triggers, tickets
+  and dependencies beyond the parent group/device are not
+  carried; sensors past the cap are not carried.
 - Cisco ISE connector (`ise`): rank #23 in the connector map
   (paired there with Aruba ClearPass; ISE built as the more
   widely deployed of the two) — the identity/policy bridge, not

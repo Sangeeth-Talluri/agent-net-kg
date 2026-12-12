@@ -217,6 +217,20 @@ class Config:
     ise_mnt_url: str = ""
     ise_max_sessions: int = 500
     ise_verify_tls: bool = True
+    # Paessler PRTG via the HTTP API (/api/table.json). Auth is
+    # an API token (apitoken) or username + passhash — the
+    # passhash is password-equivalent and both ride in the query
+    # string, so use HTTPS and a read-only user. The sensor pull
+    # is bounded by PRTG_MAX_SENSORS (alarm-state sensors are
+    # pulled separately so truncation cannot drop them). See
+    # connectors/prtg.py. Core servers often use a self-signed
+    # certificate; verification is on by default.
+    prtg_url: str = ""
+    prtg_api_token: str = ""
+    prtg_username: str = ""
+    prtg_passhash: str = ""
+    prtg_max_sensors: int = 5000
+    prtg_verify_tls: bool = True
     # RIPE RIS Live (keyless websocket). One RRC, bounded duration and
     # max UPDATEs — never the unbounded firehose.
     ris_live_rrc: str = "rrc00"
@@ -455,6 +469,15 @@ class Config:
                 "ISE_MAX_SESSIONS", "500")),
             ise_verify_tls=os.environ.get(
                 "ISE_VERIFY_TLS", "true").lower()
+                in ("1", "true", "yes"),
+            prtg_url=os.environ.get("PRTG_URL", ""),
+            prtg_api_token=os.environ.get("PRTG_API_TOKEN", ""),
+            prtg_username=os.environ.get("PRTG_USERNAME", ""),
+            prtg_passhash=os.environ.get("PRTG_PASSHASH", ""),
+            prtg_max_sensors=int(os.environ.get(
+                "PRTG_MAX_SENSORS", "5000")),
+            prtg_verify_tls=os.environ.get(
+                "PRTG_VERIFY_TLS", "true").lower()
                 in ("1", "true", "yes"),
             ris_live_rrc=os.environ.get("RIS_LIVE_RRC", "rrc00"),
             ris_live_prefix=os.environ.get("RIS_LIVE_PREFIX", ""),

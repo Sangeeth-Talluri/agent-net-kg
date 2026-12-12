@@ -76,6 +76,9 @@ one real system and return it as a normalized Topology.
   authorization profiles, bounded active sessions attached to
   their NAD/group; identity/policy context, secrets never read,
   no invented status)
+- prtg: Paessler PRTG via the HTTP API (groups as Sites, devices
+  with host IPs, bounded sensor pull as Metrics, alarm-state
+  sensors as Alerts; paused is not down, unknown is not up)
 - ris_live: RIPE RIS Live real-time BGP stream (announcements and
   withdrawals from one route collector, bounded by duration and a
   max UPDATE count; keyless, needs the optional ``ris-live`` extra)
@@ -127,6 +130,7 @@ from .oxidized import OxidizedConnector
 from .panos import PANOSConnector
 from .pfsense import PfSenseConnector
 from .phpipam import PhpIPAMConnector
+from .prtg import PRTGConnector
 from .ris_live import RISLiveConnector
 from .servicenow import ServiceNowConnector
 from .snmp_lldp import SNMP_LLDPConnector
@@ -165,6 +169,7 @@ REGISTRY = {
     "sonicwall": SonicWallConnector,
     "thousandeyes": ThousandEyesConnector,
     "ise": ISEConnector,
+    "prtg": PRTGConnector,
     "ris_live": RISLiveConnector,
     "atlas": AtlasConnector,
     "internet_intel": InternetIntelConnector,
