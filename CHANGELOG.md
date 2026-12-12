@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-11
+
 ### Added
 
 - PRTG connector (`prtg`): rank #24 in the connector map

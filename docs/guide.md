@@ -439,7 +439,7 @@ data-center dataset (`sample-instances-datacenter.ttl`, connector
 backbone between them, and a branch on a single MPLS circuit — the only
 SPOF. The scored benchmark (`scripts/run_benchmark.py`,
 `BENCHMARKS.md`) runs the queries against ground truth on all three
-datasets — 16/16 exact (as of v0.3.3).
+datasets — 16/16 exact (as of v0.3.4).
 
 ### LinkML, YANG, and security
 

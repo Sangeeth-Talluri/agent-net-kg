@@ -17,7 +17,7 @@ Score is exact-set match per task (1 point) plus an F1 column for
 near-misses. Exit code is 0 only when every task scores 1.0. CI runs
 it on every push.
 
-Current score: **16/16 exact** (v0.3.3).
+Current score: **16/16 exact** (v0.3.4).
 
 ## Tasks
 

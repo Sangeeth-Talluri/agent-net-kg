@@ -9,11 +9,10 @@ this kit is the plan, not the copy.
 
 ## Where things stand (checked 2026-12-11)
 
-- **v0.3.3 released** — tag + GitHub release with 7 assets, docs site
-  live at 0.3.3, CI green. Zabbix, Infoblox, and F5 BIG-IP are on
-  `main` after that tag (Unreleased), so the launch drafts no longer
-  name a version — they describe `main` accurately whether or not a
-  v0.3.4 tag is cut before posting.
+- **v0.3.4 released** — tag + GitHub release with 7 assets, docs site
+  live at 0.3.4, CI green. The launch drafts describe the released
+  product (44 connectors) and name no version, so they stay accurate
+  as `main` moves.
 - **Live demo** — the product runs on Render Free, no install needed:
   - Interactive demo: <https://sangeeth-talluri.github.io/agent-net-kg/demo.html>
     (troubleshoot form, graph explorer, blast-radius lookup)
@@ -24,8 +23,11 @@ this kit is the plan, not the copy.
     `docker pull ghcr.io/sangeeth-talluri/agent-net-kg:latest`.
   - Free-tier caveat, stated on the demo page: Render sleeps after
     15 minutes idle, ~1 minute to wake.
-- **30 connectors** — firewalls PAN-OS, FortiGate, OPNsense, Cisco
-  FMC/FTD, Check Point, pfSense; Zabbix, Infoblox, F5 BIG-IP; service
+- **44 connectors** — firewalls PAN-OS, FortiGate, OPNsense, Cisco
+  FMC/FTD, Check Point, pfSense, Juniper SRX, Sophos, SonicWall;
+  Zabbix, PRTG, Infoblox, phpIPAM, F5 BIG-IP, Cisco ACI, VMware NSX,
+  UniFi, Aruba Central, Cisco SD-WAN vManage, Oxidized, Kentik,
+  ThousandEyes, Cisco ISE; service
   graphs (Backstage, ServiceNow CMDB, custom KG); NetBox, Suzieq,
   Infrahub, LibreNMS, Meraki, DNA Center, AWS, Azure, Equinix, SNMP
   LLDP, ServiceNow, BGP file; and
@@ -35,7 +37,7 @@ this kit is the plan, not the copy.
   internet-intel bundle (PeeringDB + CAIDA AS Rank + IHR), all verified
   against the public feeds from this machine. The `bgp_flaps` tool and
   `NetworkPath` verification now have live data behind them.
-- **Numbers** — 220 pytest tests (4 skipped), benchmark 16/16 exact,
+- **Numbers** — 306 pytest tests (4 skipped), benchmark 16/16 exact,
   ruff clean, ontology 694 triples / 91 classes / 49 object properties / 35
   datatype properties, 8 MCP tools, 3 sample datasets (enterprise WAN,
   campus, spine-leaf data center).
@@ -52,7 +54,7 @@ this kit is the plan, not the copy.
 ## What's new since v0.3.0 (the launch story)
 
 v0.3.0 made it a system an operator can trust and an agent can be
-graded on. v0.3.3 adds the two things the launch research said were
+graded on. v0.3.4 adds the two things the launch research said were
 missing most:
 
 - **A live demo, no install.** The research's #1 gap was "no hosted
@@ -63,20 +65,21 @@ missing most:
   public feeds (RIPE RIS Live BGP, RIPE Atlas measurements,
   PeeringDB/AS Rank/IHR enrichment), each live-tested, so the
   troubleshooting story is no longer fixture-only.
-- **Six firewall connectors** (PAN-OS, FortiGate, OPNsense, FMC,
-  Check Point, pfSense) from the ranked 50-tool connector map, plus
+- **Nine firewall connectors** (PAN-OS, FortiGate, OPNsense, FMC,
+  Check Point, pfSense, Juniper SRX, Sophos, SonicWall) and the rest
+  of the ranked 50-tool connector map built out to rank 24, plus
   change-impact analysis (blast radius of a planned change) and the
   service-graph bridge (Backstage / ServiceNow / custom KG).
 
 The one-line story is unchanged: *the agent stops at the network layer
 and pages a human; this gives it the network layer so it keeps going.*
-v0.3.3 adds the second line: *and you can try it in the browser right
+v0.3.4 adds the second line: *and you can try it in the browser right
 now, against live BGP data.*
 
 ## Honest limits (state these in the posts, don't hide them)
 
-- No live vendor firewall was available to test against. The six
-  firewall connectors were tested with fake transports; field shapes
+- No live vendor system was available to test against. The vendor
+  connectors were tested with fake transports; field shapes
   come from vendor docs or secondary sources, and FMC reports config,
   not live state. The live-tested parts are the RIS Live / Atlas /
   internet-intel connectors and the demo itself.
@@ -162,7 +165,7 @@ first, repo link last.
 
 - **Launch posts** — the four drafts in `docs/launch/` need approval
   of exact copy and destination before any of them is posted.
-- **PyPI publish** — package builds cleanly (0.3.3 sdist + wheel,
+- **PyPI publish** — package builds cleanly (0.3.4 sdist + wheel,
   `twine check` passed 2026-12-10) and the version matches
   `server.json`. The publish workflow
   (`.github/workflows/publish-pypi.yml`, Trusted Publishing/OIDC,
@@ -172,12 +175,12 @@ first, repo link last.
   publisher (project `agent-net-kg`, owner `Sangeeth-Talluri`,
   repository `agent-net-kg`, workflow `publish-pypi.yml`,
   environment `pypi`), and the explicit go-ahead — which is the
-  release itself. Note the code on main is ahead of 0.3.3, so the
-  first PyPI publish should ride the next version bump + release,
-  with `server.json` bumped to match.
+  release itself. `server.json` is bumped to 0.3.4 to match; if the
+  trusted publisher is set up after this release, the first PyPI
+  publish rides the next version bump + release.
 - **MCP Registry entry** — `server.json` is valid against the official
   schema (checked 2026-12-10, name
-  `io.github.Sangeeth-Talluri/agent-net-kg`, version 0.3.3) and the
+  `io.github.Sangeeth-Talluri/agent-net-kg`, version 0.3.4) and the
   publish workflow (`.github/workflows/publish-registry.yml`, manual
   only, OIDC) is ready, but it cannot run before the PyPI package
   exists — and each published registry version is immutable.

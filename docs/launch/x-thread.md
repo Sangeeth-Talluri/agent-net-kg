@@ -23,7 +23,7 @@ I open-sourced an ontology that adds the network to the same knowledge graph age
 So the agent keeps going: service → dependency → path → flapping peer → root cause.
 
 **5/**
-It's a working system: 30 connectors, an MCP server with 8 tools, a 16/16 scored benchmark, change-impact analysis, and a verifier that checks a proposed failover before the agent trusts it.
+It's a working system: 44 connectors, an MCP server with 8 tools, a 16/16 scored benchmark, change-impact analysis, and a verifier that checks a proposed failover before the agent trusts it.
 
 **6/**
 It also reads live public feeds now — RIPE RIS Live BGP, RIPE Atlas measurements, PeeringDB/AS Rank/IHR — so the agent's BGP reasoning runs on real data, not fixtures.

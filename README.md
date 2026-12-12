@@ -414,14 +414,21 @@ ontology itself, so the Turtle and the JSON can never drift apart.
   FortiGate (firewall, interfaces, zones, rules, IPSec tunnels) —
   plus a Gemini LLM backend for the troubleshooting agent,
   live-tested with a real key.
-- **v0.3.3 (now):** the next two firewall connectors — OPNsense and
+- **v0.3.3:** the next two firewall connectors — OPNsense and
   Cisco FMC (managed FTD firewalls, interfaces, zones, access
   policies and rules, NAT rules, static routes, BGP peers, VPN
   topologies) — with the FMC token revoked at the end of discovery
   and a new `Route` class in the ontology.
+- **v0.3.4 (now):** 44 connectors — the ranked connector map built
+  out (Check Point, pfSense, Zabbix, Infoblox, F5 BIG-IP, Cisco ACI,
+  UniFi, Aruba Central, phpIPAM, VMware NSX, Cisco SD-WAN vManage,
+  Oxidized, Juniper SRX, Sophos SFOS 23, Kentik, SonicWall,
+  ThousandEyes, Cisco ISE, PRTG), three live public-data feeds
+  (RIPE RIS Live, RIPE Atlas, PeeringDB/CAIDA AS Rank/IHR), and the
+  public demo with its MCP endpoint.
 - **Next:** publish the package on PyPI, publish the MCP Registry
   entry, contribute the llm-on-a-stick section upstream, refresh the
-  demo video for v0.3.3.
+  demo video for v0.3.4.
 - **Later:** live Docker verification of the full stack, a second
   real-world dataset from a contributor, w3id namespace migration once
   the registration PR merges.
